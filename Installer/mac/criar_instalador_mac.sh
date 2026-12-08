@@ -37,8 +37,9 @@ GEN=()
 command -v ninja >/dev/null 2>&1 && GEN=(-G Ninja)
 
 echo "==> Compilando o Mix Ao Vivo $VERSION (Apple Silicon + Intel)..."
-cmake -S "$ROOT" -B "$BUILD" "${GEN[@]}" -DCMAKE_BUILD_TYPE=Release "-DCMAKE_OSX_ARCHITECTURES=arm64;x86_64"
-cmake --build "$BUILD" --config Release --target MixAoVivo -j "$JOBS"
+cmake -S "$ROOT" -B "$BUILD" ${GEN[@]+"${GEN[@]}"} -DCMAKE_BUILD_TYPE=Release "-DCMAKE_OSX_ARCHITECTURES=arm64;x86_64"
+KEEP=(); [ ${#GEN[@]} -gt 0 ] && KEEP=(-- -k 0)   # mostra todos os erros de uma vez
+cmake --build "$BUILD" --config Release --target MixAoVivo -j "$JOBS" ${KEEP[@]+"${KEEP[@]}"}
 
 APP="$BUILD/MixAoVivo_artefacts/Release/Mix Ao Vivo.app"
 [ -d "$APP" ] || { echo "O app não foi gerado ($APP)."; exit 1; }

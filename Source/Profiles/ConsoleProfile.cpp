@@ -119,8 +119,8 @@ static bool nameMatches (const juce::String& deviceName, const juce::String& pat
         if (pat.length() > 3)
             return true;
 
-        const auto before = pos > 0 ? dev[pos - 1] : ' ';
-        const auto after = pos + pat.length() < dev.length() ? dev[pos + pat.length()] : ' ';
+        const juce::juce_wchar before = pos > 0 ? dev[pos - 1] : (juce::juce_wchar) ' ';
+        const juce::juce_wchar after = pos + pat.length() < dev.length() ? dev[pos + pat.length()] : (juce::juce_wchar) ' ';
         if (! juce::CharacterFunctions::isLetter (before) && ! juce::CharacterFunctions::isLetter (after))
             return true;
     }
