@@ -35,7 +35,7 @@ scope e recall safe, automix próprio, ducker, solo/PFL, anti-microfonia, patch 
 5. Relate o resultado em português: onde instalou, quantos OK e FALHA, e o que corrigiu.
    Faça commit e `git push` das correções, para os outros computadores receberem.
 
-**Estado do Mac:** até 2026-12-08 o app **nunca tinha sido compilado no Mac**. Espere alguns erros na primeira vez.
+**Estado do Mac:** em 2026-12-08 compilou e passou no MacBook Air Intel (macOS 14): 30 OK / 0 FALHA. O build universal leva cerca de 30 min num i5 de 2 núcleos.
 
 ## Publicar uma versão nova (atualização para os usuários)
 O app procura versões em `Matheusdalves/MixAoVivo-atualizacoes`, um repositório **público** só com os instaladores.

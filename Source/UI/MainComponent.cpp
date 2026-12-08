@@ -1367,6 +1367,16 @@ void MainComponent::runSelfTest()
 
     auto step = std::make_shared<int> (0);
     auto hasPluginPtr = std::make_shared<bool> (false);
+
+    // parâmetro usado no teste de recall: o primeiro contínuo (um liga/desliga transformaria 0,25 em 0)
+    static const auto testParam = [] (juce::AudioPluginInstance* p) -> juce::AudioProcessorParameter*
+    {
+        if (p != nullptr)
+            for (auto* prm : p->getParameters())
+                if (prm->isAutomatable() && ! prm->isDiscrete() && ! prm->isBoolean())
+                    return prm;
+        return nullptr;
+    };
     auto timerFn = std::make_shared<std::function<void()>>();
     *timerFn = [this, step, outDir, timerFn, hasPluginPtr]
     {
@@ -1451,7 +1461,7 @@ void MainComponent::runSelfTest()
                 if (hasPlugin)
                 {
                     auto* p0 = engine.getSlot (0, 0)->instance.get();
-                    if (auto* prm = p0->getParameters()[0]) prm->setValue (0.25f);
+                    if (auto* prm = testParam (p0)) prm->setValue (0.25f);
                     engine.loadPlugin (1, 0, testPlugin);
                     engine.getRack (0).linkGroup = 1;
                     engine.getRack (1).linkGroup = 1;
@@ -1471,7 +1481,7 @@ void MainComponent::runSelfTest()
             show.setMute (1, true);
             if (hasPlugin)
             {
-                if (auto* prm = engine.getSlot (0, 0)->instance->getParameters()[0]) prm->setValue (0.75f);
+                if (auto* prm = testParam (engine.getSlot (0, 0)->instance.get())) prm->setValue (0.75f);
                 engine.removePlugin (1, 0);
             }
         }
@@ -1485,7 +1495,7 @@ void MainComponent::runSelfTest()
             ok (std::abs (engine.getRack (0).inGainDb.load()) < 0.01f && ! engine.getRack (1).mute.load(), "Recall snapshot A");
             if (hasPlugin)
             {
-                auto* prm = engine.getSlot (0, 0)->instance->getParameters()[0];
+                auto* prm = testParam (engine.getSlot (0, 0)->instance.get());
                 ok (prm == nullptr || std::abs (prm->getValue() - 0.25f) < 0.02f, "Recall do estado do plugin (parâmetro 1 = "_t
                                                                                + (prm ? juce::String (prm->getValue(), 2) : juce::String ("-")) + ")");
                 ok (engine.getSlot (1, 0) != nullptr, "Recall recarregou o plugin removido do rack 2");
