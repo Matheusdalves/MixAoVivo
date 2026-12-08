@@ -724,10 +724,11 @@ void RackPage::resized()
     inSel.setBounds (ix + 12, 38, 128, 36);
     inA.setBounds (ix + 14, 186, 60, 32);
     inB.setBounds (ix + 80, 186, 60, 32);
-    inMeter.setBounds (ix + 4, 248, 120, 446);
-    inValue.setBounds (ix + 36, 720, 78, 32);
-    inKnob.setBounds (ix + 22, 760, 106, 106);
-    onBtn.setBounds (ix + 14, 892, 128, 40);
+    const int dy = juce::jmax (0, H - 945);   // altura extra em telas 16:10: medidores maiores, botões na base
+    inMeter.setBounds (ix + 4, 248, 120, 446 + dy);
+    inValue.setBounds (ix + 36, 720 + dy, 78, 32);
+    inKnob.setBounds (ix + 22, 760 + dy, 106, 106);
+    onBtn.setBounds (ix + 14, 892 + dy, 128, 40);
 
     // Slots
     const int sh = (H - 8) / slotsPerRack;
@@ -738,7 +739,7 @@ void RackPage::resized()
 
     // TOUCH AND SLIDE
     paramPill.setBounds (touchPanel.getX() + 12, 146, touchPanel.getWidth() - 24, 32);
-    fader.setBounds (touchPanel.getX() + 20, 210, touchPanel.getWidth() - 40, 700);
+    fader.setBounds (touchPanel.getX() + 20, 210, touchPanel.getWidth() - 40, 700 + dy);
 
     // OUTPUT
     const int ox = outputPanel.getX(), ow = outputPanel.getWidth();
@@ -746,10 +747,10 @@ void RackPage::resized()
     automixBtn.setBounds (ox + 14, 116, ow - 28, 26);
     outA.setBounds (ox + 12, 186, (ow - 30) / 2, 32);
     outB.setBounds (ox + 18 + (ow - 30) / 2, 186, (ow - 30) / 2, 32);
-    outMeter.setBounds (ox + 4, 248, 120, 446);
-    outValue.setBounds (ox + (ow - 78) / 2, 720, 78, 32);
-    outKnob.setBounds (ox + (ow - 106) / 2, 760, 106, 106);
-    muteBtn.setBounds (ox + 10, 892, ow - 20, 40);
+    outMeter.setBounds (ox + 4, 248, 120, 446 + dy);
+    outValue.setBounds (ox + (ow - 78) / 2, 720 + dy, 78, 32);
+    outKnob.setBounds (ox + (ow - 106) / 2, 760 + dy, 106, 106);
+    muteBtn.setBounds (ox + 10, 892 + dy, ow - 20, 40);
 }
 
 } // namespace mav

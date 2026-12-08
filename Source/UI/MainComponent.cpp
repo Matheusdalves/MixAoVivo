@@ -173,15 +173,7 @@ MainComponent::MainComponent (RackEngine& e, Show& s, juce::ApplicationPropertie
     for (auto* c : std::initializer_list<juce::Component*> { &overview1, &overview2, &rackPage, &showPage, &patchPage, &setupPage })
         canvas.addChildComponent (c);
 
-    topBar.setBounds (0, 0, designW, 95);
-    sidePanel.setBounds (1700, 100, 216, 945);
-    overview1.setBounds (4, 100, 1691, 945);
-    overview2.setBounds (4, 100, 1691, 945);
-    rackPage.setBounds (4, 100, 1691, 945);
-    showPage.setBounds (4, 100, 1912, 945);
-    patchPage.setBounds (4, 100, 1912, 945);
-    setupPage.setBounds (4, 100, 1912, 945);
-    canvas.setSize (designW, designH);
+    layoutCanvas (designH);
 
     selectedRack = juce::jlimit (0, maxRacks - 1, settings->getIntValue ("selectedRack", 0));
     goToPage ((Page) juce::jlimit (0, (int) Page::NumPages - 1, settings->getIntValue ("page", 0)));
@@ -256,13 +248,39 @@ void MainComponent::paint (juce::Graphics& g)
     g.fillAll (Colours::background);
 }
 
+void MainComponent::layoutCanvas (int h)
+{
+    // a tela é desenhada em 1920 de largura; a altura cresce em telas mais altas (ex.: Mac 16:10)
+    canvasH = h;
+    const int ph = h - 105;
+    topBar.setBounds (0, 0, designW, 95);
+    sidePanel.setBounds (1700, 100, 216, ph);
+    overview1.setBounds (4, 100, 1691, ph);
+    overview2.setBounds (4, 100, 1691, ph);
+    rackPage.setBounds (4, 100, 1691, ph);
+    showPage.setBounds (4, 100, 1912, ph);
+    patchPage.setBounds (4, 100, 1912, ph);
+    setupPage.setBounds (4, 100, 1912, ph);
+    canvas.setSize (designW, h);
+}
+
 void MainComponent::resized()
 {
-    // Escala proporcional (sem distorcer): a tela inteira é desenhada em 1920x1050
+    // Escala proporcional (sem distorcer). Base: 1920x1050 (16:9).
+    // Janela proporcionalmente mais alta (16:10, 4:3...): escala pela largura e a interface ganha altura,
+    // em vez de sobrar faixa preta em cima e embaixo. Mais larga que 16:9: fica igual a antes (centraliza).
     const float sx = (float) getWidth() / designW, sy = (float) getHeight() / designH;
-    const float s = UIHost::settings.autoScaling ? juce::jmin (sx, sy) : juce::jmin (1.0f, sx, sy);
+    float s = UIHost::settings.autoScaling ? juce::jmin (sx, sy) : juce::jmin (1.0f, sx, sy);
+    int h = designH;
+    if (sy > sx && getWidth() > 0)
+    {
+        s = UIHost::settings.autoScaling ? sx : juce::jmin (1.0f, sx);
+        h = juce::jlimit (designH, maxDesignH, (int) std::floor ((float) getHeight() / s));
+    }
+    if (forcedCanvasH > 0) h = forcedCanvasH;   // autoteste: --altura=<H> simula outra proporção de tela
+    if (h != canvasH) layoutCanvas (h);
     const float ox = ((float) getWidth() - designW * s) * 0.5f;
-    const float oy = ((float) getHeight() - designH * s) * 0.5f;
+    const float oy = juce::jmax (0.0f, ((float) getHeight() - (float) h * s) * 0.5f);
     canvas.setTransform (juce::AffineTransform::scale (s).translated (ox, oy));
     updateEmbeddedEditor();
 }
@@ -1355,6 +1373,13 @@ void MainComponent::runSelfTest()
     selfTesting = true;
     juce::Logger::setCurrentLogger (appLogger);
     juce::Logger::writeToLog ("=== AUTOTESTE (racks) ===");
+    for (auto& arg : juce::JUCEApplication::getCommandLineParameterArray())
+        if (arg.startsWith ("--altura="))
+        {
+            forcedCanvasH = juce::jlimit (designH, maxDesignH, arg.fromFirstOccurrenceOf ("=", false, false).getIntValue());
+            resized();
+            juce::Logger::writeToLog ("Tela simulada: 1920x" + juce::String (forcedCanvasH));
+        }
     show.autosaveEnabled = false; // não mexe no show do usuário
     juce::Logger::writeToLog ("Dispositivo: " + engine.getDeviceDescription());
 
@@ -1571,7 +1596,7 @@ void MainComponent::runSelfTest()
             goToPage (pages[shot - 1]);
             juce::MessageManager::callAsync ([this, shot, outDir, names]
             {
-                juce::Image img (juce::Image::RGB, designW, designH, true);
+                juce::Image img (juce::Image::RGB, designW, canvas.getHeight(), true);
                 {
                     juce::Graphics g (img);
                     g.fillAll (Colours::background);

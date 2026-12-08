@@ -56,6 +56,7 @@ public:
     ~MainComponent() override;
 
     static constexpr int designW = 1920, designH = 1050;
+    static constexpr int maxDesignH = 1440;   // até 4:3; mais alto que isso centraliza
 
     void saveSettings();
     void runSelfTest();
@@ -107,6 +108,8 @@ private:
     void handleMidi (const juce::MidiMessage&);
     void closePluginWindow (int rack, int slot);
     void updateEmbeddedEditor();
+    void layoutCanvas (int height);
+    int canvasH = 0, forcedCanvasH = 0;
     void insertFromMenu (int rack, int slot, const juce::PluginDescription&);
     void insertFromCatalog (int rack, int slot, int entryIndex);
     void openCatalogEntry (int rack, int slot, int entryIndex);

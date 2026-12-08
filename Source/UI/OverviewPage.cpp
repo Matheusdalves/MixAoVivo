@@ -523,7 +523,7 @@ void OverviewPage::paint (juce::Graphics& g)
     g.setColour (juce::Colour (0xffc9cbcf));
     g.setFont (uiFont (15.0f));
     g.drawText ("MODE", 0, 10, leftW, 18, juce::Justification::centred);
-    g.drawText ("LAYERS", 0, 518, leftW, 18, juce::Justification::centred);
+    g.drawText ("LAYERS", 0, 518 + juce::jmax (0, getHeight() - 945), leftW, 18, juce::Justification::centred);
     if (mode == 4)
     {
         g.setColour (juce::Colour (0xff9a9ca0));
@@ -565,10 +565,12 @@ void OverviewPage::resized()
     afbMax.setBounds (bx, 252, bw, 24);
     afbAllOff.setBounds (bx, 284, bw, 26);
     afbClearAll.setBounds (bx, 316, bw, 26);
-    layerBtns[4]->setBounds (bx, 436, bw, bh);      // ALL
-    layerBtns[5]->setBounds (bx, 552, bw, bh);      // CUSTOM
+    // em telas mais altas (Mac 16:10) os botões de LAYERS acompanham a base
+    const int dy = juce::jmax (0, getHeight() - 945);
+    layerBtns[4]->setBounds (bx, 436 + dy, bw, bh);      // ALL
+    layerBtns[5]->setBounds (bx, 552 + dy, bw, bh);      // CUSTOM
     for (int i = 0; i < 4; ++i)
-        layerBtns[i]->setBounds (bx, 630 + i * 78, bw, bh);
+        layerBtns[i]->setBounds (bx, 630 + dy + i * 78, bw, bh);
 
     auto area = getLocalBounds().withTrimmedLeft (leftW + 2);
     const float colW = (float) area.getWidth() / 16.0f;

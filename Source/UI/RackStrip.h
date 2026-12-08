@@ -59,6 +59,10 @@ public:
 private:
     void layoutVertical();
     void layoutCompact();
+    /** Posição vertical ajustada: com altura acima de 945 (telas 16:10), os medidores e os slots crescem
+        e o MUTE desce até a base. Com 945 devolve o próprio y (igual ao PC). */
+    int Y (int y) const;
+    int extraH() const { return juce::jmax (0, getHeight() - 945); }
     void slotClicked (int slot);
 
     UIHost& host;

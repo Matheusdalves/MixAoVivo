@@ -26,6 +26,24 @@ namespace OV
     constexpr int outLabelY = 668, outSelY = 680, outABY = 724, outMeterY = 746, outGainY = 864, muteY = 912;
 }
 
+int RackStrip::Y (int y) const
+{
+    using namespace OV;
+    const int dy = extraH();
+    if (dy == 0) return y;
+    // a altura extra vai 30% para cada medidor e 40% para os slots
+    const int a = juce::roundToInt (dy * 0.3f), c = a, b = dy - a - c;
+    auto stretch = [] (int v, int from, int len, int add) { return from + juce::roundToInt ((float) (v - from) * (float) (len + add) / (float) len); };
+    const int slotEnd = slotY + slotsPerRack * slotPitch;
+    if (y <= inMeterY) return y;
+    if (y <= inMeterY + meterH) return stretch (y, inMeterY, meterH, a);
+    if (y <= slotY) return y + a;
+    if (y <= slotEnd) return a + stretch (y, slotY, slotEnd - slotY, b);
+    if (y <= outMeterY) return y + a + b;
+    if (y <= outMeterY + meterH) return a + b + stretch (y, outMeterY, meterH, c);
+    return y + dy;
+}
+
 static void styleSel (Btn& b)
 {
     b.offColour = OV::boxBg;
@@ -499,7 +517,7 @@ void RackStrip::paint (juce::Graphics& g)
         g.setColour (OV::label);
         g.setFont (uiFont (9.0f));
         g.drawText ("INPUT", 0, OV::inLabelY, w, 11, juce::Justification::centred);
-        g.drawText ("OUTPUT", 0, OV::outLabelY, w, 11, juce::Justification::centred);
+        g.drawText ("OUTPUT", 0, Y (OV::outLabelY), w, 11, juce::Justification::centred);
 
         // nome do canal de entrada
         juce::Rectangle<int> nameBox (4, OV::inNameY, w - 8, 16);
@@ -511,18 +529,18 @@ void RackStrip::paint (juce::Graphics& g)
 
         // moldura dos plugins
         g.setColour (OV::frame);
-        g.fillRect (0, OV::frameY, w, OV::frameBottom - OV::frameY);
+        g.fillRect (0, Y (OV::frameY), w, Y (OV::frameBottom) - Y (OV::frameY));
         g.setColour (juce::Colour (0xff111112));
-        g.fillRect (5, OV::slotY - 5, w - 10, slotsPerRack * OV::slotPitch + 4);
+        g.fillRect (5, Y (OV::slotY) - 5, w - 10, Y (OV::slotY + slotsPerRack * OV::slotPitch) - Y (OV::slotY) + 4);
 
         // linha extra e LTNC
         g.setColour (juce::Colour (0xff151516));
-        g.fillRect (5, OV::scRowY, w - 10, 18);
-        g.fillRect (5, OV::ltncY, w - 10, 18);
+        g.fillRect (5, Y (OV::scRowY), w - 10, 18);
+        g.fillRect (5, Y (OV::ltncY), w - 10, 18);
         g.setFont (uiFont (10.0f));
         g.setColour (OV::label.withAlpha (0.7f));
-        g.drawText ("LTNC", 9, OV::ltncY, 40, 18, juce::Justification::centredLeft);
-        g.drawText (latencyText, w / 2 - 4, OV::ltncY, w / 2 - 4, 18, juce::Justification::centredLeft);
+        g.drawText ("LTNC", 9, Y (OV::ltncY), 40, 18, juce::Justification::centredLeft);
+        g.drawText (latencyText, w / 2 - 4, Y (OV::ltncY), w / 2 - 4, 18, juce::Justification::centredLeft);
     }
 
     g.setColour (OV::stripEdge);
@@ -575,21 +593,24 @@ void RackStrip::layoutVertical()
         const int abW = juce::jmin (36, (w - 20) / 2);
         inA.setBounds (w / 2 - abW - 4, inABY, abW, 17);
         inB.setBounds (w / 2 + 4, inABY, abW, 17);
-        inMeter.setBounds (2, inMeterY, 40, meterH);
-        inValue.setBounds (4, gainY + 12, 36, 22);
-        inKnob.setBounds (w - 50, gainY, 46, 46);
-        onBtn.setBounds (8, onY, w - 16, 22);
+        inMeter.setBounds (2, Y (inMeterY), 40, Y (inMeterY + meterH) - Y (inMeterY));
+        inValue.setBounds (4, Y (gainY) + 12, 36, 22);
+        inKnob.setBounds (w - 50, Y (gainY), 46, 46);
+        onBtn.setBounds (8, Y (onY), w - 16, 22);
 
         for (int i = 0; i < slotsPerRack; ++i)
-            slots[i].setBounds (8, slotY + i * slotPitch, w - 16, slotH);
+        {
+            const int y0 = Y (slotY + i * slotPitch);
+            slots[i].setBounds (8, y0, w - 16, Y (slotY + i * slotPitch + slotH) - y0);
+        }
 
-        outSel.setBounds (4, outSelY, w - 8, 22);
-        outA.setBounds (w / 2 - abW - 4, outABY, abW, 17);
-        outB.setBounds (w / 2 + 4, outABY, abW, 17);
-        outMeter.setBounds (2, outMeterY, 40, meterH);
-        outValue.setBounds (4, outGainY + 12, 36, 22);
-        outKnob.setBounds (w - 50, outGainY, 46, 46);
-        muteBtn.setBounds (8, muteY, w - 16, 22);
+        outSel.setBounds (4, Y (outSelY), w - 8, 22);
+        outA.setBounds (w / 2 - abW - 4, Y (outABY), abW, 17);
+        outB.setBounds (w / 2 + 4, Y (outABY), abW, 17);
+        outMeter.setBounds (2, Y (outMeterY), 40, Y (outMeterY + meterH) - Y (outMeterY));
+        outValue.setBounds (4, Y (outGainY) + 12, 36, 22);
+        outKnob.setBounds (w - 50, Y (outGainY), 46, 46);
+        muteBtn.setBounds (8, Y (muteY), w - 16, 22);
     }
     else if (view == 1)
     {
@@ -598,24 +619,24 @@ void RackStrip::layoutVertical()
         amMan.setBounds (4, 124, w - 8, 32);
         amMute.setBounds (4, 160, w - 8, 32);
         amWeight.setBounds (4, 200, w - 8, 40);
-        inMeter.setBounds (2, 250, 40, 600);
-        amMeter.setBounds (46, 256, w - 52, 588);
-        muteBtn.setBounds (8, muteY, w - 16, 22);
+        inMeter.setBounds (2, 250, 40, 600 + extraH());
+        amMeter.setBounds (46, 256, w - 52, 588 + extraH());
+        muteBtn.setBounds (8, Y (muteY), w - 16, 22);
     }
     else if (view == 2)
     {
         dkVoice.setBounds (4, 48, w - 8, 40);
         dkDuck.setBounds (4, 94, w - 8, 40);
-        inMeter.setBounds (2, 150, 40, 700);
-        dkMeter.setBounds (46, 156, w - 52, 688);
-        muteBtn.setBounds (8, muteY, w - 16, 22);
+        inMeter.setBounds (2, 150, 40, 700 + extraH());
+        dkMeter.setBounds (46, 156, w - 52, 688 + extraH());
+        muteBtn.setBounds (8, Y (muteY), w - 16, 22);
     }
     else if (view == 3)
     {
         soloBtn.setBounds (4, 48, w - 8, 70);
-        inMeter.setBounds (2, 136, 40, 714);
-        outMeter.setBounds (w / 2 + 2, 136, 40, 714);
-        muteBtn.setBounds (8, muteY, w - 16, 22);
+        inMeter.setBounds (2, 136, 40, 714 + extraH());
+        outMeter.setBounds (w / 2 + 2, 136, 40, 714 + extraH());
+        muteBtn.setBounds (8, Y (muteY), w - 16, 22);
     }
     else
     {
@@ -624,8 +645,8 @@ void RackStrip::layoutVertical()
         afbFixed.setBounds (4, 120, w - 8, 30);
         for (int k = 0; k < 8; ++k) notchBtns[k].setBounds (4, 170 + k * 34, w - 8, 30);
         afbClear.setBounds (4, 452, w - 8, 26);
-        outMeter.setBounds (2, 496, 40, 354);
-        muteBtn.setBounds (8, muteY, w - 16, 22);
+        outMeter.setBounds (2, 496, 40, 354 + extraH());
+        muteBtn.setBounds (8, Y (muteY), w - 16, 22);
     }
 }
 

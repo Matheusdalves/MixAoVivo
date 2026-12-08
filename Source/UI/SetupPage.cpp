@@ -656,16 +656,16 @@ void SetupPage::paint (juce::Graphics& g)
     if (mode == 0)
     {
         g.setColour (SU::panel);
-        g.fillRect (163, 33, 1168, 710);
+        g.fillRect (163, 33, 1168, 710 + juce::jmax (0, getHeight() - 945));
         g.fillRect (1351, 33, getWidth() - 1351 - 9, getHeight() - 33);
         g.setColour (SU::label);
         text ("AUDIO DEVICE", 199, 160, 22.0f);
         text ("DEVICE", 199, 230, 16.0f);
         text ("SAMPLE RATE", 199, 387, 16.0f);
         text ("BUFFER SIZE", 544, 387, 16.0f);
-        text ("CONTROLLERS", 199, 768, 22.0f);
+        text ("CONTROLLERS", 199, 768 + juce::jmax (0, getHeight() - 945), 22.0f);
         g.setColour (juce::Colour (0xff3c3d40));
-        g.fillRect (376, 765, 1331 - 376, 2);
+        g.fillRect (376, 765 + juce::jmax (0, getHeight() - 945), 1331 - 376, 2);
         return;
     }
 
@@ -701,7 +701,7 @@ void SetupPage::resized()
 {
     audioBtn.setBounds (12, 42, 120, 68);
     settingsBtn.setBounds (12, 128, 120, 68);
-    quitBtn.setBounds (12, 870, 120, 68);
+    quitBtn.setBounds (12, 870 + juce::jmax (0, getHeight() - 945), 120, 68);   // QUIT na base
 
     // ---- AUDIO SETUP ----
     deviceBox.setBounds (199, 245, 571, 37);
@@ -709,7 +709,7 @@ void SetupPage::resized()
     rateBox.setBounds (199, 402, 224, 37);
     bufferBox.setBounds (546, 402, 224, 37);
     const int tx[] = { 189, 424, 659, 893, 1127 };
-    for (int i = 0; i < ctrlTiles.size(); ++i) ctrlTiles[i]->setBounds (tx[i], 796, 205, 131);
+    for (int i = 0; i < ctrlTiles.size(); ++i) ctrlTiles[i]->setBounds (tx[i], 796 + juce::jmax (0, getHeight() - 945), 205, 131);
 
     // ---- SETTINGS ----
     const int ry[] = { 125, 180, 234, 288, 343 };
