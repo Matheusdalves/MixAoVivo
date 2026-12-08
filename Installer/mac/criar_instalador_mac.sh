@@ -44,6 +44,14 @@ cmake --build "$BUILD" --config Release --target MixAoVivo -j "$JOBS" ${KEEP[@]+
 APP="$BUILD/MixAoVivo_artefacts/Release/Mix Ao Vivo.app"
 [ -d "$APP" ] || { echo "O app não foi gerado ($APP)."; exit 1; }
 
+# o app precisa rodar nos dois tipos de Mac: chip Apple (arm64) e Intel (x86_64)
+ARCHS="$(lipo -archs "$APP/Contents/MacOS/Mix Ao Vivo")"
+echo "Arquiteturas do app: $ARCHS"
+case "$ARCHS" in
+    *arm64*x86_64*|*x86_64*arm64*) echo "OK: app universal (chip Apple + Intel)" ;;
+    *) echo "ERRO: o app não saiu universal (tem só: $ARCHS)"; exit 1 ;;
+esac
+
 echo "==> Assinando..."
 if [ -n "${MAV_SIGN_ID:-}" ]; then
     codesign --force --deep --options runtime --timestamp --sign "$MAV_SIGN_ID" "$APP"
