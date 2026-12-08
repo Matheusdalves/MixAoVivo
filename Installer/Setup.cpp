@@ -122,10 +122,14 @@ juce::File normaliseDir (juce::File d)
 // --------------------------------------------------------------------------------------------
 // Instalar / desinstalar
 // --------------------------------------------------------------------------------------------
-juce::String doInstall (const juce::MemoryBlock& zip, juce::int64 stubSize, juce::File dir, bool desktop, double& progress)
+juce::String doInstall (const juce::MemoryBlock& zip, juce::int64 stubSize, juce::File dir, bool desktop, double& progress,
+                        bool waitForApp = false)
 {
     dir = normaliseDir (dir);
     progress = 0.05;
+    // atualização pelo próprio app: ele fecha sozinho logo depois de abrir o instalador; espera até 20 s
+    for (int i = 0; waitForApp && i < 80 && mavCountProcesses (appExeW) > 0; ++i)
+        juce::Thread::sleep (250);
     if (mavCountProcesses (appExeW) > 0)
     {
         mavCloseProcesses (appExeW);
@@ -597,8 +601,13 @@ public:
             auto dir = opt ("--dir").isNotEmpty() ? juce::File (opt ("--dir"))
                                                   : (existingInstallDir() != juce::File() ? existingInstallDir() : defaultInstallDir());
             double prog = 0;
-            const auto err = doInstall (p.zip, p.stubSize, dir, ! has ("--no-desktop"), prog);
+            const auto err = doInstall (p.zip, p.stubSize, dir,
+                                        // na atualização, mantém o atalho da Área de Trabalho só se ele já existia
+                                        has ("--launch") ? desktopLink().existsAsFile() : ! has ("--no-desktop"),
+                                        prog, has ("--launch"));
             if (err.isNotEmpty()) std::fprintf (stderr, "%s\n", err.toRawUTF8());
+            if (err.isEmpty() && has ("--launch"))
+                normaliseDir (dir).getChildFile (appExe).startAsProcess();
             setApplicationReturnValue (err.isEmpty() ? 0 : 2);
             quit();
             return;

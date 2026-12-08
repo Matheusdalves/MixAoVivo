@@ -1,3 +1,4 @@
+#include "Common/Updater.h"
 #include "UI/MainComponent.h"
 #include "Engine/Vst3QuickList.h"
 #include "Show/SuperRackImport.h"
@@ -101,10 +102,21 @@ public:
     const juce::String getApplicationName() override    { return JUCE_APPLICATION_NAME_STRING; }
     const juce::String getApplicationVersion() override { return JUCE_APPLICATION_VERSION_STRING; }
     // --describe roda em paralelo com o app aberto (leitura de plugin num processo separado)
-    bool moreThanOneInstanceAllowed() override          { return getCommandLineParameters().contains ("--describe="); }
+    bool moreThanOneInstanceAllowed() override          { return getCommandLineParameters().contains ("--describe=") || getCommandLineParameters().contains ("--checkupdate="); }
 
     void initialise (const juce::String& commandLine) override
     {
+        // Teste da busca de atualização: --checkupdate=<arquivo.txt> grava o resultado e sai
+        if (commandLine.contains ("--checkupdate="))
+        {
+            const auto out = juce::File (commandLine.fromFirstOccurrenceOf ("--checkupdate=", false, false).unquoted().trim());
+            const auto i = mav::Updater::check();
+            out.replaceWithText ("atual=" + mav::Updater::currentVersion() + " ok=" + juce::String ((int) i.ok)
+                                 + " versao=" + i.version + " nova=" + juce::String ((int) i.isNewer())
+                                 + " arquivo=" + i.assetName + " erro=" + i.error);
+            quit();
+            return;
+        }
         // Modo "leitor de plugin": abre só o arquivo do plugin, grava a descrição e sai.
         // Se o plugin derrubar este processo, o app principal continua de pé.
         if (commandLine.contains ("--describe="))

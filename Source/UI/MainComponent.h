@@ -89,6 +89,7 @@ public:
     void saveShowAs() override;
     void openShow() override;
     void importSuperRack() override;
+    void checkForUpdates (bool manual);
     juce::String runSuperRackImport (const juce::File&, bool background);   // devolve o relatório
     void loadShow (const juce::File&) override;
     void newShowAsk() override;

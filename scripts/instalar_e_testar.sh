@@ -40,13 +40,25 @@ if [ -z "$PLUGIN" ]; then
 fi
 ARGS=(--autotest)
 [ -n "$PLUGIN" ] && { ARGS+=("--plugin=$PLUGIN"); echo "Plugin de teste: $PLUGIN"; }
+LOG="$HOME/Library/Logs/MixAoVivo/MixAoVivo.log"
+ANTES=0; [ -f "$LOG" ] && ANTES=$(wc -l < "$LOG")
 pkill -x "Mix Ao Vivo" 2>/dev/null || true
 "$APP/Contents/MacOS/Mix Ao Vivo" "${ARGS[@]}" &
 PID=$!
-for _ in $(seq 1 900); do kill -0 $PID 2>/dev/null || break; sleep 1; done
-if kill -0 $PID 2>/dev/null; then kill $PID; echo "O autoteste passou de 15 minutos e foi interrompido."; exit 1; fi
+# o app fica aberto no fim do autoteste (na página RACK): espera as marcas de fim no log e fecha
+FIMEM=0
+for _ in $(seq 1 450); do
+    kill -0 $PID 2>/dev/null || break
+    sleep 2
+    NOVAS="$(tail -n +$((ANTES + 1)) "$LOG" 2>/dev/null || true)"
+    if printf "%s" "$NOVAS" | grep -q "=== FIM DO ENCAIXE ===\|=== FIM DO IMPORT ==="; then sleep 2; break; fi
+    if printf "%s" "$NOVAS" | grep -q "=== FIM DO AUTOTESTE ==="; then
+        [ "$FIMEM" = 0 ] && FIMEM=$SECONDS
+        [ $((SECONDS - FIMEM)) -gt 90 ] && break
+    fi
+done
+kill $PID 2>/dev/null || true
 
-LOG="$HOME/Library/Logs/MixAoVivo/MixAoVivo.log"
 [ -f "$LOG" ] || LOG="$(find "$HOME/Library" -name MixAoVivo.log 2>/dev/null | head -1)"
 SEC="$(awk '/=== AUTOTESTE \(racks\)/{buf=""} {buf=buf $0 "\n"} END{printf "%s", buf}' "$LOG")"
 OK="$(printf "%s" "$SEC" | grep -c '^  OK   ' || true)"

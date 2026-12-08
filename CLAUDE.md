@@ -37,6 +37,24 @@ scope e recall safe, automix próprio, ducker, solo/PFL, anti-microfonia, patch 
 
 **Estado do Mac:** até 2026-12-08 o app **nunca tinha sido compilado no Mac**. Espere alguns erros na primeira vez.
 
+## Publicar uma versão nova (atualização para os usuários)
+O app procura versões em `Matheusdalves/MixAoVivo-atualizacoes`, um repositório **público** só com os instaladores.
+Isso acontece sozinho 8 s depois de abrir e também em MENU > Procurar atualizações (`Source/Common/Updater.h`).
+
+Quando o dono pedir "publique a versão":
+1. Aumente a versão em `project(MixAoVivo VERSION x.y.z` no CMakeLists.txt.
+2. Escreva `NOTAS/vx.y.z.md`: o que mudou, em português simples. O texto aparece para o usuário no app.
+3. Rode o teste (script acima). Depois faça commit, `git tag vx.y.z` e `git push origin main vx.y.z`.
+4. O workflow `.github/workflows/instaladores.yml` compila o Windows e o Mac na nuvem e publica.
+   Precisa do segredo `ATUALIZACOES_TOKEN` no repositório privado.
+   - Acompanhe em github.com/Matheusdalves/MixAoVivo/actions.
+   - Atenção: cada versão gasta cerca de 200 dos 2000 minutos grátis por mês do GitHub, porque o Mac conta 10×.
+
+Como a atualização funciona:
+- **Windows:** o app baixa o Setup e roda `/S --launch`. O instalador espera o app fechar, instala e reabre.
+- **Mac:** o app baixa o .dmg e um script troca o .app quando o app fecha, depois reabre.
+- Teste a busca com `"Mix Ao Vivo" --checkupdate=<arquivo.txt>`.
+
 ## Compilar e testar à mão
 - **Windows:** rode `Installer\Gerar_instalador_Windows.bat`, ou cmake com Ninja dentro do vcvars64.
   - O app fica em `build\MixAoVivo_artefacts\Release\Mix Ao Vivo.exe`.
@@ -67,6 +85,6 @@ scope e recall safe, automix próprio, ducker, solo/PFL, anti-microfonia, patch 
 |---|---|
 | Áudio | `Source/Engine` (RackEngine, LiveTools, SoloMonitor, PluginCatalog, Vst3QuickList) |
 | Show, snapshots e import SuperRack | `Source/Show` (Show, SqliteReader, SuperRackImport) |
-| Telas | `Source/UI` (MainComponent tem o autoteste em `runSelfTest`, Overview, Rack, Show, Patch, Setup e Theme) |
+| Telas | `Source/UI` (MainComponent tem o autoteste em `runSelfTest` e a atualização em `checkForUpdates`, Overview, Rack, Show, Patch, Setup e Theme) |
 | Perfis de mesa e OSC | `Source/Profiles`, `Source/Remote` |
 | Instaladores | `Installer/` e `scripts/` |

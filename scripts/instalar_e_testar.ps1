@@ -41,12 +41,21 @@ if (-not $Plugin) {
     $cands = @("$env:CommonProgramFiles\VST3\Bertom_AirShelf.vst3") + (Get-ChildItem "$env:CommonProgramFiles\VST3" -Filter *.vst3 -ErrorAction SilentlyContinue | Where-Object { $_.Name -notlike "WaveShell*" } | ForEach-Object FullName)
     $Plugin = $cands | Where-Object { Test-Path $_ } | Select-Object -First 1
 }
-$args2 = @("--autotest"); if ($Plugin) { $args2 += "--plugin=$Plugin"; Write-Host "Plugin de teste: $Plugin" }
+$args2 = "--autotest"; if ($Plugin) { $args2 += " `"--plugin=$Plugin`""; Write-Host "Plugin de teste: $Plugin" }
 Get-Process -Name "Mix Ao Vivo" -ErrorAction SilentlyContinue | Stop-Process -Force
-$t = Start-Process $exe -ArgumentList $args2 -PassThru
-if (-not $t.WaitForExit(15 * 60 * 1000)) { $t.Kill(); throw "O autoteste passou de 15 minutos e foi interrompido." }
-
 $log = Join-Path $env:APPDATA "MixAoVivo\MixAoVivo.log"
+$antes = if (Test-Path $log) { (Get-Content $log -Encoding UTF8).Count } else { 0 }
+$t = Start-Process $exe -ArgumentList $args2 -PassThru
+# o app fica aberto no fim do autoteste (na página RACK): espera as marcas de fim no log e fecha
+$limite = (Get-Date).AddMinutes(15); $fimEm = $null
+while ((Get-Date) -lt $limite -and -not $t.HasExited) {
+    Start-Sleep 2
+    $novas = @(Get-Content $log -Encoding UTF8 | Select-Object -Skip $antes)
+    if ($novas -like "*=== FIM DO ENCAIXE ===*" -or $novas -like "*=== FIM DO IMPORT ===*") { Start-Sleep 2; break }
+    if ($novas -like "*=== FIM DO AUTOTESTE ===*") { if (-not $fimEm) { $fimEm = Get-Date } elseif (((Get-Date) - $fimEm).TotalSeconds -gt 90) { break } }
+}
+if (-not $t.HasExited) { Stop-Process -Id $t.Id -Force }
+
 $lines = Get-Content $log -Encoding UTF8
 $start = ($lines | Select-String "=== AUTOTESTE \(racks\)" | Select-Object -Last 1).LineNumber
 $sec = $lines[($start - 1)..($lines.Count - 1)]

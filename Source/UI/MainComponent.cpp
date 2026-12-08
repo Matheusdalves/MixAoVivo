@@ -2,6 +2,7 @@
 #include "Profiles/AutoRouter.h"
 #include "Engine/LiveTools.h"
 #include "Show/SuperRackImport.h"
+#include "Common/Updater.h"
 #include <juce_dsp/juce_dsp.h>
 
 namespace mav
@@ -222,6 +223,10 @@ void MainComponent::loadStartupShow()
     }
     selectedSnapshot = show.current;
     refreshAll();
+
+    // procura versão nova alguns segundos depois de abrir (só avisa; nunca atualiza sozinho)
+    juce::Component::SafePointer<MainComponent> safe (this);
+    juce::Timer::callAfterDelay (8000, [safe] { if (safe != nullptr) safe->checkForUpdates (false); });
 }
 
 void MainComponent::saveSettings()
@@ -760,6 +765,7 @@ void MainComponent::fileMenu (juce::Component* anchor)
     m.addItem (6, "Fechar todas as janelas de plugin");
     m.addItem (7, "Tela cheia", true, getPeer() != nullptr && getPeer()->isFullScreen());
     m.addSeparator();
+    m.addItem (10, "Procurar atualizações (versão "_t + Updater::currentVersion() + ")...");
     m.addItem (8, "Sair");
 
     m.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (anchor), [this, files] (int r)
@@ -776,6 +782,7 @@ void MainComponent::fileMenu (juce::Component* anchor)
                 w->setFullScreen (! w->isFullScreen());
         }
         else if (r == 8) juce::JUCEApplication::getInstance()->systemRequestedQuit();
+        else if (r == 10) checkForUpdates (true);
         else if (r == 9)
             confirm ("AUTO-ROUTE", "Criar um rack por entrada da interface (entrada N -> saída N)? Os plugins já carregados são mantidos."_t,
                      [this] { autoRoute(); });
@@ -1082,6 +1089,83 @@ juce::String MainComponent::runSuperRackImport (const juce::File& f, bool backgr
 
     (new SprkProgress (job, [finish] (const SprkFound& r) { finish (r); }))->launchThread();
     return {};
+}
+
+//==============================================================================
+namespace
+{
+    struct UpdateDownload : public juce::ThreadWithProgressWindow
+    {
+        UpdateDownload (Updater::Info i, std::function<void (juce::File, juce::String)> d)
+            : juce::ThreadWithProgressWindow ("Baixando o Mix Ao Vivo "_t + i.version + "...", true, true), info (std::move (i)), done (std::move (d)) {}
+        void run() override
+        {
+            file = Updater::download (info, [this] (double p) { setProgress (p); return ! threadShouldExit(); }, error);
+        }
+        void threadComplete (bool cancelled) override
+        {
+            auto d = done; auto f = file; auto e = cancelled ? juce::String ("Cancelado.") : error;
+            delete this;
+            d (f, e);
+        }
+        Updater::Info info;
+        std::function<void (juce::File, juce::String)> done;
+        juce::File file;
+        juce::String error;
+    };
+}
+
+void MainComponent::checkForUpdates (bool manual)
+{
+    if (selfTesting) return;
+    juce::Component::SafePointer<MainComponent> safe (this);
+    juce::Thread::launch ([safe, manual]
+    {
+        const auto info = Updater::check();
+        juce::MessageManager::callAsync ([safe, manual, info]
+        {
+            if (safe == nullptr) return;
+            if (! info.isNewer())
+            {
+                if (manual)
+                    juce::AlertWindow::showMessageBoxAsync (juce::MessageBoxIconType::InfoIcon, "Atualizações"_t,
+                        info.ok && info.url.isNotEmpty() ? "Você já está na versão mais nova ("_t + Updater::currentVersion() + ")."
+                                                         : info.error);
+                return;
+            }
+            const juce::String nl = juce::String::charToString (10);
+            auto notes = info.notes.trim();
+            if (notes.length() > 600) notes = notes.substring (0, 600) + "...";
+            auto opts = juce::MessageBoxOptions()
+                            .withIconType (juce::MessageBoxIconType::InfoIcon)
+                            .withTitle ("Nova versão: "_t + info.version)
+                            .withMessage ("Você está na versão "_t + Updater::currentVersion() + "." + nl + nl
+                                          + (notes.isNotEmpty() ? notes + nl + nl : juce::String())
+                                          + "Para atualizar, o app fecha, instala e abre de novo sozinho (o show fica salvo). "
+                                            "Não atualize no meio de um show."_t)
+                            .withButton ("ATUALIZAR AGORA")
+                            .withButton ("DEPOIS")
+                            .withAssociatedComponent (safe.getComponent());
+            juce::AlertWindow::showAsync (opts, [safe, info] (int r)
+            {
+                if (r != 1 || safe == nullptr) return;
+                (new UpdateDownload (info, [safe] (juce::File f, juce::String err)
+                {
+                    if (safe == nullptr) return;
+                    juce::String e2;
+                    if (f.existsAsFile() && Updater::install (f, e2))
+                    {
+                        safe->saveSettings();
+                        juce::JUCEApplication::getInstance()->quit();
+                        return;
+                    }
+                    if (err != "Cancelado.")
+                        juce::AlertWindow::showMessageBoxAsync (juce::MessageBoxIconType::WarningIcon, "Atualização"_t,
+                                                                err.isNotEmpty() ? err : e2);
+                }))->launchThread();
+            });
+        });
+    });
 }
 
 void MainComponent::setLocked (bool l)

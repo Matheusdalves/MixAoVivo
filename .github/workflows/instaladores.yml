@@ -1,6 +1,16 @@
-# Gera os instaladores do Windows e do Mac na nuvem do GitHub (não precisa ter um Mac).
-# Uso: suba a pasta MixAoVivo para um repositório PRIVADO no GitHub (com external/JUCE e external/asiosdk),
-# vá em Actions > "Instaladores" > Run workflow. No fim, baixe os arquivos em "Artifacts".
+# Publica uma versão nova do Mix Ao Vivo.
+#
+# Como lançar uma versão (o Claude faz isso quando você pedir "publique a versão X"):
+#   1) muda "project(MixAoVivo VERSION x.y.z" no CMakeLists.txt e faz commit
+#   2) git tag vx.y.z && git push origin main vx.y.z
+# Este workflow compila o instalador do Windows (.exe) e do Mac (.dmg) na nuvem e publica os dois no
+# repositório PÚBLICO Matheusdalves/MixAoVivo-atualizacoes (só instaladores, sem código).
+# O app procura atualizações lá (MENU > Procurar atualizações, e sozinho ao abrir).
+#
+# Precisa (uma vez só): o segredo ATUALIZACOES_TOKEN neste repositório = token do GitHub com permissão
+# "Contents: Read and write" no repositório MixAoVivo-atualizacoes.
+#
+# "Run workflow" à mão (sem tag) só compila e deixa os instaladores em Artifacts, sem publicar.
 name: Instaladores
 
 on:
@@ -20,7 +30,7 @@ jobs:
           cmake --build build
       - uses: actions/upload-artifact@v4
         with:
-          name: MixAoVivo-Windows
+          name: windows
           path: build/Instalador/*.exe
 
   mac:
@@ -31,5 +41,33 @@ jobs:
         run: bash Installer/mac/criar_instalador_mac.sh
       - uses: actions/upload-artifact@v4
         with:
-          name: MixAoVivo-Mac
+          name: mac
           path: build-mac/Instalador/*.dmg
+
+  publicar:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [windows, mac]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Conferir versão
+        run: |
+          V=$(sed -nE 's/^project\(MixAoVivo VERSION ([0-9.]+).*/\1/p' CMakeLists.txt)
+          [ "v$V" = "${GITHUB_REF_NAME}" ] || { echo "A tag ${GITHUB_REF_NAME} não bate com a versão $V do CMakeLists.txt"; exit 1; }
+      - uses: actions/download-artifact@v4
+        with:
+          path: instaladores
+          merge-multiple: true
+      - name: Notas da versão
+        run: |
+          N="NOTAS/${GITHUB_REF_NAME}.md"
+          if [ -f "$N" ]; then cp "$N" notas.md; else echo "Mix Ao Vivo ${GITHUB_REF_NAME#v}" > notas.md; fi
+      - uses: softprops/action-gh-release@v2
+        with:
+          repository: Matheusdalves/MixAoVivo-atualizacoes
+          token: ${{ secrets.ATUALIZACOES_TOKEN }}
+          tag_name: ${{ github.ref_name }}
+          name: Mix Ao Vivo ${{ github.ref_name }}
+          body_path: notas.md
+          files: instaladores/*
+          make_latest: true
