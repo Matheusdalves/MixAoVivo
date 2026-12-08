@@ -1,0 +1,100 @@
+#pragma once
+
+#include "RackPage.h"
+
+namespace mav
+{
+
+/** Medidor do ganho do automix (0 dB = topo). */
+class GainShareMeter : public juce::Component
+{
+public:
+    std::atomic<float>* source = nullptr;
+    juce::Colour colour = Colours::automix;
+    void tick()
+    {
+        const float g = source != nullptr ? source->load() : 1.0f;
+        const float db = juce::Decibels::gainToDecibels (g, -40.0f);
+        if (std::abs (db - shown) > 0.3f) { shown = db; repaint(); }
+    }
+    void paint (juce::Graphics& g) override
+    {
+        auto r = getLocalBounds().toFloat();
+        g.setColour (juce::Colour (0xff08090a));
+        g.fillRect (r);
+        const float norm = juce::jlimit (0.0f, 1.0f, (shown + 40.0f) / 40.0f);
+        g.setColour (colour);
+        auto inner = r.reduced (1.0f);
+        g.fillRect (inner.withTop (inner.getBottom() - inner.getHeight() * norm));
+        g.setColour (Colours::text.withAlpha (0.8f));
+        g.setFont (uiFont (11.0f));
+        g.drawText (juce::String (shown, 1), r, juce::Justification::centredTop);
+    }
+private:
+    float shown = 0.0f;
+};
+
+//==============================================================================
+/** Um rack na Overview: faixa vertical (Overview 1 e 2) ou compacto (ALL).
+    Faixa vertical, de cima para baixo: nome | INPUT (entrada, nome, automix) | A/B | medidor |
+    ganho + knob | ON | 8 plugins | LTNC | OUTPUT (saída) | A/B | medidor | ganho + knob | MUTE */
+class RackStrip : public juce::Component
+{
+public:
+    enum class Style { Vertical, Compact };
+
+    RackStrip (UIHost&, Style);
+
+    void setRack (int index);
+    int getRack() const { return rack; }
+    void setView (int);   // 0 RACKS, 1 AUTOMIX, 2 DUCKER, 3 SOLO, 4 ANTI-MIC
+    void setAutomixView (bool b) { setView (b ? 1 : 0); }
+    void refresh();
+    void tick();
+
+    void paint (juce::Graphics&) override;
+    void resized() override;
+    void mouseDown (const juce::MouseEvent&) override;
+
+private:
+    void layoutVertical();
+    void layoutCompact();
+    void slotClicked (int slot);
+
+    UIHost& host;
+    Style style;
+    int rack = 0;
+    int view = 0;
+    bool editingOutB = false;
+    juce::String inName, latencyText;
+
+    Btn nameBtn, onBtn { "ON" }, muteBtn { "MUTE", Colours::mute };
+    Btn slots[slotsPerRack];
+
+    // vertical
+    Btn inSel, amBox, inA { "A" }, inB { "B" }, outSel, outA { "A" }, outB { "B" };
+    ScaleMeter inMeter, outMeter;
+    ValueBox inValue, outValue;
+    GainKnob inKnob, outKnob;
+
+    // compacto
+    Meter miniMeter;
+
+    // automix
+    ValueBox amWeight;
+    Btn amOn { "AUTOMIX", Colours::automix }, amAuto { "AUTO", Colours::automix }, amMan { "MAN", Colours::accent }, amMute { "MUTE", Colours::mute };
+    GainShareMeter amMeter;
+
+    // DUCKER / SOLO / ANTI-MIC
+    Btn dkVoice { "VOZ", Colours::ducker }, dkDuck { "ABAIXA", Colours::ducker };
+    GainShareMeter dkMeter;
+    Btn soloBtn { "SOLO", Colours::solo };
+    Btn afbOff { "OFF", juce::Colour (0xff4a4c50) }, afbLive { "LIVE", Colours::antimic }, afbFixed { "FIXO", Colours::antimic }, afbClear { "CLEAR" };
+    Btn notchBtns[8];
+    juce::String notchCache;
+    void updateNotches();
+
+    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (RackStrip)
+};
+
+} // namespace mav

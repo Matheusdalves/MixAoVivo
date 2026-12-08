@@ -1,0 +1,61 @@
+#!/bin/bash
+# Mix Ao Vivo - compila, gera o .dmg, instala em /Applications e roda o autoteste (Mac).
+# Uso (Terminal, na pasta do projeto):   bash scripts/instalar_e_testar.sh
+# Opções: --sem-instalar (testa o build sem instalar)   --plugin=/caminho/algum.vst3
+set -euo pipefail
+cd "$(dirname "$0")/.."
+ROOT="$(pwd)"
+INSTALAR=1; PLUGIN=""
+for a in "$@"; do
+    case "$a" in
+        --sem-instalar) INSTALAR=0 ;;
+        --plugin=*) PLUGIN="${a#--plugin=}" ;;
+    esac
+done
+passo() { echo ""; echo "==> $1"; }
+
+passo "Compilando e gerando o .dmg"
+bash "$ROOT/Installer/mac/criar_instalador_mac.sh"
+DMG="$(ls -t "$ROOT"/build-mac/Instalador/*.dmg | head -1)"
+APP="$ROOT/build-mac/MixAoVivo_artefacts/Release/Mix Ao Vivo.app"
+
+if [ "$INSTALAR" = 1 ]; then
+    passo "Instalando em /Applications"
+    pkill -x "Mix Ao Vivo" 2>/dev/null || true
+    MNT="$(mktemp -d)"
+    hdiutil attach "$DMG" -nobrowse -quiet -mountpoint "$MNT"
+    DEST="/Applications"; [ -w "$DEST" ] || DEST="$HOME/Applications"
+    mkdir -p "$DEST"
+    rm -rf "$DEST/Mix Ao Vivo.app"
+    cp -R "$MNT/Mix Ao Vivo.app" "$DEST/"
+    hdiutil detach "$MNT" -quiet || true
+    xattr -dr com.apple.quarantine "$DEST/Mix Ao Vivo.app" 2>/dev/null || true
+    APP="$DEST/Mix Ao Vivo.app"
+    echo "Instalado em: $APP"
+fi
+
+passo "Rodando o autoteste (alguns minutos; o app abre e fecha sozinho)"
+if [ -z "$PLUGIN" ]; then
+    PLUGIN="$(ls -d /Library/Audio/Plug-Ins/VST3/*.vst3 "$HOME"/Library/Audio/Plug-Ins/VST3/*.vst3 2>/dev/null | grep -v WaveShell | head -1 || true)"
+fi
+ARGS=(--autotest)
+[ -n "$PLUGIN" ] && { ARGS+=("--plugin=$PLUGIN"); echo "Plugin de teste: $PLUGIN"; }
+pkill -x "Mix Ao Vivo" 2>/dev/null || true
+"$APP/Contents/MacOS/Mix Ao Vivo" "${ARGS[@]}" &
+PID=$!
+for _ in $(seq 1 900); do kill -0 $PID 2>/dev/null || break; sleep 1; done
+if kill -0 $PID 2>/dev/null; then kill $PID; echo "O autoteste passou de 15 minutos e foi interrompido."; exit 1; fi
+
+LOG="$HOME/Library/Logs/MixAoVivo/MixAoVivo.log"
+[ -f "$LOG" ] || LOG="$(find "$HOME/Library" -name MixAoVivo.log 2>/dev/null | head -1)"
+SEC="$(awk '/=== AUTOTESTE \(racks\)/{buf=""} {buf=buf $0 "\n"} END{printf "%s", buf}' "$LOG")"
+OK="$(printf "%s" "$SEC" | grep -c '^  OK   ' || true)"
+FALHAS="$(printf "%s" "$SEC" | grep '^  FALHA ' || true)"
+NF="$(printf "%s" "$FALHAS" | grep -c . || true)"
+
+passo "Resultado"
+[ -n "$FALHAS" ] && echo "$FALHAS"
+if printf "%s" "$SEC" | grep -q "FIM DO AUTOTESTE"; then FIM=1; else FIM=0; echo "(o autoteste NÃO chegou ao fim)"; fi
+echo "$OK OK, $NF FALHA"
+echo "Log: $LOG"
+[ "$NF" = 0 ] && [ "$FIM" = 1 ]

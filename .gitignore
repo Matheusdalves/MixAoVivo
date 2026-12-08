@@ -1,0 +1,9 @@
+build/
+build-*/
+external/JUCE/
+.vs/
+.vscode/
+*.user
+.DS_Store
+*.zip
+__pycache__/

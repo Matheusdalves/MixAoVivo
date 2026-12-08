@@ -1,0 +1,72 @@
+# Mix Ao Vivo: instruções para o Claude
+
+O dono do projeto fala **português (PT-BR)**: responda sempre em português. Ele quer tudo feito de ponta a ponta, sem
+precisar mexer em nada. Se faltar alguma ferramenta, instale você mesmo e só peça ajuda no que exigir as mãos dele:
+login, senha, janela de permissão do sistema ou UAC.
+
+## O que é
+Rack de plugins para show ao vivo no estilo "rack performer": 64 racks × 8 plugins (VST3, e AU no Mac), snapshots com
+scope e recall safe, automix próprio, ducker, solo/PFL, anti-microfonia, patch e import de cenas do SuperRack (.sprk).
+É um app **JUCE 8.0.8 / C++20 / CMake** para Windows e macOS. Uso pessoal, não comercial.
+
+**Regras do dono:**
+- Nada de nome, logo ou arte da Waves. O "Dugan" se chama **AUTOMIX**.
+- Latência mínima: no callback de áudio, nada de alocação, lock ou disco.
+- Interface escura, em português, imitando as fotos do SuperRack que ele mandou.
+
+## Pedido "instale e teste" (em qualquer computador)
+1. Se o projeto ainda não estiver neste computador, clone o repositório do GitHub (privado) com `git clone`.
+   O login no GitHub é do dono: se o git pedir, ele entra pela janela que abrir.
+2. Rode o script do sistema, na raiz do projeto:
+   - **Windows:** `powershell -ExecutionPolicy Bypass -File scripts\instalar_e_testar.ps1`
+   - **Mac:** `bash scripts/instalar_e_testar.sh`
+
+   Os dois compilam, geram o instalador, instalam o app neste computador, rodam o autoteste e imprimem
+   "N OK, M FALHA". Saem com código 0 se tudo passou.
+3. Se faltar alguma coisa:
+   - **Windows:** Visual Studio 2022 Community com C++:
+     `winget install Microsoft.VisualStudio.2022.Community --override "--add Microsoft.VisualStudio.Workload.NativeDesktop --includeRecommended --passive"`.
+     O Git vem com `winget install Git.Git`.
+   - **Mac:** `xcode-select --install` (abre uma janela: peça ao dono para clicar em Instalar) e o CMake
+     (`brew install cmake` ou o .dmg do cmake.org).
+   - O **JUCE** é baixado sozinho pelo CMake se `external/JUCE` não existir.
+4. Se a compilação falhar, corrija o código. Use `#if JUCE_WINDOWS` / `#if JUCE_MAC` e não quebre o outro sistema.
+   Depois rode o script de novo até passar.
+5. Relate o resultado em português: onde instalou, quantos OK e FALHA, e o que corrigiu.
+   Faça commit e `git push` das correções, para os outros computadores receberem.
+
+**Estado do Mac:** até 2026-12-08 o app **nunca tinha sido compilado no Mac**. Espere alguns erros na primeira vez.
+
+## Compilar e testar à mão
+- **Windows:** rode `Installer\Gerar_instalador_Windows.bat`, ou cmake com Ninja dentro do vcvars64.
+  - O app fica em `build\MixAoVivo_artefacts\Release\Mix Ao Vivo.exe`.
+  - O instalador fica em `build\Instalador\MixAoVivo-Setup-<versão>.exe`.
+- **Mac:** rode `bash Installer/mac/criar_instalador_mac.sh`. O .dmg universal sai em `build-mac/Instalador/`.
+- **Autoteste:** `"Mix Ao Vivo" --autotest --plugin=<um .vst3>`, com `--import=<cena.sprk>` opcional para testar o import
+  do SuperRack.
+  - O log fica em `%APPDATA%\MixAoVivo\MixAoVivo.log` no Windows e em `~/Library/Logs/MixAoVivo/MixAoVivo.log` no Mac.
+  - Conte a partir da última linha `=== AUTOTESTE (racks)`.
+  - O PC original dava 30 OK / 0 FALHA (33 com `--import`).
+- O app fechado no meio do build impede o link: feche o "Mix Ao Vivo" antes de compilar. O autosave guarda o show.
+
+## Armadilhas conhecidas
+- **Textos com acento** precisam do sufixo `"..."_t` (Common/Text.h). Rode `python scripts/fix_utf8.py Source` depois de
+  editar. Nunca ponha `\n` dentro de um literal `_t`: use `juce::String::charToString (10)`.
+- **No Git Bash**, `/S` vira um caminho. Teste o instalador pelo PowerShell.
+- **Leitura de plugins:** é feita num processo separado (`--describe`), para um plugin que trava não derrubar o app.
+  - O WaveShell (Waves) é lido rapidamente por `Engine/Vst3QuickList.h`, porque a leitura completa do JUCE leva mais de 10 min.
+  - Plugins que travam vão para a lista de bloqueados.
+- **Instalador Windows:** é próprio (Installer/Setup.cpp).
+  - Instala por usuário em `%LOCALAPPDATA%\Programs\Mix Ao Vivo`, sem pedir admin.
+  - Opções: `/S`, `--dir=`, `--no-desktop`, `--uninstall`, `--snapshot=<pasta>` (grava as telas em PNG) e `--testgui=<pasta>`.
+- **Runtime do MSVC:** é estático, então não precisa do VC++ Redistributable.
+- **ASIO:** o SDK fica em `external/asiosdk` (incluído no repositório privado). Sem ele, o app compila só com WASAPI.
+
+## Mapa do código
+| Área | Onde |
+|---|---|
+| Áudio | `Source/Engine` (RackEngine, LiveTools, SoloMonitor, PluginCatalog, Vst3QuickList) |
+| Show, snapshots e import SuperRack | `Source/Show` (Show, SqliteReader, SuperRackImport) |
+| Telas | `Source/UI` (MainComponent tem o autoteste em `runSelfTest`, Overview, Rack, Show, Patch, Setup e Theme) |
+| Perfis de mesa e OSC | `Source/Profiles`, `Source/Remote` |
+| Instaladores | `Installer/` e `scripts/` |

@@ -1,0 +1,145 @@
+{
+  "versao": 1,
+  "comentario": "Perfis de mesas/interfaces do Mix Ao Vivo. Mapas baseados no roteamento USB PADRAO de fabrica de cada modelo - se voce mudou o roteamento na mesa, ajuste aqui ou crie um perfil seu na pasta de perfis do usuario.",
+  "perfis": [
+    {
+      "id": "behringer-x32",
+      "fabricante": "Behringer",
+      "modelo": "X32 (X-USB)",
+      "deteccao": ["X-USB", "X32"],
+      "mesa": true,
+      "protocolo": "x32-osc",
+      "portaOsc": 10023,
+      "entradas": [
+        { "canais": "1-32", "tipo": "canal", "nome": "Ch {n}", "endereco": "/ch/{nn}" }
+      ],
+      "saidas": [
+        { "canais": "1-32", "nome": "Retorno USB {n}" }
+      ],
+      "notas": "Padrao de fabrica do cartao X-USB: USB 1-32 = canais 1-32. Para soundcheck virtual, mude a fonte dos canais para Card na mesa (Routing > Input)."
+    },
+    {
+      "id": "midas-m32",
+      "fabricante": "Midas",
+      "modelo": "M32 / M32R (DN32-USB)",
+      "deteccao": ["DN32", "M32"],
+      "mesa": true,
+      "protocolo": "x32-osc",
+      "portaOsc": 10023,
+      "entradas": [
+        { "canais": "1-32", "tipo": "canal", "nome": "Ch {n}", "endereco": "/ch/{nn}" }
+      ],
+      "saidas": [
+        { "canais": "1-32", "nome": "Retorno USB {n}" }
+      ],
+      "notas": "Mesmo protocolo da X32. USB 1-32 = canais 1-32 no roteamento padrao."
+    },
+    {
+      "id": "behringer-xair",
+      "fabricante": "Behringer / Midas",
+      "modelo": "X Air XR18 / X18 / MR18",
+      "deteccao": ["XR18", "X18", "MR18", "X-AIR", "XAIR"],
+      "mesa": true,
+      "protocolo": "x32-osc",
+      "portaOsc": 10024,
+      "entradas": [
+        { "canais": "1-16", "tipo": "canal", "nome": "Ch {n}", "endereco": "/ch/{nn}" },
+        { "canais": "17-18", "tipo": "aux", "nome": "Aux In {lr}", "endereco": "/rtn/aux" }
+      ],
+      "saidas": [
+        { "canais": "1-18", "nome": "Retorno USB {n}" }
+      ],
+      "notas": "Padrao: USB 1-16 = canais 1-16, USB 17-18 = Aux In. A X Air responde OSC na porta 10024."
+    },
+    {
+      "id": "behringer-wing",
+      "fabricante": "Behringer",
+      "modelo": "WING (USB 48x48)",
+      "deteccao": ["WING"],
+      "mesa": true,
+      "protocolo": "",
+      "portaOsc": 0,
+      "entradas": [
+        { "canais": "1-48", "tipo": "canal", "nome": "USB {n}" }
+      ],
+      "saidas": [
+        { "canais": "1-48", "nome": "Retorno USB {n}" }
+      ],
+      "notas": "Busca de nomes pela rede ainda nao suportada na WING. Confira o roteamento USB na mesa."
+    },
+    {
+      "id": "yamaha-tf",
+      "fabricante": "Yamaha",
+      "modelo": "TF1 / TF3 / TF5 / TF-Rack",
+      "deteccao": ["TF"],
+      "mesa": true,
+      "protocolo": "",
+      "portaOsc": 0,
+      "entradas": [
+        { "canais": "1-32", "tipo": "canal", "nome": "Ch {n}" },
+        { "canais": "33-34", "tipo": "main", "nome": "Stereo {lr}" }
+      ],
+      "saidas": [
+        { "canais": "1-34", "nome": "Retorno USB {n}" }
+      ],
+      "notas": "Driver: Yamaha Steinberg USB. Padrao: USB 1-32 = canais 1-32, 33-34 = Stereo."
+    },
+    {
+      "id": "yamaha-dm3",
+      "fabricante": "Yamaha",
+      "modelo": "DM3 / DM3 Standard",
+      "deteccao": ["DM3"],
+      "mesa": true,
+      "protocolo": "",
+      "portaOsc": 0,
+      "entradas": [
+        { "canais": "1-16", "tipo": "canal", "nome": "Ch {n}" },
+        { "canais": "17-18", "tipo": "main", "nome": "Stereo {lr}" }
+      ],
+      "saidas": [
+        { "canais": "1-18", "nome": "Retorno USB {n}" }
+      ],
+      "notas": "Driver: Yamaha Steinberg USB. Confira o patch USB na mesa."
+    },
+    {
+      "id": "ah-sq",
+      "fabricante": "Allen & Heath",
+      "modelo": "SQ-5 / SQ-6 / SQ-7 (USB-B)",
+      "deteccao": ["SQ-", "SQ5", "SQ6", "SQ7", "Allen&Heath SQ"],
+      "mesa": true,
+      "protocolo": "",
+      "portaOsc": 0,
+      "entradas": [
+        { "canais": "1-32", "tipo": "canal", "nome": "Ch {n}" }
+      ],
+      "saidas": [
+        { "canais": "1-32", "nome": "Retorno USB {n}" }
+      ],
+      "notas": "USB-B 32x32. Confira o I/O Patch > USB na mesa."
+    },
+    {
+      "id": "soundcraft-usb",
+      "fabricante": "Soundcraft",
+      "modelo": "Signature MTK / Ui24R / outras USB",
+      "deteccao": ["Soundcraft"],
+      "mesa": true,
+      "protocolo": "",
+      "portaOsc": 0,
+      "entradas": [],
+      "saidas": [],
+      "notas": "Usa os nomes de canal informados pelo driver Soundcraft USB Audio. Canal N volta no retorno USB N, se existir."
+    },
+    {
+      "id": "generico",
+      "fabricante": "Generico",
+      "modelo": "Interface de audio (usa nomes do driver)",
+      "deteccao": [],
+      "mesa": false,
+      "protocolo": "",
+      "portaOsc": 0,
+      "entradas": [],
+      "saidas": [],
+      "notas": "Cria um canal por entrada da interface, com o nome que o driver informa. Master sai nas saidas 1-2."
+    }
+  ]
+}

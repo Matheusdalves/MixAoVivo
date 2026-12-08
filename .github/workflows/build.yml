@@ -1,0 +1,48 @@
+# Compila o Mix Ao Vivo para macOS (Apple Silicon + Intel) e Windows a cada push.
+# Os apps prontos ficam em Actions > (execução) > Artifacts.
+name: Build
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-14
+            name: MixAoVivo-macOS
+            app: "build/MixAoVivo_artefacts/Release/Mix Ao Vivo.app"
+          - os: windows-2022
+            name: MixAoVivo-Windows
+            app: "build/MixAoVivo_artefacts/Release/Mix Ao Vivo.exe"
+
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configurar (CMake)
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+
+      - name: Compilar
+        run: cmake --build build --config Release --parallel
+
+      - name: Empacotar app do Mac
+        if: runner.os == 'macOS'
+        run: |
+          cd "build/MixAoVivo_artefacts/Release"
+          ditto -c -k --keepParent "Mix Ao Vivo.app" "$GITHUB_WORKSPACE/MixAoVivo-macOS.zip"
+
+      - uses: actions/upload-artifact@v4
+        if: runner.os == 'macOS'
+        with:
+          name: ${{ matrix.name }}
+          path: MixAoVivo-macOS.zip
+
+      - uses: actions/upload-artifact@v4
+        if: runner.os == 'Windows'
+        with:
+          name: ${{ matrix.name }}
+          path: ${{ matrix.app }}

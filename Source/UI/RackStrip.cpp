@@ -1,0 +1,645 @@
+#include "RackStrip.h"
+
+namespace mav
+{
+
+namespace OV
+{
+    const juce::Colour stripBg  { 0xff1c1c1d };
+    const juce::Colour stripEdge{ 0xff38393b };
+    const juce::Colour headerBg { 0xff101011 };
+    const juce::Colour boxBg    { 0xff0b0b0c };
+    const juce::Colour boxEdge  { 0xff4a4c50 };
+    const juce::Colour frame    { 0xff47484b };
+    const juce::Colour slotBg   { 0xff1e1f20 };
+    const juce::Colour label    { 0xffb9bbbf };
+    const juce::Colour plugin   { 0xff1ea7e1 };
+    const juce::Colour blueBg   { 0xff0c2a3e };
+    const juce::Colour green    { 0xff35c759 };
+
+    // posições da faixa vertical (y), iguais ao rack performer
+    constexpr int headerH = 34;
+    constexpr int inLabelY = 36, inSelY = 47, inNameY = 72, amBoxY = 92;
+    constexpr int inABY = 134, inMeterY = 158, meterH = 112, gainY = 276, onY = 324;
+    constexpr int frameY = 352, slotY = 362, slotPitch = 31, slotH = 27;
+    constexpr int scRowY = 618, ltncY = 640, frameBottom = 664;
+    constexpr int outLabelY = 668, outSelY = 680, outABY = 724, outMeterY = 746, outGainY = 864, muteY = 912;
+}
+
+static void styleSel (Btn& b)
+{
+    b.offColour = OV::boxBg;
+    b.border = OV::boxEdge;
+    b.chevron = true;
+    b.bold = false;
+    b.fontSize = 12.0f;
+    b.corner = 1.0f;
+    b.just = juce::Justification::centredLeft;
+}
+
+static void styleAB (Btn& b)
+{
+    b.offColour = juce::Colour (0xff070708);
+    b.onColour = OV::blueBg;
+    b.border = juce::Colour (0xff6a6c70);
+    b.onBorder = Colours::accent;
+    b.onText = Colours::accent;
+    b.bold = false;
+    b.fontSize = 11.0f;
+    b.corner = 3.0f;
+}
+
+RackStrip::RackStrip (UIHost& h, Style s) : host (h), style (s)
+{
+    addAndMakeVisible (nameBtn);
+    nameBtn.offColour = juce::Colours::transparentBlack;
+    nameBtn.onColour = juce::Colours::transparentBlack;
+    nameBtn.bold = false;
+    nameBtn.fontSize = style == Style::Compact ? 12.0f : 16.0f;
+    nameBtn.onClick = [this]
+    {
+        if (host.selectedRack == rack && style != Style::Compact) host.goToPage (Page::Rack);
+        else host.selectRack (rack);
+    };
+    nameBtn.onRightClick = [this] (const juce::MouseEvent&) { if (! host.isLocked()) host.rackMenu (rack, &nameBtn); };
+    nameBtn.setTooltip ("Clique: seleciona o rack (2o clique abre a página RACK). Clique direito: menu do rack."_t);
+
+    addAndMakeVisible (onBtn);
+    addAndMakeVisible (muteBtn);
+    onBtn.offColour = juce::Colour (0xff0d0e0e);
+    onBtn.onColour = juce::Colour (0xff0b2410);
+    onBtn.border = juce::Colour (0xff3d4a3f);
+    onBtn.onBorder = OV::green;
+    onBtn.textColour = juce::Colour (0xff6d7a6f);
+    onBtn.onText = OV::green;
+    onBtn.bold = false;
+    onBtn.corner = 1.0f;
+    muteBtn.offColour = juce::Colour (0xff0d0d0e);
+    muteBtn.border = juce::Colour (0xffd0d2d6);
+    muteBtn.onBorder = Colours::mute;
+    muteBtn.bold = false;
+    muteBtn.corner = 1.0f;
+    onBtn.fontSize = muteBtn.fontSize = style == Style::Compact ? 11.0f : 14.0f;
+    onBtn.onClick = [this] { if (! host.isLocked()) host.show.setOn (rack, ! host.engine.getRack (rack).on.load()); };
+    muteBtn.onClick = [this] { if (! host.isLocked()) host.show.setMute (rack, ! host.engine.getRack (rack).mute.load()); };
+
+    for (int i = 0; i < slotsPerRack; ++i)
+    {
+        auto& b = slots[i];
+        addAndMakeVisible (b);
+        b.fontSize = style == Style::Compact ? 10.0f : 12.0f;
+        b.bold = style != Style::Compact;
+        b.corner = 1.0f;
+        b.onClick = [this, i] { slotClicked (i); };
+        b.onRightClick = [this, i] (const juce::MouseEvent&) { if (! host.isLocked()) host.pluginMenu (rack, i, &slots[i]); };
+    }
+
+    if (style == Style::Compact)
+    {
+        addAndMakeVisible (miniMeter);
+    }
+    else
+    {
+        for (auto* c : std::initializer_list<juce::Component*> { &inSel, &amBox, &inA, &inB, &inMeter, &inValue, &inKnob,
+                                                                  &outSel, &outA, &outB, &outMeter, &outValue, &outKnob })
+            addAndMakeVisible (c);
+        styleSel (inSel); styleSel (outSel);
+        styleAB (inA); styleAB (inB); styleAB (outA); styleAB (outB);
+
+        inSel.onClick = [this] { if (! host.isLocked()) host.ioMenu (rack, true, host.engine.getRack (rack).useInB.load(), &inSel); };
+        auto setInB = [this] (bool b)
+        {
+            auto& r = host.engine.getRack (rack);
+            if (host.isLocked() || r.useInB.load() == b) return;
+            const int before = r.numChannels();
+            r.useInB = b;
+            if (r.numChannels() != before) host.engine.refreshRackChannels (rack);
+            host.show.markDirty();
+        };
+        inA.onClick = [setInB] { setInB (false); };
+        inB.onClick = [setInB] { setInB (true); };
+        inA.setTooltip ("Usar a entrada A"); inB.setTooltip ("Usar a entrada B");
+
+        amBox.offColour = OV::boxBg;
+        amBox.onColour = juce::Colour (0xff2c1f3d);
+        amBox.border = juce::Colour (0xff26272a);
+        amBox.onBorder = Colours::automix;
+        amBox.textColour = juce::Colour (0xff3a3c40);
+        amBox.onText = juce::Colour (0xffd8c4f2);
+        amBox.bold = false;
+        amBox.fontSize = 10.0f;
+        amBox.corner = 1.0f;
+        amBox.setButtonText ("AUTOMIX");
+        amBox.setTooltip ("Liga/desliga o automix deste rack (clique direito: modo e peso)");
+        amBox.onClick = [this]
+        {
+            if (host.isLocked()) return;
+            auto& r = host.engine.getRack (rack);
+            host.show.setAutomix (rack, ! r.automixOn.load(), r.automixMode.load(), r.automixWeightDb.load());
+        };
+        amBox.onRightClick = [this] (const juce::MouseEvent&)
+        {
+            if (host.isLocked()) return;
+            auto& r = host.engine.getRack (rack);
+            juce::PopupMenu m;
+            m.addItem (1, "Automix ligado", true, r.automixOn.load());
+            m.addSeparator();
+            m.addItem (10, "AUTO", true, r.automixMode.load() == 0);
+            m.addItem (11, "MANUAL", true, r.automixMode.load() == 1);
+            m.addItem (12, "MUTE", true, r.automixMode.load() == 2);
+            m.addSeparator();
+            for (int w = -12; w <= 12; w += 3)
+                m.addItem (100 + w, "Peso " + juce::String (w > 0 ? "+" : "") + juce::String (w) + " dB", true, std::abs (r.automixWeightDb.load() - (float) w) < 0.01f);
+            m.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (&amBox), [this] (int res)
+            {
+                auto& rr = host.engine.getRack (rack);
+                bool on = rr.automixOn.load(); int mode = rr.automixMode.load(); float w = rr.automixWeightDb.load();
+                if (res == 1) on = ! on;
+                else if (res >= 10 && res <= 12) { mode = res - 10; on = true; }
+                else if (res >= 88 && res <= 112) w = (float) (res - 100);
+                else return;
+                host.show.setAutomix (rack, on, mode, w);
+            });
+        };
+
+        for (auto* m : { &inMeter, &outMeter }) { m->labelW = 24.0f; m->fontSize = 8.5f; m->barW = 3.0f; }
+
+        for (auto* v : { &inValue, &outValue })
+        {
+            v->pill = true;
+            v->minV = -24.0f; v->maxV = 24.0f;
+        }
+        for (auto* k : { &inKnob, &outKnob }) { k->minV = -24.0f; k->maxV = 24.0f; }
+        auto setIn = [this] (float v) { if (! host.isLocked()) host.show.setInGain (rack, v); };
+        inValue.onChange = setIn;
+        inKnob.onChange = setIn;
+
+        outSel.onClick = [this] { if (! host.isLocked()) host.ioMenu (rack, false, editingOutB, &outSel); };
+        outA.onClick = [this] { editingOutB = false; refresh(); };
+        outB.onClick = [this] { editingOutB = true; refresh(); };
+        outB.onRightClick = [this] (const juce::MouseEvent&)
+        {
+            if (host.isLocked()) return;
+            auto& r = host.engine.getRack (rack);
+            r.outBOn = ! r.outBOn.load();
+            host.show.markDirty();
+            refresh();
+        };
+        outA.setTooltip ("Editar a saída A"_t);
+        outB.setTooltip ("Clique: editar a saída B.  Clique direito: liga/desliga a saída B."_t);
+        auto setOut = [this] (float v) { if (! host.isLocked()) host.show.setOutGain (rack, v); };
+        outValue.onChange = setOut;
+        outKnob.onChange = setOut;
+    }
+
+    // Automix (modo AUTOMIX da Overview)
+    for (auto* c : std::initializer_list<juce::Component*> { &amOn, &amAuto, &amMan, &amMute, &amWeight, &amMeter })
+        addChildComponent (c);
+    amWeight.caption = "WEIGHT";
+    amWeight.minV = -15.0f; amWeight.maxV = 15.0f;
+    auto setAm = [this] (int mode) { auto& r = host.engine.getRack (rack); host.show.setAutomix (rack, r.automixOn.load(), mode, r.automixWeightDb.load()); };
+    amOn.onClick   = [this] { if (host.isLocked()) return; auto& r = host.engine.getRack (rack); host.show.setAutomix (rack, ! r.automixOn.load(), r.automixMode.load(), r.automixWeightDb.load()); };
+    amAuto.onClick = [this, setAm] { if (! host.isLocked()) setAm (0); };
+    amMan.onClick  = [this, setAm] { if (! host.isLocked()) setAm (1); };
+    amMute.onClick = [this, setAm] { if (! host.isLocked()) setAm (2); };
+    amWeight.onChange = [this] (float v) { if (host.isLocked()) return; auto& r = host.engine.getRack (rack); host.show.setAutomix (rack, r.automixOn.load(), r.automixMode.load(), v); };
+
+    // DUCKER
+    for (auto* c : std::initializer_list<juce::Component*> { &dkVoice, &dkDuck, &dkMeter, &soloBtn, &afbOff, &afbLive, &afbFixed, &afbClear })
+        addChildComponent (c);
+    dkMeter.colour = Colours::ducker;
+    auto setRole = [this] (int role)
+    {
+        if (host.isLocked()) return;
+        auto& r = host.engine.getRack (rack);
+        r.duckRole = r.duckRole.load() == role ? 0 : role;
+        host.show.markDirty();
+        host.refreshAll();
+    };
+    dkVoice.onClick = [setRole] { setRole (1); };
+    dkDuck.onClick = [setRole] { setRole (2); };
+    dkVoice.setTooltip ("VOZ: quando este rack tem sinal, os racks ABAIXA baixam");
+    dkDuck.setTooltip ("ABAIXA: este rack baixa quando algum rack VOZ fala");
+
+    // SOLO
+    soloBtn.fontSize = 18.0f;
+    soloBtn.onClick = [this]
+    {
+        auto& r = host.engine.getRack (rack);
+        const bool on = ! r.solo.load();
+        if (! juce::ModifierKeys::currentModifiers.isCtrlDown()) host.engine.clearSolo();   // Ctrl+clique: soma vários
+        r.solo = on;
+        host.refreshAll();
+    };
+    soloBtn.setTooltip ("Ouvir este rack na saída de SOLO (fone). Ctrl+clique: soma vários racks"_t);
+
+    // ANTI-MIC
+    auto setAfb = [this] (int m)
+    {
+        if (host.isLocked()) return;
+        host.engine.getRack (rack).afbMode = m;
+        host.show.markDirty();
+        host.refreshAll();
+    };
+    afbOff.onClick = [setAfb] { setAfb (0); };
+    afbLive.onClick = [setAfb] { setAfb (1); };
+    afbFixed.onClick = [setAfb] { setAfb (2); };
+    afbLive.setTooltip ("LIVE: detecta microfonia e corta sozinho");
+    afbFixed.setTooltip ("FIXO: mantém os cortes já feitos, sem procurar novos"_t);
+    afbOff.setTooltip ("OFF: sem cortes (os cortes ficam guardados)");
+    afbClear.onClick = [this]
+    {
+        if (host.isLocked()) return;
+        host.engine.clearNotches (rack);
+        host.show.markDirty();
+        host.refreshAll();
+    };
+    afbClear.setTooltip ("Apagar os cortes deste rack");
+    for (int k = 0; k < 8; ++k)
+    {
+        auto& b = notchBtns[k];
+        b.offColour = juce::Colour (0xff111112);
+        b.border = juce::Colour (0xff3a3b3e);
+        b.bold = false;
+        b.fontSize = 11.0f;
+        b.corner = 1.0f;
+        b.onClick = [this, k]
+        {
+            if (host.isLocked()) return;
+            auto& r = host.engine.getRack (rack);
+            if (r.notchFreq[k].load() <= 0.0f) return;
+            juce::PopupMenu m;
+            m.addSectionHeader (juce::String (r.notchFreq[k].load(), 0) + " Hz");
+            for (int d : { -3, -6, -9, -12, -18, -24 })
+                m.addItem (100 - d, juce::String (d) + " dB", true, std::abs (r.notchGainDb[k].load() - (float) d) < 0.5f);
+            m.addSeparator();
+            m.addItem (1, "Remover este corte");
+            m.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (&notchBtns[k]), [this, k] (int res)
+            {
+                auto& rr = host.engine.getRack (rack);
+                if (res == 1) { rr.notchGainDb[k] = 0.0f; rr.notchFreq[k] = 0.0f; }
+                else if (res > 100) rr.notchGainDb[k] = (float) (100 - res);
+                else return;
+                host.show.markDirty();
+                host.refreshAll();
+            });
+        };
+        addChildComponent (b);
+    }
+
+    setRack (0);
+}
+
+void RackStrip::setRack (int index)
+{
+    if (index != rack) editingOutB = false;
+    rack = juce::jlimit (0, maxRacks - 1, index);
+    auto& r = host.engine.getRack (rack);
+    inMeter.sources[0] = &r.inPeak[0];   inMeter.sources[1] = &r.inPeak[1];   inMeter.clip = &r.clipIn;
+    outMeter.sources[0] = &r.outPeak[0]; outMeter.sources[1] = &r.outPeak[1]; outMeter.clip = &r.clipOut;
+    miniMeter.source = &r.outPeak[0];
+    miniMeter.clip = &r.clipOut;
+    amMeter.source = &r.automixGain;
+    dkMeter.source = &host.engine.duckGain;
+    notchCache.clear();
+    refresh();
+}
+
+void RackStrip::setView (int v)
+{
+    if (view == v || style == Style::Compact) return;
+    view = v;
+    resized();
+    refresh();
+}
+
+void RackStrip::updateNotches()
+{
+    auto& r = host.engine.getRack (rack);
+    juce::String key;
+    for (int k = 0; k < 8; ++k) key << r.notchFreq[k].load() << ":" << r.notchGainDb[k].load() << ";";
+    key << r.afbMode.load();
+    if (key == notchCache) return;
+    notchCache = key;
+    const bool active = r.afbMode.load() != 0;
+    for (int k = 0; k < 8; ++k)
+    {
+        auto& b = notchBtns[k];
+        const float f = r.notchFreq[k].load(), g = r.notchGainDb[k].load();
+        if (f > 0.0f && g < -0.1f)
+        {
+            const auto ft = f >= 1000.0f ? juce::String (f / 1000.0f, f >= 10000.0f ? 1 : 2) + "k" : juce::String (juce::roundToInt (f));
+            b.setButtonText (ft + "  " + juce::String (juce::roundToInt (g)));
+            b.textColour = active ? Colours::antimic.brighter (0.3f) : OV::label.withAlpha (0.5f);
+        }
+        else
+        {
+            b.setButtonText ("-");
+            b.textColour = OV::label.withAlpha (0.3f);
+        }
+        b.repaint();
+    }
+}
+
+void RackStrip::slotClicked (int i)
+{
+    const auto mods = juce::ModifierKeys::currentModifiers;
+    auto* slot = host.engine.getSlot (rack, i);
+    host.selectedSlot = i;
+    if (slot != nullptr)
+    {
+        if (mods.isAltDown() || mods.isShiftDown())
+        {
+            if (! host.isLocked()) host.show.setBypass (rack, i, ! slot->bypassed.load());
+        }
+        else
+            host.showPlugin (rack, i);
+    }
+    else if (! host.isLocked())
+        host.pluginMenu (rack, i, &slots[i]);
+}
+
+void RackStrip::refresh()
+{
+    auto& r = host.engine.getRack (rack);
+    const bool used = r.used.load();
+    const auto name = r.name.isNotEmpty() ? r.name : "Rack " + juce::String (rack + 1);
+
+    if (style == Style::Compact)
+    {
+        nameBtn.setButtonText (juce::String (rack + 1) + "  " + (used ? r.name : juce::String()));
+        nameBtn.just = juce::Justification::centredLeft;
+        nameBtn.stripe = used ? r.colour : juce::Colours::transparentBlack;
+    }
+    else
+    {
+        nameBtn.setButtonText (name);
+        nameBtn.setTooltip (juce::String (rack + 1) + ": " + name);
+    }
+    nameBtn.textColour = juce::Colours::white;
+
+    onBtn.setOn (r.on.load());
+    muteBtn.setOn (r.mute.load());
+
+    for (int i = 0; i < slotsPerRack; ++i)
+    {
+        auto& bt = slots[i];
+        if (auto* s = r.owned[i].get())
+        {
+            const bool byp = s->bypassed.load() || ! r.on.load();
+            const bool open = host.isPluginOpen (rack, i);
+            bt.setButtonText (s->getName());
+            bt.just = juce::Justification::centredLeft;
+            bt.offColour = byp ? juce::Colour (0xff2a3a44) : OV::plugin;
+            bt.textColour = byp ? juce::Colour (0xff8fa3ae) : juce::Colours::black;
+            bt.border = open ? juce::Colours::white : juce::Colours::transparentBlack;
+            bt.setTooltip (s->getName() + (byp ? " (bypass)" : "") + "  |  clique: abre na página RACK, Alt+clique: bypass, clique direito: menu"_t);
+        }
+        else
+        {
+            bt.setButtonText (style == Style::Compact ? juce::String() : juce::String ("+"));
+            bt.just = juce::Justification::centred;
+            bt.offColour = style == Style::Compact ? Colours::pluginSlot : OV::slotBg;
+            bt.textColour = juce::Colour (0xff5d5f63);
+            bt.border = juce::Colours::transparentBlack;
+            bt.setTooltip ("Adicionar plugin");
+        }
+        bt.setOn (false);
+        bt.repaint();
+    }
+
+    if (style == Style::Vertical)
+    {
+        const auto inNames = host.engine.getInputNames();
+        const bool b = r.useInB.load();
+        const auto in = b ? r.getInB() : r.getInA();
+        inSel.setButtonText (in.isValid() ? "In " + in.toString() : juce::String());
+        inName = in.isValid() ? inNames[in.channel] + (in.stereo ? " / " + inNames[in.channel + 1] : juce::String()) : juce::String();
+        inSel.setTooltip (inName);
+        inA.setOn (! b); inB.setOn (b);
+        inValue.setValue (r.inGainDb.load());
+        inKnob.setValue (r.inGainDb.load());
+
+        const auto out = editingOutB ? r.getOutB() : r.getOutA();
+        outSel.setButtonText (out.isValid() ? "Out " + out.toString() : juce::String());
+        const auto outNames = host.engine.getOutputNames();
+        outSel.setTooltip (out.isValid() ? outNames[out.channel] : juce::String());
+        outA.setOn (! editingOutB);
+        outB.setOn (editingOutB);
+        outB.setButtonText (r.outBOn.load() && r.getOutB().isValid() ? juce::String::fromUTF8 ("B \xe2\x80\xa2") : juce::String ("B"));
+        outValue.setValue (r.outGainDb.load());
+        outKnob.setValue (r.outGainDb.load());
+
+        amBox.setOn (r.automixOn.load());
+        const int mode = r.automixMode.load();
+        amBox.setButtonText (r.automixOn.load() ? juce::String ("AUTOMIX ") + (mode == 0 ? "AUTO" : mode == 1 ? "MAN" : "MUTE") : juce::String ("AUTOMIX"));
+
+        const int lat = host.engine.getRackLatency (rack) + r.delaySamples.load();
+        const double sr = juce::jmax (1.0, host.engine.getSampleRate());
+        latencyText = lat > 0 ? juce::String (lat * 1000.0 / sr, 1) + "ms" : juce::String ("N/A");
+    }
+
+    amOn.setOn (r.automixOn.load());
+    const int mode = r.automixMode.load();
+    amAuto.setOn (mode == 0); amMan.setOn (mode == 1); amMute.setOn (mode == 2);
+    amWeight.setValue (r.automixWeightDb.load());
+
+    dkVoice.setOn (r.duckRole.load() == 1);
+    dkDuck.setOn (r.duckRole.load() == 2);
+    dkMeter.setVisible (view == 2 && r.duckRole.load() == 2);
+    soloBtn.setOn (r.solo.load());
+    afbOff.setOn (r.afbMode.load() == 0);
+    afbLive.setOn (r.afbMode.load() == 1);
+    afbFixed.setOn (r.afbMode.load() == 2);
+    if (view == 4) updateNotches();
+
+    setAlpha (used || style == Style::Vertical ? 1.0f : 0.55f);
+    repaint();
+}
+
+void RackStrip::tick()
+{
+    if (inMeter.isVisible())  inMeter.tick();
+    if (outMeter.isVisible()) outMeter.tick();
+    if (miniMeter.isVisible()) miniMeter.tick();
+    if (amMeter.isVisible()) amMeter.tick();
+    if (dkMeter.isVisible()) dkMeter.tick();
+    if (view == 4) updateNotches();
+}
+
+void RackStrip::paint (juce::Graphics& g)
+{
+    auto b = getLocalBounds().toFloat();
+    const bool sel = host.selectedRack == rack;
+
+    if (style == Style::Compact)
+    {
+        g.setColour (sel ? Colours::panelLight.brighter (0.06f) : Colours::strip);
+        g.fillRoundedRectangle (b, 3.0f);
+        g.setColour (sel ? juce::Colours::white : Colours::stripEdge);
+        g.drawRoundedRectangle (b.reduced (0.5f), 3.0f, 1.0f);
+        return;
+    }
+
+    const int w = getWidth();
+    g.setColour (OV::stripBg);
+    g.fillRect (b);
+    g.setColour (OV::headerBg);
+    g.fillRect (0, 0, w, OV::headerH);
+
+    auto& r = host.engine.getRack (rack);
+    if (r.used.load() && ! r.colour.isTransparent())
+    {
+        g.setColour (r.colour);
+        g.fillRect (2, OV::headerH - 3, w - 4, 3);
+    }
+
+    if (view == 0)
+    {
+        g.setColour (OV::label);
+        g.setFont (uiFont (9.0f));
+        g.drawText ("INPUT", 0, OV::inLabelY, w, 11, juce::Justification::centred);
+        g.drawText ("OUTPUT", 0, OV::outLabelY, w, 11, juce::Justification::centred);
+
+        // nome do canal de entrada
+        juce::Rectangle<int> nameBox (4, OV::inNameY, w - 8, 16);
+        g.setColour (OV::boxBg);
+        g.fillRect (nameBox);
+        g.setColour (OV::label);
+        g.setFont (uiFont (10.0f));
+        g.drawFittedText (inName, nameBox.reduced (3, 0), juce::Justification::centredLeft, 1, 0.8f);
+
+        // moldura dos plugins
+        g.setColour (OV::frame);
+        g.fillRect (0, OV::frameY, w, OV::frameBottom - OV::frameY);
+        g.setColour (juce::Colour (0xff111112));
+        g.fillRect (5, OV::slotY - 5, w - 10, slotsPerRack * OV::slotPitch + 4);
+
+        // linha extra e LTNC
+        g.setColour (juce::Colour (0xff151516));
+        g.fillRect (5, OV::scRowY, w - 10, 18);
+        g.fillRect (5, OV::ltncY, w - 10, 18);
+        g.setFont (uiFont (10.0f));
+        g.setColour (OV::label.withAlpha (0.7f));
+        g.drawText ("LTNC", 9, OV::ltncY, 40, 18, juce::Justification::centredLeft);
+        g.drawText (latencyText, w / 2 - 4, OV::ltncY, w / 2 - 4, 18, juce::Justification::centredLeft);
+    }
+
+    g.setColour (OV::stripEdge);
+    g.drawRect (b, 1.0f);
+    if (sel)
+    {
+        g.setColour (juce::Colours::white);
+        g.drawRect (b, 2.0f);
+    }
+}
+
+void RackStrip::mouseDown (const juce::MouseEvent& e)
+{
+    if (e.mods.isPopupMenu() && ! host.isLocked()) host.rackMenu (rack, this);
+    else host.selectRack (rack);
+}
+
+void RackStrip::resized()
+{
+    if (style == Style::Compact) layoutCompact();
+    else layoutVertical();
+}
+
+void RackStrip::layoutVertical()
+{
+    using namespace OV;
+    const int w = getWidth();
+    nameBtn.setBounds (2, 1, w - 4, headerH - 2);
+
+    const std::initializer_list<juce::Component*> normal { &inSel, &amBox, &inA, &inB, &inValue, &inKnob, &onBtn,
+                                                            &outSel, &outA, &outB, &outMeter, &outValue, &outKnob };
+    const std::initializer_list<juce::Component*> amList { &amOn, &amAuto, &amMan, &amMute, &amWeight, &amMeter };
+    const std::initializer_list<juce::Component*> dkList { &dkVoice, &dkDuck };
+    const std::initializer_list<juce::Component*> afbList { &afbOff, &afbLive, &afbFixed, &afbClear };
+    for (auto* c : normal) c->setVisible (view == 0);
+    for (auto& sl : slots) sl.setVisible (view == 0);
+    for (auto* c : amList) c->setVisible (view == 1);
+    for (auto* c : dkList) c->setVisible (view == 2);
+    soloBtn.setVisible (view == 3);
+    for (auto* c : afbList) c->setVisible (view == 4);
+    for (auto& b : notchBtns) b.setVisible (view == 4);
+    if (view == 3 || view == 4) outMeter.setVisible (true);
+    inMeter.setVisible (view != 4);
+    if (view != 2) dkMeter.setVisible (false);
+
+    if (view == 0)
+    {
+        inSel.setBounds (4, inSelY, w - 8, 22);
+        amBox.setBounds (4, amBoxY, w - 8, 17);
+        const int abW = juce::jmin (36, (w - 20) / 2);
+        inA.setBounds (w / 2 - abW - 4, inABY, abW, 17);
+        inB.setBounds (w / 2 + 4, inABY, abW, 17);
+        inMeter.setBounds (2, inMeterY, 40, meterH);
+        inValue.setBounds (4, gainY + 12, 36, 22);
+        inKnob.setBounds (w - 50, gainY, 46, 46);
+        onBtn.setBounds (8, onY, w - 16, 22);
+
+        for (int i = 0; i < slotsPerRack; ++i)
+            slots[i].setBounds (8, slotY + i * slotPitch, w - 16, slotH);
+
+        outSel.setBounds (4, outSelY, w - 8, 22);
+        outA.setBounds (w / 2 - abW - 4, outABY, abW, 17);
+        outB.setBounds (w / 2 + 4, outABY, abW, 17);
+        outMeter.setBounds (2, outMeterY, 40, meterH);
+        outValue.setBounds (4, outGainY + 12, 36, 22);
+        outKnob.setBounds (w - 50, outGainY, 46, 46);
+        muteBtn.setBounds (8, muteY, w - 16, 22);
+    }
+    else if (view == 1)
+    {
+        amOn.setBounds (4, 48, w - 8, 34);
+        amAuto.setBounds (4, 88, w - 8, 32);
+        amMan.setBounds (4, 124, w - 8, 32);
+        amMute.setBounds (4, 160, w - 8, 32);
+        amWeight.setBounds (4, 200, w - 8, 40);
+        inMeter.setBounds (2, 250, 40, 600);
+        amMeter.setBounds (46, 256, w - 52, 588);
+        muteBtn.setBounds (8, muteY, w - 16, 22);
+    }
+    else if (view == 2)
+    {
+        dkVoice.setBounds (4, 48, w - 8, 40);
+        dkDuck.setBounds (4, 94, w - 8, 40);
+        inMeter.setBounds (2, 150, 40, 700);
+        dkMeter.setBounds (46, 156, w - 52, 688);
+        muteBtn.setBounds (8, muteY, w - 16, 22);
+    }
+    else if (view == 3)
+    {
+        soloBtn.setBounds (4, 48, w - 8, 70);
+        inMeter.setBounds (2, 136, 40, 714);
+        outMeter.setBounds (w / 2 + 2, 136, 40, 714);
+        muteBtn.setBounds (8, muteY, w - 16, 22);
+    }
+    else
+    {
+        afbOff.setBounds (4, 48, w - 8, 30);
+        afbLive.setBounds (4, 84, w - 8, 30);
+        afbFixed.setBounds (4, 120, w - 8, 30);
+        for (int k = 0; k < 8; ++k) notchBtns[k].setBounds (4, 170 + k * 34, w - 8, 30);
+        afbClear.setBounds (4, 452, w - 8, 26);
+        outMeter.setBounds (2, 496, 40, 354);
+        muteBtn.setBounds (8, muteY, w - 16, 22);
+    }
+}
+
+void RackStrip::layoutCompact()
+{
+    const int w = getWidth(), h = getHeight();
+    nameBtn.setBounds (2, 2, w - 4, 26);
+    const int slotHc = juce::jmax (12, (h - 30 - 32) / slotsPerRack);
+    for (int i = 0; i < slotsPerRack; ++i)
+        slots[i].setBounds (2, 30 + i * slotHc, w - 12, slotHc);
+    miniMeter.setBounds (w - 8, 30, 6, slotHc * slotsPerRack);
+    const int by = 30 + slotHc * slotsPerRack + 2;
+    onBtn.setBounds (2, by, (w - 4) / 2, h - by - 2);
+    muteBtn.setBounds (2 + (w - 4) / 2, by, (w - 4) / 2, h - by - 2);
+}
+
+} // namespace mav

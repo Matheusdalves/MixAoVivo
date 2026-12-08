@@ -1,0 +1,35 @@
+# Gera os instaladores do Windows e do Mac na nuvem do GitHub (não precisa ter um Mac).
+# Uso: suba a pasta MixAoVivo para um repositório PRIVADO no GitHub (com external/JUCE e external/asiosdk),
+# vá em Actions > "Instaladores" > Run workflow. No fim, baixe os arquivos em "Artifacts".
+name: Instaladores
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ilammy/msvc-dev-cmd@v1
+      - name: Compilar app + instalador
+        run: |
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake --build build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MixAoVivo-Windows
+          path: build/Instalador/*.exe
+
+  mac:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compilar app + .dmg
+        run: bash Installer/mac/criar_instalador_mac.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MixAoVivo-Mac
+          path: build-mac/Instalador/*.dmg
