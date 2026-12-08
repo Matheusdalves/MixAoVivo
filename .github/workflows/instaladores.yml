@@ -34,7 +34,7 @@ jobs:
           path: build/Instalador/*.exe
 
   mac:
-    runs-on: macos-latest
+    runs-on: macos-15-intel   # Mac Intel da nuvem (os de chip Apple vivem lotados); o app sai universal mesmo assim
     steps:
       - uses: actions/checkout@v4
       - name: Compilar app + .dmg
@@ -45,7 +45,9 @@ jobs:
           path: build-mac/Instalador/*.dmg
 
   publicar:
-    if: startsWith(github.ref, 'refs/tags/v')
+    # publica o Windows mesmo se o Mac falhar; o .dmg entra na mesma versão ao repetir o job do Mac
+    # (Re-run failed jobs)
+    if: always() && startsWith(github.ref, 'refs/tags/v') && needs.windows.result == 'success'
     needs: [windows, mac]
     runs-on: ubuntu-latest
     steps:
@@ -71,3 +73,4 @@ jobs:
           body_path: notas.md
           files: instaladores/*
           make_latest: true
+          overwrite_files: true
