@@ -79,6 +79,8 @@ Como a atualização funciona:
 ## Armadilhas conhecidas
 - **Textos com acento** precisam do sufixo `"..."_t` (Common/Text.h). Rode `python scripts/fix_utf8.py Source` depois de
   editar. Nunca ponha `\n` dentro de um literal `_t`: use `juce::String::charToString (10)`.
+- **Arquivos sem JUCE** (`Engine/AuInfo.cpp`, `.mm`): nada de acento em texto, senão o fix_utf8 põe `_t` e o build do Mac
+  quebra (no Windows esse código nem compila). Depois de publicar, confira se o `versao.json` tem **os dois** instaladores.
 - **No Git Bash**, `/S` vira um caminho. Teste o instalador pelo PowerShell.
 - **Leitura de plugins:** é feita num processo separado (`--describe`), para um plugin que trava não derrubar o app.
   - O WaveShell (Waves) é lido rapidamente por `Engine/Vst3QuickList.h`, porque a leitura completa do JUCE leva mais de 10 min.

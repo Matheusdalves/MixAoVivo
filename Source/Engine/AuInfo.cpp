@@ -1,4 +1,5 @@
 // Nome e fabricante de um Audio Unit sem abrir o plugin (só macOS).
+// ATENÇÃO: sem acentos nos textos deste arquivo (ele não usa o JUCE, então o "_t" de scripts/fix_utf8.py não existe aqui).
 // Arquivo separado e sem JUCE de propósito: os cabeçalhos da Apple têm nomes (Point, Component...)
 // que brigam com os do JUCE.
 #include "AuInfo.h"
@@ -61,7 +62,7 @@ std::string mavAuStateSummary (const void* bytes, size_t size)
     CFDataRef d = CFDataCreate (nullptr, (const UInt8*) bytes, (CFIndex) size);
     CFPropertyListRef pl = CFPropertyListCreateWithData (nullptr, d, kCFPropertyListImmutable, nullptr, nullptr);
     CFRelease (d);
-    if (pl == nullptr) return "(não é plist, "_t + std::to_string (size) + " bytes)";
+    if (pl == nullptr) return "(nao e plist, " + std::to_string (size) + " bytes)";
     std::string out;
     if (CFGetTypeID (pl) == CFDictionaryGetTypeID())
     {
@@ -104,7 +105,7 @@ std::string mavAuStateSummary (const void* bytes, size_t size)
             out += "; ";
         }
     }
-    else out = "(plist não é dicionário)"_t;
+    else out = "(plist nao e dicionario)";
     CFRelease (pl);
     return out;
 }
