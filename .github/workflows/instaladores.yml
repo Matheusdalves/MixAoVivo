@@ -38,7 +38,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Compilar app + .dmg
-        run: bash Installer/mac/criar_instalador_mac.sh
+        run: |
+          set +e
+          bash Installer/mac/criar_instalador_mac.sh 2>&1 | tee mac-build.log
+          rc=${PIPESTATUS[0]}
+          if [ $rc -ne 0 ]; then
+            echo "=================== RESUMO DOS ERROS ==================="
+            grep -nE "error:|error [A-Z]|Undefined symbols|ld: |FAILED:|ERRO|O app n" mac-build.log | tail -60
+            # aparecem também no resumo da execução (página do Actions), sem precisar abrir o log
+            grep -E "error:|Undefined symbols|ld: |ERRO" mac-build.log | sort -u | head -20 | while IFS= read -r l; do echo "::error::$l"; done
+          fi
+          exit $rc
       - uses: actions/upload-artifact@v4
         with:
           name: mac
