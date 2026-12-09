@@ -215,7 +215,11 @@ public:
     {
         const auto txt = preset.trim();
         if (txt.startsWith ("<"))
-            return desc.pluginFormatName == "VST3" && wavesPresetToJuceState (preset, out);
+        {
+            if (desc.pluginFormatName == "VST3") return wavesPresetToJuceState (preset, out);
+            if (desc.pluginFormatName == "AudioUnit") return wavesPresetToAuState (preset, desc, out);
+            return false;
+        }
 
         juce::MemoryOutputStream rawStream;   // base64 padrão (não o formato próprio do JUCE)
         if (! juce::Base64::convertFromBase64 (rawStream, txt.removeCharacters (" \t\r\n"))) return false;
@@ -227,6 +231,51 @@ public:
     /** Preset XML da Waves (PresetChunkXMLTree) -> estado VST3 do WaveShell.
         O componente da Waves guarda: [tamanho][3][1][subcomp 4cc][setup][tamanho do XML]["XPst"][XML][<Bypass/>]. */
     static bool wavesPresetToJuceState (const juce::String& presetXml, juce::MemoryBlock& out)
+    {
+        juce::MemoryBlock comp;
+        if (! wavesComponentChunk (presetXml, comp)) return false;
+        juce::XmlElement state ("VST3PluginState");
+        state.createNewChildElement ("IComponent")->addTextElement (comp.toBase64Encoding());
+        juce::AudioProcessor::copyXmlToBinary (state, out);
+        return true;
+    }
+
+    /** Preset XML da Waves -> estado de Audio Unit (Mac): plist do ClassInfo com o mesmo bloco da Waves em "data".
+        É o formato que o JUCE passa para kAudioUnitProperty_ClassInfo. */
+    static bool wavesPresetToAuState (const juce::String& presetXml, const juce::PluginDescription& desc, juce::MemoryBlock& out)
+    {
+        juce::MemoryBlock comp;
+        if (! wavesComponentChunk (presetXml, comp)) return false;
+        // identificador do AU no JUCE: "AudioUnit:Effects/aufx,QDZM,KsWV"
+        const auto codes = juce::StringArray::fromTokens (desc.fileOrIdentifier.fromLastOccurrenceOf ("/", false, false), ",", "");
+        if (codes.size() < 3) return false;
+        auto fcc = [] (const juce::String& c) -> juce::int64
+        {
+            if (c.getNumBytesAsUTF8() != 4) return -1;
+            auto* b = c.toRawUTF8();
+            return (juce::int64) (((juce::uint32) (juce::uint8) b[0] << 24) | ((juce::uint32) (juce::uint8) b[1] << 16)
+                                | ((juce::uint32) (juce::uint8) b[2] << 8) | (juce::uint32) (juce::uint8) b[3]);
+        };
+        const auto type = fcc (codes[0]), sub = fcc (codes[1]), manu = fcc (codes[2]);
+        if (type < 0 || sub < 0 || manu < 0) return false;
+        juce::String pl;
+        pl << "<?xml version=\"1.0\" encoding=\"UTF-8\"?>"
+           << "<!DOCTYPE plist PUBLIC \"-//Apple//DTD PLIST 1.0//EN\" \"http://www.apple.com/DTDs/PropertyList-1.0.dtd\">"
+           << "<plist version=\"1.0\"><dict>"
+           << "<key>data</key><data>" << juce::Base64::toBase64 (comp.getData(), comp.getSize()) << "</data>"
+           << "<key>manufacturer</key><integer>" << manu << "</integer>"
+           << "<key>name</key><string>SuperRack</string>"
+           << "<key>subtype</key><integer>" << sub << "</integer>"
+           << "<key>type</key><integer>" << type << "</integer>"
+           << "<key>version</key><integer>0</integer>"
+           << "</dict></plist>";
+        out.reset();
+        out.append (pl.toRawUTF8(), pl.getNumBytesAsUTF8());
+        return true;
+    }
+
+    /** O bloco que o componente da Waves guarda: [tamanho][3][1][subcomp 4cc][setup][tamanho do XML]["XPst"][XML][<Bypass/>]. */
+    static bool wavesComponentChunk (const juce::String& presetXml, juce::MemoryBlock& outComp)
     {
         auto xml = juce::parseXML (presetXml);
         if (xml == nullptr || ! xml->hasTagName ("PresetChunkXMLTree")) return false;
@@ -255,10 +304,7 @@ public:
         comp.write (body.toRawUTF8(), xmlBytes);
         const juce::String bypass = "<Bypass Version=\"1\" Bypass=\"0\" />" + nl;
         comp.write (bypass.toRawUTF8(), bypass.getNumBytesAsUTF8());
-
-        juce::XmlElement state ("VST3PluginState");
-        state.createNewChildElement ("IComponent")->addTextElement (comp.getMemoryBlock().toBase64Encoding());
-        juce::AudioProcessor::copyXmlToBinary (state, out);
+        outComp = comp.getMemoryBlock();
         return true;
     }
 
