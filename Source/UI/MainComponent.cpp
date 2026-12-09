@@ -279,9 +279,14 @@ void MainComponent::resized()
     }
     if (forcedCanvasH > 0) h = forcedCanvasH;   // autoteste: --altura=<H> simula outra proporção de tela
     if (h != canvasH) layoutCanvas (h);
-    const float ox = ((float) getWidth() - designW * s) * 0.5f;
+    // Janela um pouco mais larga que 16:9 (ex.: notebook 1366x768 com barra de título): estica até 12% na
+    // largura em vez de deixar faixas pretas dos lados (a diferença é imperceptível). Mais larga que isso, centraliza.
+    float sxUsed = s;
+    if (UIHost::settings.autoScaling && sx > s)
+        sxUsed = juce::jmin (sx, s * 1.12f);
+    const float ox = ((float) getWidth() - designW * sxUsed) * 0.5f;
     const float oy = juce::jmax (0.0f, ((float) getHeight() - (float) h * s) * 0.5f);
-    canvas.setTransform (juce::AffineTransform::scale (s).translated (ox, oy));
+    canvas.setTransform (juce::AffineTransform::scale (sxUsed, s).translated (ox, oy));
     updateEmbeddedEditor();
 }
 
