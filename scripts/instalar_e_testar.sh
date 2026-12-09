@@ -70,4 +70,6 @@ passo "Resultado"
 if printf "%s" "$SEC" | grep -q "FIM DO AUTOTESTE"; then FIM=1; else FIM=0; echo "(o autoteste NÃO chegou ao fim)"; fi
 echo "$OK OK, $NF FALHA"
 echo "Log: $LOG"
+# manda os logs para o GitHub (logs/<computador>/): o Claude de outro computador lê sem pedir nada
+bash "$(dirname "$0")/enviar_logs.sh" "autoteste: $OK OK, $NF FALHA" || true
 [ "$NF" = 0 ] && [ "$FIM" = 1 ]

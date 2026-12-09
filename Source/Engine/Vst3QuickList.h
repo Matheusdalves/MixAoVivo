@@ -42,7 +42,9 @@ struct Vst3QuickList
 
             auto d = std::make_unique<juce::PluginDescription>();
             d->name = name;
-            d->descriptiveName = name;
+            // Waves: o código de 4 letras que o SuperRack grava (ex.: QDZM = F6-RTA Mono) está embaralhado no ID
+            // (caracteres 1, 6, 5 e 8). Fica guardado como "[QDZM]" para a importação achar o plugin pelo código.
+            d->descriptiveName = vendor.containsIgnoreCase ("Waves") ? name + " [" + wavesCode (info.cid) + "]" : name;
             d->pluginFormatName = "VST3";
             d->fileOrIdentifier = file.getFullPathName();
             d->lastFileModTime = file.getLastModificationTime();
@@ -64,6 +66,21 @@ struct Vst3QuickList
         juce::ignoreUnused (file, onlyNames, out);
         return false;
        #endif
+    }
+
+    static juce::String wavesCode (const char (&cid)[16])
+    {
+        const char c[4] = { cid[0], cid[5], cid[4], cid[7] };
+        return juce::String (c, 4);
+    }
+
+    /** Código Waves guardado na descrição ("Nome [QDZM]"), ou vazio. */
+    static juce::String wavesCodeOf (const juce::PluginDescription& d)
+    {
+        const auto s = d.descriptiveName.trim();
+        if (s.endsWithChar (']') && s.length() >= 6 && s[s.length() - 6] == '[')
+            return s.substring (s.length() - 5, s.length() - 1);
+        return {};
     }
 
     // mesmo cálculo do JUCE (getHashForRange / getNormalisedTUID)

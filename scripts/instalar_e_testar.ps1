@@ -67,5 +67,7 @@ Passo "Resultado"
 $falhas | ForEach-Object { Write-Host $_ -ForegroundColor Red }
 Write-Host "$ok OK, $($falhas.Count) FALHA$(if (-not $fim) { ' (o autoteste NÃO chegou ao fim)' })"
 Write-Host "Log: $log"
+# manda os logs para o GitHub (logs/<computador>/): o Claude de outro computador lê sem pedir nada
+& (Join-Path $PSScriptRoot "enviar_logs.ps1") -Mensagem "autoteste: $ok OK, $($falhas.Count) FALHA"
 if ($falhas.Count -gt 0 -or -not $fim) { exit 1 }
 exit 0

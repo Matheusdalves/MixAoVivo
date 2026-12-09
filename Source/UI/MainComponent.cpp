@@ -1,4 +1,5 @@
 #include "MainComponent.h"
+#include "../Engine/Vst3QuickList.h"
 #include "Profiles/AutoRouter.h"
 #include "Engine/LiveTools.h"
 #include "Show/SuperRackImport.h"
@@ -992,6 +993,19 @@ namespace
         SprkFound res;
         auto lookup = [&known] (const SuperRackImport::PlugInfo& p, juce::PluginDescription& out)
         {
+            // 1) Waves pelo código de 4 letras do SuperRack (o nome curto da cena, ex. "SSL CH", não bate com "SSLChannel Mono")
+            if (p.isWaves() && p.fourcc.length() == 4)
+            {
+                const auto types = known.getTypes();
+                for (int pass = 0; pass < 2; ++pass)
+                    for (auto& d : types)
+                    {
+                        const bool vst3 = d.pluginFormatName == "VST3";
+                        if (pass == 0 ? (vst3 && Vst3QuickList::wavesCodeOf (d) == p.fourcc)
+                                      : (! vst3 && d.fileOrIdentifier.contains ("," + p.fourcc + ",")))   // AU no Mac: aufx,QDZM,ksWV
+                        { out = d; return true; }
+                    }
+            }
             juce::StringArray cands;
             if (p.isWaves())
             {
@@ -1024,7 +1038,10 @@ namespace
                 const auto fn = juce::File (e.identifier).getFileName();
                 if (p.isWaves())
                 {
-                    if (fn.startsWithIgnoreCase ("WaveShell") && e.formatName == "VST3" && ! fn.containsIgnoreCase ("ARA"))
+                    // Mac: cada plugin Waves também existe como AU, identificado pelo mesmo código (rápido de ler)
+                    if (e.formatName != "VST3" && p.fourcc.length() == 4 && e.identifier.contains ("," + p.fourcc + ","))
+                        cand.insert (cand.begin(), e);
+                    else if (fn.startsWithIgnoreCase ("WaveShell") && e.formatName == "VST3" && ! fn.containsIgnoreCase ("ARA"))
                         cand.push_back (e);
                 }
                 else if (e.name.equalsIgnoreCase (p.name) || e.name.endsWithIgnoreCase (" " + p.name)
@@ -1036,6 +1053,10 @@ namespace
                 if ((a.formatName == "VST3") != (b.formatName == "VST3")) return a.formatName == "VST3";
                 return juce::File (a.identifier).getFileName().compareNatural (juce::File (b.identifier).getFileName()) > 0;   // versão mais nova primeiro
             });
+            // o AU com o mesmo código Waves vem antes do WaveShell (no Mac ler o WaveShell inteiro demora demais)
+            if (p.isWaves() && p.fourcc.length() == 4)
+                std::stable_partition (cand.begin(), cand.end(), [&p] (const PluginCatalog::Entry& e)
+                                       { return e.formatName != "VST3" && e.identifier.contains ("," + p.fourcc + ","); });
             bool ok = false;
             for (size_t k = 0; k < cand.size() && k < 3 && ! ok; ++k)
             {
@@ -1089,7 +1110,7 @@ void MainComponent::importSuperRack()
             const juce::String nl = juce::String::charToString (10);
             confirm ("IMPORTAR SUPERRACK",
                      "A cena \"" + f.getFileNameWithoutExtension() + "\" vai substituir o show atual (racks, plugins e snapshots)." + nl
-                     + "O patch de entradas e saídas atual é mantido."_t + nl + nl + "Continuar?",
+                     + "O patch de entradas e saídas e as cores também vêm da cena."_t + nl + nl + "Continuar?",
                      [this, f] { runSuperRackImport (f, true); });
         });
 }
@@ -1138,8 +1159,13 @@ juce::String MainComponent::runSuperRackImport (const juce::File& f, bool backgr
             rep << nl << "Não encontrados (instale ou confira o nome): "_t << res.missing.joinIntoString (", ") << nl;
         for (auto& w : imp->warnings) rep << nl << w << nl;
         if (show.lastError.isNotEmpty()) rep << nl << show.lastError << nl;
-        rep << nl << "O patch de entradas e saídas não vem da cena do SuperRack: confira na página PATCH."_t;
+        if (imp->patchedRacks > 0)
+            rep << nl << "Patch de entradas e saídas importado em "_t << imp->patchedRacks << " racks: confira na página PATCH se a interface é a mesma."_t;
+        else
+            rep << nl << "A cena não tinha patch de entradas e saídas: o patch atual foi mantido."_t;
         juce::Logger::writeToLog ("Importar SuperRack: " + rep.replace (nl, " | "));
+        for (auto& [k, d] : res.found)
+            juce::Logger::writeToLog ("  plugin " + k + " -> " + d.name + " (" + d.pluginFormatName + ", " + juce::File (d.fileOrIdentifier).getFileName() + ")");
         if (background)
             juce::AlertWindow::showMessageBoxAsync (juce::MessageBoxIconType::InfoIcon, "IMPORTAR SUPERRACK", rep);
         return rep;
@@ -1840,14 +1866,25 @@ void MainComponent::runSelfTest()
                                     racks << "] ";
                                 }
                                 juce::Logger::writeToLog ("  Racks importados: " + racks);
-                                bool wavesOk = false;
+                                bool hasQ3 = false, wavesOk = false;
                                 for (int k = 0; k < slotsPerRack; ++k)
                                     if (auto* sl = engine.getSlot (0, k))
                                         if (sl->instance != nullptr && sl->getName().startsWithIgnoreCase ("Q3"))
+                                        {
+                                            hasQ3 = true;
                                             for (auto* prm : sl->instance->getParameters())
                                                 if (prm->getName (64) == "Band 1 On/Off") wavesOk = prm->getValue() > 0.5f;
+                                        }
                                 ok (engine.getRack (0).name.isNotEmpty() && engine.getRack (0).countPlugins() > 0, "SuperRack: rack 1 = " + engine.getRack (0).name);
-                                ok (wavesOk, "SuperRack: ajuste do Q3 (Waves) aplicado (banda 1 ligada)");
+                                if (hasQ3) ok (wavesOk, "SuperRack: ajuste do Q3 (Waves) aplicado (banda 1 ligada)");
+                                // "não encontrados" no relatório = plugin da cena que não abriu neste computador
+                                ok (! rep.contains ("Não encontrados"_t), "SuperRack: todos os plugins da cena encontrados");
+                                juce::String io;
+                                for (int i = 0; i < 32; ++i)
+                                    if (engine.getRack (i).used.load())
+                                    io << (i + 1) << " " << engine.getRack (i).name << " in " << engine.getRack (i).getInA().toString()
+                                       << " out " << engine.getRack (i).getOutA().toString() << " cor " << engine.getRack (i).colour.toDisplayString (false) << "; ";
+                                juce::Logger::writeToLog ("  Patch e cores: " + io);
                                 juce::Logger::writeToLog ("=== FIM DO IMPORT ===");
                             }
                     });

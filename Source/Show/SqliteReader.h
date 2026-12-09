@@ -65,6 +65,26 @@ public:
         if (it == schema.end()) return t;
         int rowidCol = -1;
         t.columns = parseColumns (it->second.sql, rowidCol);
+        const auto& sql = it->second.sql;
+        if (sql.toUpperCase().contains ("WITHOUT ROWID"))
+        {
+            // WITHOUT ROWID: o registro guarda primeiro as colunas da PRIMARY KEY, depois as outras
+            rowidCol = -1;
+            const auto up = sql.toUpperCase();
+            const int pk = up.indexOf ("PRIMARY KEY");
+            const int a = sql.indexOfChar (pk, '('), b = sql.indexOfChar (a, ')');
+            if (pk >= 0 && a > pk && b > a)
+            {
+                juce::StringArray order;
+                for (auto c : juce::StringArray::fromTokens (sql.substring (a + 1, b), ",", ""))
+                {
+                    c = c.trim().upToFirstOccurrenceOf (" ", false, false).unquoted().removeCharacters ("[]`");
+                    if (t.columns.contains (c, true)) order.add (c);
+                }
+                for (auto& c : t.columns) if (! order.contains (c, true)) order.add (c);
+                t.columns = order;
+            }
+        }
         readTable (it->second.root, t, rowidCol);
         return t;
     }
@@ -131,23 +151,46 @@ private:
                 {
                     const int off = get16 (h + 8 + 2 * c);
                     if (off <= 0 || off >= pageSize) continue;
-                    readLeafCell (pg, off, t, rowidCol);
+                    readLeafCell (pg, off, t, rowidCol, false);
+                }
+            }
+            else if (type == 0x02)
+            {
+                // índice interior (tabelas WITHOUT ROWID): cada célula tem filho à esquerda + uma linha completa
+                const int right = (int) get32 (h + 8);
+                if (right > 0) stack.push_back (right);
+                for (int c = nCells - 1; c >= 0; --c)
+                {
+                    const int off = get16 (h + 12 + 2 * c);
+                    if (off + 4 > pageSize) continue;
+                    readLeafCell (pg, off + 4, t, rowidCol, true);
+                    stack.push_back ((int) get32 (pg + off));
+                }
+            }
+            else if (type == 0x0a)
+            {
+                for (int c = 0; c < nCells; ++c)
+                {
+                    const int off = get16 (h + 8 + 2 * c);
+                    if (off <= 0 || off >= pageSize) continue;
+                    readLeafCell (pg, off, t, rowidCol, true);
                 }
             }
         }
     }
 
-    void readLeafCell (const juce::uint8* pg, int off, Table& t, int rowidCol) const
+    void readLeafCell (const juce::uint8* pg, int off, Table& t, int rowidCol, bool index) const
     {
         const juce::uint8* end = pg + pageSize;
         const juce::uint8* p = pg + off;
         int n = 0;
         const juce::int64 payload = varint (p, end, n); p += n;
-        const juce::int64 rowid = varint (p, end, n); p += n;
+        juce::int64 rowid = 0;
+        if (! index) { rowid = varint (p, end, n); p += n; }
         if (payload < 0 || payload > (juce::int64) data.getSize()) return;
 
         // parte local + páginas de overflow
-        const int X = usable - 35;
+        const int X = index ? ((usable - 12) * 64 / 255) - 23 : usable - 35;
         juce::int64 local = payload;
         if (payload > X)
         {

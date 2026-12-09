@@ -37,6 +37,15 @@ scope e recall safe, automix próprio, ducker, solo/PFL, anti-microfonia, patch 
 
 **Estado do Mac:** em 2026-12-08 compilou e passou no MacBook Air Intel (macOS 14): 30 OK / 0 FALHA. O build universal leva cerca de 30 min num i5 de 2 núcleos.
 
+## Logs de erro no GitHub (sempre)
+Os logs de cada computador ficam no repositório em `logs/<computador>/` (MixAoVivo.log, crash, atualizacao.log no Mac,
+info.txt com sistema e versão). Assim o Claude de qualquer computador lê os erros dos outros sem pedir nada ao dono.
+- Os scripts `instalar_e_testar` já enviam no fim. Depois de **qualquer** teste ou erro relatado pelo dono, rode também:
+  **Windows** `powershell -ExecutionPolicy Bypass -File scripts\enviar_logs.ps1 -Mensagem "o que aconteceu"` /
+  **Mac** `bash scripts/enviar_logs.sh "o que aconteceu"`.
+- Antes de investigar um erro de outro computador: `git pull` e leia `logs/<computador>/`.
+- Cenas do SuperRack para teste ficam em `testes/superrack/` (teste: `--autotest "--import=<cena.sprk>"`).
+
 ## Publicar uma versão nova (atualização para os usuários)
 O app procura versões em `Matheusdalves/MixAoVivo-atualizacoes`, um repositório **público** só com os instaladores.
 Isso acontece sozinho 8 s depois de abrir e também em MENU > Procurar atualizações (`Source/Common/Updater.h`).

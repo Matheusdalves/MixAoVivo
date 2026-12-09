@@ -83,6 +83,33 @@ public:
             rackNames[{ (int) sc.get (i, "snapshot_id"), rackOfChainer[ch] }] = sc.get (i, "name").toString();
         }
 
+        // patch: interface -> rack (entrada A = seção 0, B = seção 1) e rack -> saída.
+        // O SuperRack numera o banco 1 a partir de 64: o canal da interface é o resto por 64.
+        if (db.hasTable ("routes"))
+        {
+            auto rt = db.read ("routes");
+            for (size_t i = 0; i < rt.rows.size(); ++i)
+            {
+                const int sc = (int) rt.get (i, "src_cluster_type"), dc = (int) rt.get (i, "dst_cluster_type");
+                if (sc == 10 && dc == 0)   // Inputs -> rack
+                {
+                    const int rack = (int) rt.get (i, "dst_cluster_type_index");
+                    const int sec = (int) rt.get (i, "dst_section_index"), lr = (int) rt.get (i, "dst_channel_index");
+                    const int ch = (int) rt.get (i, "src_channel_index");
+                    if (ch >= 0 && (sec == 0 || sec == 1) && (lr == 0 || lr == 1))
+                        (sec == 0 ? patch[rack].inA : patch[rack].inB)[lr] = ch % 64;
+                }
+                else if (sc == 0 && dc == 11)   // rack -> Outputs
+                {
+                    const int rack = (int) rt.get (i, "src_cluster_type_index");
+                    const int sec = (int) rt.get (i, "src_section_index"), lr = (int) rt.get (i, "src_channel_index");
+                    const int ch = (int) rt.get (i, "dst_channel_index");
+                    if (ch >= 0 && (sec == 0 || sec == 1) && (lr == 0 || lr == 1))
+                        (sec == 0 ? patch[rack].outA : patch[rack].outB)[lr] = ch % 64;
+                }
+            }
+        }
+
         auto pr = db.read ("plugin_preset");
         for (size_t i = 0; i < pr.rows.size(); ++i) presets[(int) pr.get (i, "id")] = pr.get (i, "preset").toString();
 
@@ -266,6 +293,7 @@ public:
     juce::String sessionName, appType;
     juce::StringArray warnings;
     int numRacks = 0;
+    int patchedRacks = 0;   // racks que receberam o patch de entrada/saída da cena
     int countSnapshots() const { return (int) snaps.size(); }
     int countPlugins() const { return (int) plugs.size(); }
 
@@ -284,6 +312,42 @@ private:
     std::vector<Plug> plugs;
     std::vector<Snap> snaps;
     int recalledNumber = -999;
+
+    struct RackPatch { int inA[2] { -1, -1 }, inB[2] { -1, -1 }, outA[2] { -1, -1 }, outB[2] { -1, -1 }; };
+    std::map<int, RackPatch> patch;   // rack -> canais (L, R) de cada entrada/saída
+
+    /** canais L/R -> IOSel do Mix Ao Vivo (mono, ou estéreo com canais seguidos) */
+    static juce::var sel (const int (&lr)[2])
+    {
+        IOSel s;
+        s.channel = lr[1] >= 0 ? juce::jmin (lr[0], lr[1]) : lr[0];
+        s.stereo = lr[1] >= 0 && std::abs (lr[1] - lr[0]) == 1;
+        return s.encode();
+    }
+
+    bool hasParam (int snap, int rack, const juce::String& name) const
+    {
+        for (int s : { snap, -1 })
+        {
+            auto it = params.find ({ s, rack });
+            if (it != params.end() && it->second.count (name)) return true;
+        }
+        return false;
+    }
+
+    /** Paleta dos racks do SuperRack (PARAM_COLOR_VALUE, 0..31; o seletor tem 2 páginas de 16).
+        Página 2 (16..31) copiada do seletor de cor do SuperRack (print do Mac, 09/12/2026); da página 1 só o 0 (amarelo)
+        foi visto. 0 = ainda desconhecida: o rack mantém a cor que tinha. */
+    static juce::Colour superRackColour (int index)
+    {
+        static const juce::uint32 palette[32] = {
+            0xffd8cc58, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0,
+            0xff101018, 0xff1e2466, 0xff1f4ac8, 0xff2e3594, 0xff1d3f6e, 0xff136068, 0xff1a6c3c, 0xff0e3d35,
+            0xffa30d0d, 0xff7a2c12, 0xffc93a3c, 0xff9e5c30, 0xff5c1232, 0xff70187a, 0xff5c2c9c, 0xff8c3cac };
+        const auto v = palette[juce::jlimit (0, 31, index)];
+        return v == 0 ? juce::Colour() : juce::Colour (v);
+    }
 
     double param (int snap, int rack, const juce::String& name) const
     {
@@ -312,13 +376,31 @@ private:
         else if (rackNames.count ({ -1, r })) name = rackNames[{ -1, r }];
         t.setProperty ("name", name.isNotEmpty() ? name : "Rack " + juce::String (r + 1), nullptr);
 
-        // patch de entrada/saída: mantém o do show atual
+        // patch de entrada/saída: o da cena; rack sem patch na cena mantém o do show atual
         auto old = currentRacks.getChildWithProperty ("index", r);
         for (auto* k : { "inA", "inB", "outA", "outB" })
             t.setProperty (k, old.isValid() ? old.getProperty (k, -1) : juce::var (-1), nullptr);
         t.setProperty ("useInB", old.isValid() ? old.getProperty ("useInB", false) : juce::var (false), nullptr);
         t.setProperty ("outBOn", old.isValid() ? old.getProperty ("outBOn", false) : juce::var (false), nullptr);
-        if (old.isValid() && old.hasProperty ("colour")) t.setProperty ("colour", old["colour"], nullptr);
+        if (auto it = patch.find (r); it != patch.end())
+        {
+            const auto& io = it->second;
+            if (io.inA[0] >= 0)  t.setProperty ("inA",  sel (io.inA),  nullptr);
+            if (io.inB[0] >= 0)  t.setProperty ("inB",  sel (io.inB),  nullptr);
+            if (io.outA[0] >= 0) t.setProperty ("outA", sel (io.outA), nullptr);
+            if (io.outB[0] >= 0) t.setProperty ("outB", sel (io.outB), nullptr);
+            t.setProperty ("useInB", param (snap, r, "PARAM_INPUT_CHOOSE_BANK") > 0.5 && io.inB[0] >= 0, nullptr);
+            t.setProperty ("outBOn", false, nullptr);
+            ++patchedRacks;
+        }
+
+        // cor: índice 0..31 da paleta do SuperRack
+        const auto srColour = hasParam (snap, r, "PARAM_COLOR_VALUE") ? superRackColour ((int) param (snap, r, "PARAM_COLOR_VALUE"))
+                                                                       : juce::Colour (0xff3a3f47); // sem cor no SuperRack = cinza
+        if (! srColour.isTransparent())
+            t.setProperty ("colour", srColour.toString(), nullptr);
+        else if (old.isValid() && old.hasProperty ("colour"))
+            t.setProperty ("colour", old["colour"], nullptr);
 
         const double trim = param (snap, r, "PARAM_INPUT_DIGITAL_TRIM") + param (snap, r, "PARAM_INPUT_GAIN_FADER");
         t.setProperty ("inGain", juce::jlimit (-60.0, 24.0, trim), nullptr);

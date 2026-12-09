@@ -275,6 +275,14 @@ juce::Array<juce::PluginDescription> PluginCatalog::resolve (const Entry& e, juc
     for (auto& d : known.getTypes())
         if (d.fileOrIdentifier == e.identifier && ! d.isInstrument)
             result.add (d);
+
+    // WaveShell lido por versão antiga, sem o código de 4 letras ("[QDZM]"): lê de novo uma vez
+    const bool waveShell = juce::File (e.identifier).getFileName().startsWithIgnoreCase ("WaveShell");
+    if (waveShell && ! result.isEmpty() && ! result.getReference (0).descriptiveName.trim().endsWithChar (']'))
+    {
+        for (auto& d : result) known.removeType (d);
+        result.clear();
+    }
     if (! result.isEmpty())
         return result;
 
