@@ -68,7 +68,8 @@ public:
     //== Plugins (thread de mensagens) =========================================
     /** Carrega (síncrono). Devolve mensagem de erro ou vazio. */
     juce::String loadPlugin (int rack, int slot, const juce::PluginDescription&, const juce::MemoryBlock* state = nullptr);
-    void insertPlugin (int rack, int slot, std::unique_ptr<juce::AudioPluginInstance>, const juce::PluginDescription&);
+    void insertPlugin (int rack, int slot, std::unique_ptr<juce::AudioPluginInstance>, const juce::PluginDescription&,
+                       const juce::MemoryBlock* state = nullptr);
     void removePlugin (int rack, int slot);
     void movePlugin (int rack, int fromSlot, int toSlot);
     PluginSlot* getSlot (int rack, int slot) const;

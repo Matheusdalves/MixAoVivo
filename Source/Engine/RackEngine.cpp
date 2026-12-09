@@ -1,4 +1,5 @@
 #include "RackEngine.h"
+#include "AuInfo.h"
 #include "LiveTools.h"
 #include <juce_dsp/juce_dsp.h>
 
@@ -792,18 +793,27 @@ juce::String RackEngine::loadPlugin (int rack, int slotIndex, const juce::Plugin
         return error.isNotEmpty() ? error : juce::String ("Não foi possível carregar o plugin."_t);
     }
 
+    const bool au = desc.pluginFormatName == "AudioUnit";
     if (state != nullptr && state->getSize() > 0)
     {
         juce::Logger::writeToLog ("Plugin " + desc.name + ": restaurando estado");
+        if (au)
+        {
+            juce::MemoryBlock def;
+            instance->getStateInformation (def);
+            juce::Logger::writeToLog ("  AU estado padrão: "_t + juce::String (mavAuStateSummary (def.getData(), def.getSize())));
+            juce::Logger::writeToLog ("  AU estado da cena: " + juce::String (mavAuStateSummary (state->getData(), state->getSize())));
+        }
         instance->setStateInformation (state->getData(), (int) state->getSize());
     }
 
-    insertPlugin (rack, slotIndex, std::move (instance), desc);
+    // AU: aplica o estado de novo depois do layout/prepare (mudar o formato do AU pode zerar os ajustes)
+    insertPlugin (rack, slotIndex, std::move (instance), desc, au ? state : nullptr);
     return {};
 }
 
 void RackEngine::insertPlugin (int rackIndex, int slotIndex, std::unique_ptr<juce::AudioPluginInstance> instance,
-                               const juce::PluginDescription& desc)
+                               const juce::PluginDescription& desc, const juce::MemoryBlock* state)
 {
     if (! juce::isPositiveAndBelow (rackIndex, maxRacks) || ! juce::isPositiveAndBelow (slotIndex, slotsPerRack)
         || instance == nullptr)
@@ -822,6 +832,13 @@ void RackEngine::insertPlugin (int rackIndex, int slotIndex, std::unique_ptr<juc
 
     if (isDeviceRunning())
         preparePlugin (*slot);
+    if (state != nullptr && state->getSize() > 0)
+    {
+        slot->instance->setStateInformation (state->getData(), (int) state->getSize());
+        juce::MemoryBlock now;
+        slot->instance->getStateInformation (now);
+        juce::Logger::writeToLog ("  AU estado depois de aplicar: " + juce::String (mavAuStateSummary (now.getData(), now.getSize())));
+    }
     slot->latency = slot->instance->getLatencySamples();
     juce::Logger::writeToLog ("Plugin " + desc.name + ": pronto, entrando no áudio"_t);
 

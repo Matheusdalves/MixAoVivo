@@ -55,6 +55,61 @@ bool mavAuNameAndVendor (const std::string& id, std::string& name, std::string& 
     return true;
 }
 
+std::string mavAuStateSummary (const void* bytes, size_t size)
+{
+    if (bytes == nullptr || size == 0) return "(vazio)";
+    CFDataRef d = CFDataCreate (nullptr, (const UInt8*) bytes, (CFIndex) size);
+    CFPropertyListRef pl = CFPropertyListCreateWithData (nullptr, d, kCFPropertyListImmutable, nullptr, nullptr);
+    CFRelease (d);
+    if (pl == nullptr) return "(não é plist, "_t + std::to_string (size) + " bytes)";
+    std::string out;
+    if (CFGetTypeID (pl) == CFDictionaryGetTypeID())
+    {
+        auto dict = (CFDictionaryRef) pl;
+        const CFIndex n = CFDictionaryGetCount (dict);
+        std::vector<const void*> keys ((size_t) n), vals ((size_t) n);
+        CFDictionaryGetKeysAndValues (dict, keys.data(), vals.data());
+        for (CFIndex i = 0; i < n; ++i)
+        {
+            char k[256] = {};
+            if (CFGetTypeID (keys[(size_t) i]) == CFStringGetTypeID())
+                CFStringGetCString ((CFStringRef) keys[(size_t) i], k, sizeof (k), kCFStringEncodingUTF8);
+            out += std::string (k) + "=";
+            const void* v = vals[(size_t) i];
+            const auto t = CFGetTypeID (v);
+            if (t == CFDataGetTypeID())
+            {
+                const auto len = CFDataGetLength ((CFDataRef) v);
+                const UInt8* p = CFDataGetBytePtr ((CFDataRef) v);
+                out += "dados(" + std::to_string ((long long) len) + "):";
+                static const char* hx = "0123456789abcdef";
+                for (CFIndex j = 0; j < len && j < 64; ++j) { out += hx[p[j] >> 4]; out += hx[p[j] & 15]; }
+                std::string txt;
+                for (CFIndex j = 0; j < len && j < 96; ++j) txt += (p[j] >= 32 && p[j] < 127) ? (char) p[j] : '.';
+                out += " [" + txt + "]";
+            }
+            else if (t == CFNumberGetTypeID())
+            {
+                long long x = 0;
+                CFNumberGetValue ((CFNumberRef) v, kCFNumberLongLongType, &x);
+                out += std::to_string (x);
+            }
+            else if (t == CFStringGetTypeID())
+            {
+                char b[256] = {};
+                CFStringGetCString ((CFStringRef) v, b, sizeof (b), kCFStringEncodingUTF8);
+                out += std::string ("\"") + b + "\"";
+            }
+            else out += "(tipo " + std::to_string ((long) t) + ")";
+            out += "; ";
+        }
+    }
+    else out = "(plist não é dicionário)"_t;
+    CFRelease (pl);
+    return out;
+}
+
 #else
 bool mavAuNameAndVendor (const std::string&, std::string&, std::string&) { return false; }
+std::string mavAuStateSummary (const void*, size_t) { return {}; }
 #endif
