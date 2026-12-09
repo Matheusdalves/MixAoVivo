@@ -33,7 +33,21 @@ public:
         setContentOwned (content, true);
         setResizable (true, true);
         setResizeLimits (960, 540, 10000, 10000);
-        centreWithSize (getWidth(), getHeight());
+        // Cabe na tela: em notebook (ex.: 1366x768) o tamanho salvo pode ser maior que a tela,
+        // e a janela abria com a barra de título para fora. Desconta a barra de título nativa.
+        if (auto* d = juce::Desktop::getInstance().getDisplays().getPrimaryDisplay())
+        {
+            const auto area = d->userArea.reduced (8);
+            const int titleBar = 40;
+            const int w = juce::jmin (getWidth(), area.getWidth());
+            const int h = juce::jmin (getHeight(), area.getHeight() - titleBar);
+            setResizeLimits (juce::jmin (960, w), juce::jmin (540, h), 10000, 10000);
+            setSize (w, h);
+            setTopLeftPosition (area.getX() + (area.getWidth() - w) / 2,
+                                area.getY() + titleBar + (area.getHeight() - titleBar - h) / 2);
+        }
+        else
+            centreWithSize (getWidth(), getHeight());
         setVisible (true);
     }
 
