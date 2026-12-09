@@ -9,7 +9,7 @@ endif()
 # Windows: runtime do C++ embutido no .exe (não precisa instalar o "Visual C++ Redistributable")
 set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 
-project(MixAoVivo VERSION 0.3.3 LANGUAGES C CXX)
+project(MixAoVivo VERSION 0.3.4 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -85,6 +85,7 @@ target_compile_definitions(MixAoVivo PRIVATE
 
 if(APPLE)
     target_compile_definitions(MixAoVivo PRIVATE JUCE_PLUGINHOST_AU=1)
+    target_sources(MixAoVivo PRIVATE Source/Common/MacHelper.mm)   # ajudantes fora do Dock
 endif()
 
 if(MSVC)
