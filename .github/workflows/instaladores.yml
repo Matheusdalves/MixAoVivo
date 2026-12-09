@@ -64,6 +64,17 @@ jobs:
         run: |
           N="NOTAS/${GITHUB_REF_NAME}.md"
           if [ -f "$N" ]; then cp "$N" notas.md; else echo "Mix Ao Vivo ${GITHUB_REF_NAME#v}" > notas.md; fi
+      - name: versao.json (o app lê este arquivo; ele não tem o limite de consultas da API do GitHub)
+        run: |
+          python3 - <<'PY'
+          import json, os
+          tag = os.environ["GITHUB_REF_NAME"]
+          base = "https://github.com/Matheusdalves/MixAoVivo-atualizacoes/releases/download/" + tag + "/"
+          files = [{"name": f, "url": base + f, "size": os.path.getsize("instaladores/" + f)} for f in sorted(os.listdir("instaladores"))]
+          json.dump({"version": tag.lstrip("v"), "notes": open("notas.md", encoding="utf-8").read(), "files": files},
+                    open("versao.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+          print(open("versao.json", encoding="utf-8").read())
+          PY
       - uses: softprops/action-gh-release@v2
         with:
           repository: Matheusdalves/MixAoVivo-atualizacoes
@@ -71,6 +82,8 @@ jobs:
           tag_name: ${{ github.ref_name }}
           name: Mix Ao Vivo ${{ github.ref_name }}
           body_path: notas.md
-          files: instaladores/*
+          files: |
+            instaladores/*
+            versao.json
           make_latest: true
           overwrite_files: true

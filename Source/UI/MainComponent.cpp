@@ -1136,6 +1136,28 @@ namespace
 void MainComponent::checkForUpdates (bool manual)
 {
     if (selfTesting) return;
+    auto* cfg = props.getUserSettings();
+
+    // A última atualização não terminou (o app abriu de novo na versão antiga)? Avisa uma vez e para de insistir.
+    const auto tried = cfg->getValue ("updateTried");
+    if (tried.isNotEmpty())
+    {
+        cfg->removeValue ("updateTried");
+        if (Updater::compare (Updater::currentVersion(), tried) < 0)
+        {
+            cfg->setValue ("updateSkip", tried);
+            cfg->saveIfNeeded();
+            const juce::String nl = juce::String::charToString (10);
+            juce::AlertWindow::showMessageBoxAsync (juce::MessageBoxIconType::WarningIcon, "Atualização"_t,
+                "A atualização para a versão "_t + tried + " não foi concluída e o app continua na "_t
+                + Updater::currentVersion() + "." + nl + nl
+                + "Ele não vai mais avisar dessa versão sozinho. Para tentar de novo: MENU > Procurar atualizações. "_t
+                  "Ou baixe o instalador em github.com/"_t + Updater::repo + "/releases/latest");
+            return;
+        }
+        cfg->saveIfNeeded();
+    }
+
     juce::Component::SafePointer<MainComponent> safe (this);
     juce::Thread::launch ([safe, manual]
     {
@@ -1143,6 +1165,9 @@ void MainComponent::checkForUpdates (bool manual)
         juce::MessageManager::callAsync ([safe, manual, info]
         {
             if (safe == nullptr) return;
+            // versão pulada: só avisa se a busca for pelo MENU
+            if (! manual && info.version.isNotEmpty() && info.version == safe->props.getUserSettings()->getValue ("updateSkip"))
+                return;
             if (! info.isNewer())
             {
                 if (manual)
@@ -1162,17 +1187,29 @@ void MainComponent::checkForUpdates (bool manual)
                                           + "Para atualizar, o app fecha, instala e abre de novo sozinho (o show fica salvo). "
                                             "Não atualize no meio de um show."_t)
                             .withButton ("ATUALIZAR AGORA")
+                            .withButton ("PULAR ESTA VERSÃO"_t)
                             .withButton ("DEPOIS")
                             .withAssociatedComponent (safe.getComponent());
             juce::AlertWindow::showAsync (opts, [safe, info] (int r)
             {
-                if (r != 1 || safe == nullptr) return;
-                (new UpdateDownload (info, [safe] (juce::File f, juce::String err)
+                if (safe == nullptr) return;
+                auto* cfg = safe->props.getUserSettings();
+                if (r == 2)   // PULAR ESTA VERSÃO
+                {
+                    cfg->setValue ("updateSkip", info.version);
+                    cfg->saveIfNeeded();
+                    return;
+                }
+                if (r != 1) return;
+                (new UpdateDownload (info, [safe, info] (juce::File f, juce::String err)
                 {
                     if (safe == nullptr) return;
                     juce::String e2;
                     if (f.existsAsFile() && Updater::install (f, e2))
                     {
+                        auto* c = safe->props.getUserSettings();
+                        c->setValue ("updateTried", info.version);   // na próxima abertura confere se trocou mesmo
+                        c->saveIfNeeded();
                         safe->saveSettings();
                         juce::JUCEApplication::getInstance()->quit();
                         return;
