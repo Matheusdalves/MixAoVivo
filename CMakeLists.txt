@@ -9,7 +9,7 @@ endif()
 # Windows: runtime do C++ embutido no .exe (não precisa instalar o "Visual C++ Redistributable")
 set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 
-project(MixAoVivo VERSION 0.3.2 LANGUAGES C CXX)
+project(MixAoVivo VERSION 0.3.3 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -51,6 +51,7 @@ target_sources(MixAoVivo PRIVATE
     Source/Main.cpp
     Source/Engine/RackEngine.cpp
     Source/Engine/PluginCatalog.cpp
+    Source/Engine/AuInfo.cpp
     Source/Show/Show.cpp
     Source/Profiles/ConsoleProfile.cpp
     Source/Profiles/AutoRouter.cpp

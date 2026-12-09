@@ -13,7 +13,7 @@ class PluginCatalog
 public:
     struct Entry
     {
-        juce::String formatName, identifier, name, vendor;
+        juce::String formatName, identifier, name, vendor, category;   // category: EQ, Compressor, Reverb...
         bool crashedBefore = false;
     };
 
@@ -32,10 +32,15 @@ public:
     void endRisky();
     bool hasCrashed (const juce::String& identifier) const { return crashed.contains (identifier); }
 
+    /** Função do plugin pelo nome e pelo que ele declara; e a ordem em que as funções aparecem no menu. */
+    static juce::String categoryFor (const juce::String& name, const juce::String& declared, bool isShell);
+    static const juce::StringArray& categoryOrder();
+
     juce::StringArray extraFolders() const;
     void setExtraFolders (const juce::StringArray&);
 
 private:
+    void tidyUp();
     RackEngine& engine;
     juce::PropertiesFile& settings;
     std::vector<Entry> entries;

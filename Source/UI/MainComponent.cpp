@@ -558,25 +558,49 @@ void MainComponent::pluginMenu (int rack, int slot, juce::Component* anchor)
     const auto& entries = catalog->getEntries();
     juce::PopupMenu m, list, hot, move;
 
-    // Todos os plugins instalados, por fabricante (nada é aberto até você escolher)
+    // Todos os plugins instalados, por fabricante ou por função (nada é aberto até você escolher)
+    const bool byFunction = props.getUserSettings()->getValue ("pluginGroupBy") == "funcao";
     {
-        juce::PopupMenu vendorMenu;
-        juce::String vendor;
-        for (int i = 0; i < (int) entries.size(); ++i)
+        auto label = [&] (const PluginCatalog::Entry& e, bool withVendor)
         {
-            const auto& e = entries[(size_t) i];
-            if (e.vendor != vendor && vendorMenu.getNumItems() > 0)
+            return (e.crashedBefore ? juce::String::fromUTF8 ("\xe2\x9a\xa0 ") : juce::String()) + e.name
+                   + (e.formatName != "VST3" ? juce::String ("  (AU)") : juce::String())
+                   + (withVendor && e.vendor != "Outros" ? "   -  " + e.vendor : juce::String());
+        };
+        auto ticked = [&] (const PluginCatalog::Entry& e) { return s != nullptr && s->description.fileOrIdentifier == e.identifier; };
+
+        if (byFunction)
+        {
+            for (auto& cat : PluginCatalog::categoryOrder())
             {
-                list.addSubMenu (vendor, vendorMenu);
-                vendorMenu = juce::PopupMenu();
+                std::vector<int> idx;
+                for (int i = 0; i < (int) entries.size(); ++i)
+                    if (entries[(size_t) i].category == cat) idx.push_back (i);
+                if (idx.empty()) continue;
+                std::sort (idx.begin(), idx.end(), [&] (int a, int b)
+                           { return entries[(size_t) a].name.compareIgnoreCase (entries[(size_t) b].name) < 0; });
+                juce::PopupMenu sub;
+                for (int i : idx) sub.addItem (50000 + i, label (entries[(size_t) i], true), true, ticked (entries[(size_t) i]));
+                list.addSubMenu (cat + "  (" + juce::String ((int) idx.size()) + ")", sub);
             }
-            vendor = e.vendor;
-            const bool ticked = s != nullptr && s->description.fileOrIdentifier == e.identifier;
-            vendorMenu.addItem (50000 + i, (e.crashedBefore ? juce::String::fromUTF8 ("\xe2\x9a\xa0 ") : juce::String())
-                                               + e.name + (entries.size() > 0 && e.formatName != "VST3" ? "  (" + e.formatName + ")" : juce::String()),
-                                true, ticked);
         }
-        if (vendorMenu.getNumItems() > 0) list.addSubMenu (vendor, vendorMenu);
+        else
+        {
+            juce::PopupMenu vendorMenu;
+            juce::String vendor;
+            for (int i = 0; i < (int) entries.size(); ++i)
+            {
+                const auto& e = entries[(size_t) i];
+                if (e.vendor != vendor && vendorMenu.getNumItems() > 0)
+                {
+                    list.addSubMenu (vendor, vendorMenu);
+                    vendorMenu = juce::PopupMenu();
+                }
+                vendor = e.vendor;
+                vendorMenu.addItem (50000 + i, label (e, false), true, ticked (e));
+            }
+            if (vendorMenu.getNumItems() > 0) list.addSubMenu (vendor, vendorMenu);
+        }
     }
 
     m.addSectionHeader (engine.getRack (rack).name + "  -  slot " + juce::String (slot + 1));
@@ -608,12 +632,26 @@ void MainComponent::pluginMenu (int rack, int slot, juce::Component* anchor)
                 m.addItem (it.getItem());
     }
     m.addSeparator();
+    {
+        juce::PopupMenu groupBy;
+        groupBy.addItem (6, "Fabricante", true, ! byFunction);
+        groupBy.addItem (7, "Função (EQ, Compressor, Reverb...)"_t, true, byFunction);
+        m.addSubMenu ("Agrupar por: "_t + (byFunction ? "Função"_t : juce::String ("Fabricante")), groupBy);
+    }
     m.addItem (5, "Atualizar lista de plugins");
     m.addItem (4, "Escaneamento completo (lento)...");
 
-    m.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (anchor), [this, rack, slot] (int r)
+    juce::Component::SafePointer<juce::Component> safeAnchor (anchor);
+    m.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (anchor), [this, rack, slot, safeAnchor] (int r)
     {
         if (r == 0) return;
+        if (r == 6 || r == 7)
+        {
+            props.getUserSettings()->setValue ("pluginGroupBy", r == 7 ? "funcao" : "fabricante");
+            props.getUserSettings()->saveIfNeeded();
+            if (safeAnchor != nullptr) pluginMenu (rack, slot, safeAnchor.getComponent());   // reabre já no novo jeito
+            return;
+        }
         if (r == 1) { togglePlugin (rack, slot); return; }
         if (r == 2) { if (auto* sl = engine.getSlot (rack, slot)) show.setBypass (rack, slot, ! sl->bypassed.load()); return; }
         if (r == 3) { engine.removePlugin (rack, slot); show.touch(); return; }
