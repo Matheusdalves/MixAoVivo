@@ -17,6 +17,8 @@ scope e recall safe, automix próprio, ducker, solo/PFL, anti-microfonia, patch 
 ## Pedido "instale e teste" (em qualquer computador)
 1. Se o projeto ainda não estiver neste computador, clone o repositório do GitHub (privado) com `git clone`.
    O login no GitHub é do dono: se o git pedir, ele entra pela janela que abrir.
+   No Mac: `brew install gh` (sem Homebrew, instale-o antes), depois `gh auth login --web` (o dono confirma no navegador),
+   e `gh repo clone Matheusdalves/MixAoVivo ~/MixAoVivo`. Nunca peça nem copie token.
 2. Rode o script do sistema, na raiz do projeto:
    - **Windows:** `powershell -ExecutionPolicy Bypass -File scripts\instalar_e_testar.ps1`
    - **Mac:** `bash scripts/instalar_e_testar.sh`
@@ -45,6 +47,26 @@ info.txt com sistema e versão). Assim o Claude de qualquer computador lê os er
   **Mac** `bash scripts/enviar_logs.sh "o que aconteceu"`.
 - Antes de investigar um erro de outro computador: `git pull` e leia `logs/<computador>/`.
 - Cenas do SuperRack para teste ficam em `testes/superrack/` (teste: `--autotest "--import=<cena.sprk>"`).
+
+## Trabalho em andamento (atualize esta seção ao avançar)
+**Import do SuperRack no Mac: os ajustes dos plugins Waves (AU) vêm no padrão.** No Windows (VST3) está tudo certo:
+28/28 plugins com ajustes, patch, cores e nomes dos racks. No Mac os plugins são achados como AU
+(`AudioUnit:Effects/aufx,SCHM,ksWV`, casando pelo 4cc), mas o estado aplicado não pega.
+- O preset Waves da cena é XML. `wavesComponentChunk` (Show/SuperRackImport.h) monta o chunk
+  `[tam BE][3][1][subcomp 4cc][setA/setB][tam xml]["XPst"][xml][<Bypass/>]`: é o que o WaveShell VST3 aceita no Windows.
+- No Mac, `wavesPresetToAuState` embrulha esse mesmo chunk num plist ClassInfo (`data`, `manufacturer`, `name`,
+  `subtype`, `type`, `version`). Até a 0.3.8 isso não funcionou.
+- Desde a 0.3.9, `RackEngine::loadPlugin`/`insertPlugin` registram no log, para cada AU, as linhas
+  **"AU estado padrão"**, **"AU estado da cena"** e **"AU estado depois de aplicar"** (resumo do plist via
+  `mavAuStateSummary`, em Engine/AuInfo.cpp). Comparar o padrão (formato nativo do Waves AU: chaves e começo do
+  `data`) com o que mandamos e ajustar `wavesPresetToAuState`.
+- Plano B, se o AU não aceitar: carregar o WaveShell VST3 no Mac (o `Vst3QuickList` hoje é só `#if JUCE_WINDOWS`; no
+  Mac o bundle e a ordem de bytes do cid mudam).
+- Teste no Mac sem recompilar: `bash scripts/instalar_e_testar.sh --so-testar "--import=testes/superrack/SuperRack 3 vox_01.sprk"`.
+  Para testar uma mudança de código no próprio Mac, rode sem `--so-testar` (compila, uns 30 min) ou
+  `--sem-instalar --import=...`.
+- Cores: a paleta do SuperRack (`superRackColour`) só conhece a página 2 e o índice 0. Os índices 1 a 15 faltam
+  (pedir ao dono uma foto da página 1 do seletor de cor).
 
 ## Publicar uma versão nova (atualização para os usuários)
 O app procura versões em `Matheusdalves/MixAoVivo-atualizacoes`, um repositório **público** só com os instaladores.

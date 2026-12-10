@@ -2,22 +2,31 @@
 # Mix Ao Vivo - compila, gera o .dmg, instala em /Applications e roda o autoteste (Mac).
 # Uso (Terminal, na pasta do projeto):   bash scripts/instalar_e_testar.sh
 # Opções: --sem-instalar (testa o build sem instalar)   --plugin=/caminho/algum.vst3
+#         --so-testar (não compila: testa o app já instalado)   --import=<cena.sprk> (testa o import do SuperRack)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 ROOT="$(pwd)"
-INSTALAR=1; PLUGIN=""
+INSTALAR=1; PLUGIN=""; COMPILAR=1; IMPORT=""
 for a in "$@"; do
     case "$a" in
         --sem-instalar) INSTALAR=0 ;;
         --plugin=*) PLUGIN="${a#--plugin=}" ;;
+        --so-testar) COMPILAR=0; INSTALAR=0 ;;
+        --import=*) IMPORT="${a#--import=}"; [ "${IMPORT#/}" = "$IMPORT" ] && IMPORT="$ROOT/$IMPORT" ;;
     esac
 done
 passo() { echo ""; echo "==> $1"; }
 
-passo "Compilando e gerando o .dmg"
-bash "$ROOT/Installer/mac/criar_instalador_mac.sh"
-DMG="$(ls -t "$ROOT"/build-mac/Instalador/*.dmg | head -1)"
-APP="$ROOT/build-mac/MixAoVivo_artefacts/Release/Mix Ao Vivo.app"
+if [ "$COMPILAR" = 1 ]; then
+    passo "Compilando e gerando o .dmg"
+    bash "$ROOT/Installer/mac/criar_instalador_mac.sh"
+    DMG="$(ls -t "$ROOT"/build-mac/Instalador/*.dmg | head -1)"
+    APP="$ROOT/build-mac/MixAoVivo_artefacts/Release/Mix Ao Vivo.app"
+else
+    APP="/Applications/Mix Ao Vivo.app"; [ -d "$APP" ] || APP="$HOME/Applications/Mix Ao Vivo.app"
+    [ -d "$APP" ] || { echo "ERRO: app não instalado (rode sem --so-testar)"; exit 1; }
+    echo "Testando o app instalado: $APP"
+fi
 
 if [ "$INSTALAR" = 1 ]; then
     passo "Instalando em /Applications"
@@ -40,6 +49,7 @@ if [ -z "$PLUGIN" ]; then
 fi
 ARGS=(--autotest)
 [ -n "$PLUGIN" ] && { ARGS+=("--plugin=$PLUGIN"); echo "Plugin de teste: $PLUGIN"; }
+[ -n "$IMPORT" ] && { ARGS+=("--import=$IMPORT"); echo "Cena do SuperRack: $IMPORT"; }
 LOG="$HOME/Library/Logs/MixAoVivo/MixAoVivo.log"
 ANTES=0; [ -f "$LOG" ] && ANTES=$(wc -l < "$LOG")
 pkill -x "Mix Ao Vivo" 2>/dev/null || true
@@ -70,6 +80,10 @@ passo "Resultado"
 if printf "%s" "$SEC" | grep -q "FIM DO AUTOTESTE"; then FIM=1; else FIM=0; echo "(o autoteste NÃO chegou ao fim)"; fi
 echo "$OK OK, $NF FALHA"
 echo "Log: $LOG"
+if [ -n "$IMPORT" ]; then
+    passo "Estado dos plugins AU no import"
+    tail -n +$((ANTES + 1)) "$LOG" | grep -E "AU estado|não pôde ser convertido|=== FIM DO IMPORT" | head -80 || true
+fi
 # manda os logs para o GitHub (logs/<computador>/): o Claude de outro computador lê sem pedir nada
 bash "$(dirname "$0")/enviar_logs.sh" "autoteste: $OK OK, $NF FALHA" || true
 [ "$NF" = 0 ] && [ "$FIM" = 1 ]
