@@ -9,7 +9,7 @@ endif()
 # Windows: runtime do C++ embutido no .exe (não precisa instalar o "Visual C++ Redistributable")
 set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 
-project(MixAoVivo VERSION 0.3.11 LANGUAGES C CXX)
+project(MixAoVivo VERSION 0.3.12 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -52,6 +52,7 @@ target_sources(MixAoVivo PRIVATE
     Source/Engine/RackEngine.cpp
     Source/Engine/PluginCatalog.cpp
     Source/Engine/AuInfo.cpp
+    Source/Common/ScreenGrab.cpp
     Source/Show/Show.cpp
     Source/Profiles/ConsoleProfile.cpp
     Source/Profiles/AutoRouter.cpp
@@ -86,6 +87,7 @@ target_compile_definitions(MixAoVivo PRIVATE
 if(APPLE)
     target_compile_definitions(MixAoVivo PRIVATE JUCE_PLUGINHOST_AU=1)
     target_sources(MixAoVivo PRIVATE Source/Common/MacHelper.mm)   # ajudantes fora do Dock
+    target_sources(MixAoVivo PRIVATE Source/Common/ScreenGrab.mm)  # miniaturas dos plugins
 endif()
 
 if(MSVC)

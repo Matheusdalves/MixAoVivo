@@ -1,4 +1,5 @@
 #include "RackPage.h"
+#include "PluginThumbs.h"
 
 namespace mav
 {
@@ -328,15 +329,29 @@ public:
         g.setFont (uiFont (14.0f));
         g.drawText ("IN", ir, juce::Justification::centred);
 
-        // divisória + miniatura
+        // divisória + miniatura (foto do plugin, como no SuperRack; sem foto ainda, mostra o formato)
         g.setColour (juce::Colour (0xff55585e));
         g.drawVerticalLine ((int) ir.getRight() + 10, ir.getY(), ir.getBottom());
         auto thumb = juce::Rectangle<float> (ir.getRight() + 20, ir.getY(), b.getRight() - ir.getRight() - 26, ir.getHeight()).reduced (2.0f);
-        const auto fmt = s->description.pluginFormatName;
-        g.setColour (byp ? Colours::textDim : juce::Colours::white);
-        g.setFont (juce::Font (juce::FontOptions (thumb.getHeight() * 0.62f, juce::Font::bold | juce::Font::italic)));
-        g.drawFittedText (fmt == "VST3" ? juce::String ("VST3") : fmt == "AudioUnit" ? juce::String ("AU") : fmt,
-                          thumb.toNearestInt(), juce::Justification::centredRight, 1, 0.6f);
+        if (auto img = PluginThumbs::get().find (s->description); img.isValid())
+        {
+            const auto place = juce::RectanglePlacement (juce::RectanglePlacement::xRight | juce::RectanglePlacement::yMid);
+            const auto dest = place.appliedTo (img.getBounds().toFloat(), thumb);
+            g.setImageResamplingQuality (juce::Graphics::mediumResamplingQuality);
+            g.setOpacity (byp || ! rackOn ? 0.35f : 1.0f);
+            g.drawImage (img, dest);
+            g.setOpacity (1.0f);
+            g.setColour (juce::Colour (0xff2c2e31));
+            g.drawRect (dest, 1.0f);
+        }
+        else
+        {
+            const auto fmt = s->description.pluginFormatName;
+            g.setColour (byp ? Colours::textDim : juce::Colours::white);
+            g.setFont (juce::Font (juce::FontOptions (thumb.getHeight() * 0.62f, juce::Font::bold | juce::Font::italic)));
+            g.drawFittedText (fmt == "VST3" ? juce::String ("VST3") : fmt == "AudioUnit" ? juce::String ("AU") : fmt,
+                              thumb.toNearestInt(), juce::Justification::centredRight, 1, 0.6f);
+        }
 
         // rodapé: LT | SC | SAFE | H
         g.setFont (uiFont (11.0f));

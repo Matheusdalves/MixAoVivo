@@ -4,6 +4,7 @@
 #include "Engine/LiveTools.h"
 #include "Show/SuperRackImport.h"
 #include "Common/Updater.h"
+#include "PluginThumbs.h"
 #include <juce_dsp/juce_dsp.h>
 
 namespace mav
@@ -307,6 +308,10 @@ void MainComponent::updateEmbeddedEditor()
             embedded.show (*want);
             embeddedRack = selectedRack;
             embeddedSlot = selectedSlot;
+            // miniatura do slot: foto do plugin depois que ele termina de desenhar (só se ainda não existe)
+            if (auto* s = engine.getSlot (selectedRack, selectedSlot); s != nullptr && ! PluginThumbs::get().has (s->description))
+                juce::Timer::callAfterDelay (2500, [safe = juce::Component::SafePointer<MainComponent> (this), want, r = selectedRack, sl = selectedSlot]
+                                                   { if (safe != nullptr) safe->captureThumb (want, r, sl); });
         }
     }
     // janela nativa filha da janela principal (corta o plugin na borda da área)
@@ -319,6 +324,22 @@ void MainComponent::updateEmbeddedEditor()
         embedded.setBounds (top->getLocalArea (&rackPage, rackPage.getEditorBounds()).reduced (1));
     }
     embedded.setVisible (want != nullptr && peer != nullptr);
+}
+
+void MainComponent::captureThumb (juce::AudioProcessor* proc, int rack, int slot)
+{
+    // só fotografa o plugin que continua na tela, inteiro, sem menu ou janela por cima
+    auto* s = engine.getSlot (rack, slot);
+    auto* ed = embedded.getEditor();
+    if (s == nullptr || ed == nullptr || embedded.processor != proc || embeddedRack != rack || embeddedSlot != slot) return;
+    if (PluginThumbs::get().has (s->description)) return;
+    const char* why = ! embedded.isShowing() ? "fora da tela" : ! embedded.fitsWithoutScroll() ? "plugin maior que a area"
+                    : ! juce::Process::isForegroundProcess() ? "app em segundo plano"
+                    : juce::Component::getCurrentlyModalComponent() != nullptr ? "janela por cima" : nullptr;
+    if (why == nullptr && PluginThumbs::get().capture (*ed, s->description))
+        rackPage.repaint();
+    else
+        juce::Logger::writeToLog ("Miniatura de " + s->description.name + " ficou para depois: " + juce::String (why != nullptr ? why : "imagem vazia"));
 }
 
 void MainComponent::goToPage (Page p)

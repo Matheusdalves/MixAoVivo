@@ -25,6 +25,7 @@ public:
     void show (juce::AudioProcessor&);
     void clear();
     juce::AudioProcessor* processor = nullptr;
+    juce::Component* getEditor() const { return editor.get(); }
     void resized() override { layout(); }
     void paint (juce::Graphics& g) override { g.fillAll (juce::Colour (0xff18191a)); }
     /** Plugin está dentro da moldura (cabe inteiro, ou dá para rolar). */
@@ -108,6 +109,7 @@ private:
     void handleMidi (const juce::MidiMessage&);
     void closePluginWindow (int rack, int slot);
     void updateEmbeddedEditor();
+    void captureThumb (juce::AudioProcessor*, int rack, int slot);
     void layoutCanvas (int height);
     int canvasH = 0, forcedCanvasH = 0;
     void insertFromMenu (int rack, int slot, const juce::PluginDescription&);
