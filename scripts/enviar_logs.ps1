@@ -1,5 +1,6 @@
 ﻿# Envia os logs do Mix Ao Vivo deste computador para o repositório (pasta logs/<computador>/),
 # para o Claude de qualquer outro computador ler os erros sem precisar pegar nada à mão.
+# O repositório é público: o nome do usuário é trocado por <usuario> antes de enviar.
 # Uso: powershell -ExecutionPolicy Bypass -File scripts\enviar_logs.ps1 [-Mensagem "o que aconteceu"]
 param([string]$Mensagem = "")
 $ErrorActionPreference = "Continue"
@@ -13,7 +14,10 @@ foreach ($nome in @("MixAoVivo.log", "MixAoVivo_crash.log", "PluginScanCrash.txt
     $f = Join-Path $pasta $nome
     if (Test-Path $f) {
         # só o fim do log (o arquivo inteiro cresce muito)
-        Get-Content $f -Encoding UTF8 -Tail 4000 | Set-Content (Join-Path $dest $nome) -Encoding UTF8
+        # o repositório é público: tira o nome do usuário do Windows (pastas C:\Users\<nome>)
+        Get-Content $f -Encoding UTF8 -Tail 4000 |
+            ForEach-Object { $_ -replace '(?i)\\Users\\[^\\\s"]+', '\Users\<usuario>' } |
+            Set-Content (Join-Path $dest $nome) -Encoding UTF8
     }
 }
 $versao = ""

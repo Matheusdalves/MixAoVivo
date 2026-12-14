@@ -1,6 +1,7 @@
 #!/bin/bash
 # Envia os logs do Mix Ao Vivo deste Mac para o repositório (pasta logs/<computador>/),
 # para o Claude de qualquer outro computador ler os erros sem precisar pegar nada à mão.
+# O repositório é público: o nome do usuário é trocado por <usuario> antes de enviar.
 # Uso: bash scripts/enviar_logs.sh ["o que aconteceu"]
 RAIZ="$(cd "$(dirname "$0")/.." && pwd)"
 PC="$(scutil --get LocalHostName 2>/dev/null || hostname -s)"
@@ -11,7 +12,8 @@ mkdir -p "$DEST"
 PASTA="$HOME/Library/Logs/MixAoVivo"
 for nome in MixAoVivo.log atualizacao.log MixAoVivo_crash.log PluginScanCrash.txt; do
     for f in "$PASTA/$nome" "$HOME/Library/Application Support/MixAoVivo/$nome"; do
-        [ -f "$f" ] && tail -n 4000 "$f" > "$DEST/$nome" && break
+        # o repositório é público: tira o nome do usuário do Mac (pastas /Users/<nome>)
+        [ -f "$f" ] && tail -n 4000 "$f" | sed "s|/Users/[^/ ]*|/Users/<usuario>|g" > "$DEST/$nome" && break
     done
 done
 APP="/Applications/Mix Ao Vivo.app"

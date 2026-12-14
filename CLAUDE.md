@@ -1,5 +1,7 @@
 # Mix Ao Vivo: instruções para o Claude
 
+Software proprietário (veja `LICENSE`): todo arquivo novo de código começa com o aviso de copyright igual aos outros.
+
 O dono do projeto fala **português (PT-BR)**: responda sempre em português. Ele quer tudo feito de ponta a ponta, sem
 precisar mexer em nada. Se faltar alguma ferramenta, instale você mesmo e só peça ajuda no que exigir as mãos dele:
 login, senha, janela de permissão do sistema ou UAC.
@@ -15,7 +17,7 @@ scope e recall safe, automix próprio, ducker, solo/PFL, anti-microfonia, patch 
 - Interface escura, em português, imitando as fotos do SuperRack que ele mandou.
 
 ## Pedido "instale e teste" (em qualquer computador)
-1. Se o projeto ainda não estiver neste computador, clone o repositório do GitHub (privado) com `git clone`.
+1. Se o projeto ainda não estiver neste computador, clone o repositório do GitHub com `git clone`.
    O login no GitHub é do dono: se o git pedir, ele entra pela janela que abrir.
    No Mac: `brew install gh` (sem Homebrew, instale-o antes), depois `gh auth login --web` (o dono confirma no navegador),
    e `gh repo clone Matheusdalves/MixAoVivo ~/MixAoVivo`. Nunca peça nem copie token.
@@ -40,6 +42,8 @@ scope e recall safe, automix próprio, ducker, solo/PFL, anti-microfonia, patch 
 **Estado do Mac:** em 2026-12-08 compilou e passou no MacBook Air Intel (macOS 14): 30 OK / 0 FALHA. O build universal leva cerca de 30 min num i5 de 2 núcleos.
 
 ## Logs de erro no GitHub (sempre)
+**O repositório é público:** os scripts trocam o nome do usuário nas pastas (`C:\Users\<usuario>`, `/Users/<usuario>`)
+antes de enviar. Nunca ponha no repositório senha, token, e-mail ou dado pessoal.
 Os logs de cada computador ficam no repositório em `logs/<computador>/` (MixAoVivo.log, crash, atualizacao.log no Mac,
 info.txt com sistema e versão). Assim o Claude de qualquer computador lê os erros dos outros sem pedir nada ao dono.
 - Os scripts `instalar_e_testar` já enviam no fim. Depois de **qualquer** teste ou erro relatado pelo dono, rode também:
@@ -115,7 +119,9 @@ Como a atualização funciona:
   - Instala por usuário em `%LOCALAPPDATA%\Programs\Mix Ao Vivo`, sem pedir admin.
   - Opções: `/S`, `--dir=`, `--no-desktop`, `--uninstall`, `--snapshot=<pasta>` (grava as telas em PNG) e `--testgui=<pasta>`.
 - **Runtime do MSVC:** é estático, então não precisa do VC++ Redistributable.
-- **ASIO:** o SDK fica em `external/asiosdk` (incluído no repositório privado). Sem ele, o app compila só com WASAPI.
+- **ASIO:** o SDK fica em `external/asiosdk`, **fora do Git** (a licença da Steinberg proíbe redistribuir e o repositório é
+  público). O CMake baixa sozinho de steinberg.net/asiosdk se a pasta não existir; na nuvem (`-DMAV_ASIO_REQUIRED=ON`)
+  a falha do download para o build. Sem ele, o app compila só com WASAPI.
 
 ## Mapa do código
 | Área | Onde |
