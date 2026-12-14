@@ -38,6 +38,21 @@ private:
 };
 
 //==============================================================================
+/** BANDA AUTO de um rack: correção de volume (-9..+3 dB) e as 6 faixas do EQ (+-4 dB). */
+class BandAutoView : public juce::Component
+{
+public:
+    explicit BandAutoView (RackEngine& e) : engine (e) {}
+    int rack = 0;
+    void tick();
+    void paint (juce::Graphics&) override;
+private:
+    RackEngine& engine;
+    float gain = 0.0f, eq[6] {};
+    bool on = false, locked = false, ref = false, active = false;
+};
+
+//==============================================================================
 /** Um rack na Overview: faixa vertical (Overview 1 e 2) ou compacto (ALL).
     Faixa vertical, de cima para baixo: nome | INPUT (entrada, nome, automix) | A/B | medidor |
     ganho + knob | ON | 8 plugins | LTNC | OUTPUT (saída) | A/B | medidor | ganho + knob | MUTE */
@@ -50,7 +65,7 @@ public:
 
     void setRack (int index);
     int getRack() const { return rack; }
-    void setView (int);   // 0 RACKS, 1 AUTOMIX, 2 DUCKER, 3 SOLO, 4 ANTI-MIC
+    void setView (int);   // 0 RACKS, 1 AUTOMIX, 2 DUCKER, 3 SOLO, 4 ANTI-MIC, 5 BANDA AUTO
     void setAutomixView (bool b) { setView (b ? 1 : 0); }
     void refresh();
     void tick();
@@ -100,6 +115,10 @@ private:
     Btn notchBtns[8];
     juce::String notchCache;
     void updateNotches();
+
+    // BANDA AUTO
+    Btn bandLockBtn { "TRAVAR", Colours::warn };
+    BandAutoView bandView;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (RackStrip)
 };

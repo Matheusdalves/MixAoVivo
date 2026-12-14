@@ -107,6 +107,15 @@ struct Rack
     std::atomic<float> notchFreq[8] {};           // 0 = livre
     std::atomic<float> notchGainDb[8] {};         // 0 = sem corte
 
+    // ---- BANDA AUTO (BandAuto.h) ----
+    std::atomic<bool>  bandLock { false };        // TRAVAR: o BANDA AUTO não mexe neste rack
+    std::atomic<bool>  bandHasRef { false };      // tem referência aprendida
+    std::atomic<float> bandRefLevelDb { 0.0f };   // referência: loudness
+    std::atomic<float> bandRefTone[6] {};         // referência: timbre (6 faixas)
+    std::atomic<float> bandGainDb { 0.0f };       // correção de volume pedida pela análise
+    std::atomic<float> bandEqDb[6] {};            // correção de EQ pedida pela análise
+    std::atomic<bool>  bandActive { false };      // está tocando agora (para a tela)
+
     // ---- medidores ----
     std::atomic<float> inPeak[2]  { 0.0f, 0.0f };
     std::atomic<float> outPeak[2] { 0.0f, 0.0f };
@@ -132,6 +141,8 @@ struct Rack
     float lastDuck = 1.0f;
     struct NotchState { float f = 0.0f, g = 0.0f, c[5] { 1.0f, 0.0f, 0.0f, 0.0f, 0.0f }, z1[2] {}, z2[2] {}; };
     NotchState notch[8];
+    NotchState bandEq[6];                         // EQ do BANDA AUTO (f = 1 quando os coeficientes valem)
+    float bandCurGainDb = 0.0f, bandCurEqDb[6] {}, lastBandGain = 1.0f;
     static constexpr int afbRingSize = 8192;      // últimas amostras para o detector de microfonia
     float afbRing[afbRingSize] {};
     std::atomic<int> afbWrite { 0 };

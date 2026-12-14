@@ -24,7 +24,7 @@ public:
     void showRack (int rack); // muda de camada se preciso
 
     int layer = 0;       // 0..3 = camadas de 16, 4 = ALL, 5..8 = páginas personalizadas
-    int mode = 0;        // 0 RACKS, 1 AUTOMIX, 2 DUCKER, 3 SOLO, 4 ANTI-MIC
+    int mode = 0;        // 0 RACKS, 1 AUTOMIX, 2 DUCKER, 3 SOLO, 4 ANTI-MIC, 5 BANDA AUTO
     void setMode (int m) { mode = m; updateLayout(); }
     void updateLayout();
 
@@ -50,6 +50,10 @@ private:
     Meter soloMeter;
     Btn afbSens, afbMax, afbAllOff { "TODOS OFF" }, afbClearAll { "CLEAR ALL" };
     juce::String afbInfo;
+    Btn bandModeBtn { "BANDA AUTO", Colours::bandauto };
+    Btn bandOnBtn { "BANDA AUTO", Colours::bandauto }, bandLearnBtn { "APRENDER", Colours::bandauto }, bandClearBtn { "APAGAR REF" };
+    juce::String bandInfo;
+    int bandLearnSeen = 0, bandTicks = 0;
     juce::OwnedArray<Btn> layerBtns;
 
     juce::OwnedArray<RackStrip> strips;     // 16 faixas verticais

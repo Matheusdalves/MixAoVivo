@@ -2,6 +2,7 @@
 // Código proprietário: proibido copiar, modificar ou distribuir sem autorização. Veja o arquivo LICENSE.
 
 #include "Show.h"
+#include "Engine/BandAuto.h"
 
 namespace mav
 {
@@ -561,6 +562,7 @@ juce::ValueTree Show::toTree() const
     live.setProperty ("duckHold", engine.duckHoldMs.load(), nullptr);
     live.setProperty ("afbSens", engine.afbSensitivity.load(), nullptr);
     live.setProperty ("afbMax", engine.afbMaxDepthDb.load(), nullptr);
+    live.setProperty ("bandOn", engine.bandAutoOn.load(), nullptr);
     for (int i = 0; i < maxRacks; ++i)
     {
         auto& r = engine.getRack (i);
@@ -568,12 +570,20 @@ juce::ValueTree Show::toTree() const
         for (int k = 0; k < 8; ++k)
             if (r.notchFreq[k].load() > 0.0f && r.notchGainDb[k].load() < -0.1f)
                 notches.add (juce::String (r.notchFreq[k].load(), 1) + ":" + juce::String (r.notchGainDb[k].load(), 1));
-        if (r.duckRole.load() == 0 && r.afbMode.load() == 0 && notches.isEmpty()) continue;
+        if (r.duckRole.load() == 0 && r.afbMode.load() == 0 && notches.isEmpty() && ! r.bandHasRef.load() && ! r.bandLock.load()) continue;
         juce::ValueTree rt ("R");
         rt.setProperty ("index", i, nullptr);
         rt.setProperty ("duck", r.duckRole.load(), nullptr);
         rt.setProperty ("afb", r.afbMode.load(), nullptr);
         rt.setProperty ("notches", notches.joinIntoString (","), nullptr);
+        rt.setProperty ("bandLock", r.bandLock.load(), nullptr);
+        if (r.bandHasRef.load())
+        {
+            BandAuto::Profile p;
+            p.levelDb = r.bandRefLevelDb.load();
+            for (int b = 0; b < BandAuto::numBands; ++b) p.toneDb[b] = r.bandRefTone[b].load();
+            rt.setProperty ("bandRef", BandAuto::profileToString (p), nullptr);
+        }
         live.appendChild (rt, nullptr);
     }
     t.appendChild (live, nullptr);
@@ -700,10 +710,12 @@ void Show::fromTree (const juce::ValueTree& t)
         engine.duckHoldMs = (float) live.getProperty ("duckHold", 400.0f);
         engine.afbSensitivity = (int) live.getProperty ("afbSens", 1);
         engine.afbMaxDepthDb = (float) live.getProperty ("afbMax", -18.0f);
+        engine.bandAutoOn = (bool) live.getProperty ("bandOn", false);
+        engine.clearBandRefs();
         for (int i = 0; i < maxRacks; ++i)
         {
             auto& r = engine.getRack (i);
-            r.duckRole = 0; r.afbMode = 0; r.solo = false;
+            r.duckRole = 0; r.afbMode = 0; r.solo = false; r.bandLock = false;
             engine.clearNotches (i);
         }
         for (auto rt : live)
@@ -713,6 +725,14 @@ void Show::fromTree (const juce::ValueTree& t)
             auto& r = engine.getRack (i);
             r.duckRole = juce::jlimit (0, 2, (int) rt["duck"]);
             r.afbMode = juce::jlimit (0, 2, (int) rt["afb"]);
+            r.bandLock = (bool) rt.getProperty ("bandLock", false);
+            BandAuto::Profile p;
+            if (BandAuto::profileFromString (rt["bandRef"].toString(), p))
+            {
+                r.bandRefLevelDb = p.levelDb;
+                for (int b = 0; b < BandAuto::numBands; ++b) r.bandRefTone[b] = p.toneDb[b];
+                r.bandHasRef = true;
+            }
             juce::StringArray notches;
             notches.addTokens (rt["notches"].toString(), ",", {});
             for (int k = 0; k < juce::jmin (8, notches.size()); ++k)
@@ -817,6 +837,7 @@ void Show::newShow()
     engine.linkGroupsShown = numLinkGroups;
     engine.updateDelays();
     engine.duckerOn = false;
+    engine.bandAutoOn = false;
     for (int i = 0; i < maxRacks; ++i) engine.clearLiveTools (i);
     showFile = juce::File();
     edited = false;

@@ -4,6 +4,7 @@
 #include "RackEngine.h"
 #include "AuInfo.h"
 #include "LiveTools.h"
+#include "BandAuto.h"
 #include <juce_dsp/juce_dsp.h>
 
 namespace mav
@@ -116,6 +117,237 @@ private:
 };
 
 //==============================================================================
+/** Thread do BANDA AUTO: a cada 100 ms mede o loudness e o timbre (6 faixas) de cada rack,
+    antes da correção. No APRENDER acumula a referência; com o AUTO ligado calcula a correção
+    de volume e de EQ e publica nos atômicos do rack (o áudio só aplica). */
+class RackEngine::BandAnalyzer : public juce::Thread
+{
+public:
+    explicit BandAnalyzer (RackEngine& e) : juce::Thread ("MixAoVivo BandaAuto"), engine (e) { startThread (juce::Thread::Priority::low); }
+    ~BandAnalyzer() override { stopThread (2000); }
+
+    void run() override
+    {
+        for (int k = 0; k < N; ++k) win[k] = 0.5f - 0.5f * std::cos (juce::MathConstants<float>::twoPi * k / (N - 1));
+        double lastSr = 0.0;
+        double t0 = juce::Time::getMillisecondCounterHiRes();
+
+        while (! threadShouldExit())
+        {
+            wait (period);
+            const double now = juce::Time::getMillisecondCounterHiRes();
+            const float dt = (float) juce::jlimit (0.01, 0.5, (now - t0) * 0.001);
+            t0 = now;
+
+            const double sr = engine.sampleRate.load();
+            if (sr != lastSr)
+            {
+                for (int k = 0; k < N / 2; ++k)
+                    weight[k] = (float) std::pow (10.0, BandAuto::kWeightDb ((float) (k * sr / N)) / 10.0);   // peso de potência
+                lastSr = sr;
+            }
+
+            const bool on = engine.bandAutoOn.load();
+            const int learn = engine.bandLearn.load();
+            if (! on) resetCorrections();
+            if (learning && learn == 0) learning = false;   // APRENDER cancelado
+            if (! on && learn == 0) { for (auto& r : engine.racks) r.bandActive = false; continue; }
+
+            // aprender: começo, contagem e fim
+            if (learn == 1 && ! learning) { learning = true; learnTime = 0.0f; for (auto& a : acc) a = {}; }
+            if (learn == 2 && ! learning) engine.bandLearn = 0;   // concluído antes de começar
+            if (learning)
+            {
+                learnTime += dt;
+                engine.bandLearnSeconds = learnTime;
+            }
+
+            for (int i = 0; i < maxRacks && ! threadShouldExit(); ++i)
+                measure (i, engine.racks[i], sr, dt);
+
+            if (learning && (learn == 2 || learnTime >= BandAuto::learnSeconds))
+                finishLearning (true);
+            if (on) decide (dt);
+        }
+    }
+
+private:
+    static constexpr int order = 12, N = 1 << order, period = 100;
+    struct State
+    {
+        bool valid = false;            // já tem nível medido
+        int quietFrames = 0;           // quadros abaixo do portão relativo (mudança real de nível)
+        double band[BandAuto::numBands] {}, weighted = 0.0;   // médias (lineares)
+        bool active = false;
+        float gainDb = 0.0f, eqDb[BandAuto::numBands] {};    // correção atual (já com a velocidade limitada)
+    };
+    struct Acc { double band[BandAuto::numBands] {}; double weighted = 0.0; float seconds = 0.0f; };
+
+    RackEngine& engine;
+    juce::dsp::FFT fft { order };
+    juce::HeapBlock<float> buf { (size_t) N * 2 }, win { (size_t) N }, weight { (size_t) N / 2 };
+    State st[maxRacks];
+    Acc acc[maxRacks];
+    bool learning = false;
+    float learnTime = 0.0f;
+
+    void resetCorrections()
+    {
+        for (int i = 0; i < maxRacks; ++i)
+        {
+            auto& s = st[i];
+            s.gainDb = 0.0f;
+            for (auto& e : s.eqDb) e = 0.0f;
+            auto& r = engine.racks[i];
+            r.bandGainDb = 0.0f;
+            for (auto& e : r.bandEqDb) e = 0.0f;
+        }
+    }
+
+    void measure (int i, Rack& r, double sr, float dt)
+    {
+        auto& s = st[i];
+        s.active = false;
+        if (! r.used.load()) { s.valid = false; r.bandActive = false; return; }
+        if (! learning && ! r.bandHasRef.load()) { r.bandActive = false; return; }
+
+        const int w = r.afbWrite.load (std::memory_order_acquire);
+        double ms = 0.0;
+        for (int k = 0; k < N; ++k)
+        {
+            const float x = r.afbRing[(w - N + k + Rack::afbRingSize) % Rack::afbRingSize];
+            ms += (double) x * x;
+            buf[k] = x * win[k];
+        }
+        for (int k = N; k < 2 * N; ++k) buf[k] = 0.0f;
+        const float rmsDb = (float) (10.0 * std::log10 (ms / N + 1.0e-20));
+        if (rmsDb < BandAuto::gateDb) { r.bandActive = false; s.quietFrames = 0; return; }
+
+        fft.performFrequencyOnlyForwardTransform (buf.get(), true);
+        for (int k = 0; k < N / 2; ++k) buf[k] = buf[k] * buf[k];   // potência
+        double band[BandAuto::numBands], weighted = 0.0;
+        BandAuto::accumulate (buf.get(), weight.get(), N / 2, sr, N, band, weighted);
+        const float frameDb = (float) (10.0 * std::log10 (weighted + 1.0e-20));
+
+        // portão relativo: muito abaixo do próprio nível = só vazamento/cauda (não mede),
+        // a não ser que continue assim por 3 s (o músico baixou de verdade)
+        if (s.valid)
+        {
+            const float avgDb = (float) (10.0 * std::log10 (s.weighted + 1.0e-20));
+            if (frameDb < avgDb - BandAuto::relGateDb)
+            {
+                if (++s.quietFrames < (int) (3000 / period)) { r.bandActive = false; return; }
+                s.valid = false;   // continua baixo há 3 s: o músico baixou de verdade, recomeça a média
+            }
+        }
+        s.quietFrames = 0;
+        s.active = true;
+        r.bandActive = true;
+
+        if (! s.valid) { for (int b = 0; b < BandAuto::numBands; ++b) s.band[b] = band[b]; s.weighted = weighted; s.valid = true; }
+        else
+        {
+            const double a = 1.0 - std::exp (-dt / BandAuto::smoothSeconds);
+            for (int b = 0; b < BandAuto::numBands; ++b) s.band[b] += a * (band[b] - s.band[b]);
+            s.weighted += a * (weighted - s.weighted);
+        }
+
+        if (learning)
+        {
+            auto& ac = acc[i];
+            for (int b = 0; b < BandAuto::numBands; ++b) ac.band[b] += band[b] * dt;
+            ac.weighted += weighted * dt;
+            ac.seconds += dt;
+        }
+    }
+
+    void finishLearning (bool keep)
+    {
+        learning = false;
+        engine.bandLearn = 0;
+        if (! keep) return;
+        int n = 0;
+        for (int i = 0; i < maxRacks; ++i)
+        {
+            auto& ac = acc[i];
+            auto& r = engine.racks[i];
+            if (ac.seconds < BandAuto::minLearnSeconds) continue;   // não tocou: fica com a referência antiga
+            double band[BandAuto::numBands];
+            for (int b = 0; b < BandAuto::numBands; ++b) band[b] = ac.band[b] / ac.seconds;
+            const auto p = BandAuto::makeProfile (band, ac.weighted / ac.seconds);
+            r.bandRefLevelDb = p.levelDb;
+            for (int b = 0; b < BandAuto::numBands; ++b) r.bandRefTone[b] = p.toneDb[b];
+            r.bandHasRef = true;
+            ++n;
+        }
+        engine.bandLearnedRacks = n;
+        engine.bandLearnDone.fetch_add (1);
+        juce::Logger::writeToLog ("BANDA AUTO: referência aprendida em "_t + juce::String (n) + " racks ("
+                                  + juce::String (learnTime, 0) + " s)");
+    }
+
+    void decide (float dt)
+    {
+        // desvio de cada rack em relação à referência; a mediana é o quanto a banda toda mudou
+        float dev[maxRacks], tmp[maxRacks];
+        bool part[maxRacks] {};
+        int n = 0;
+        for (int i = 0; i < maxRacks; ++i)
+        {
+            auto& r = engine.racks[i];
+            if (! r.used.load() || ! r.bandHasRef.load() || r.bandLock.load() || ! st[i].valid) continue;
+            dev[i] = (float) (10.0 * std::log10 (st[i].weighted + 1.0e-20)) - r.bandRefLevelDb.load();
+            part[i] = true;
+            tmp[n++] = dev[i];
+        }
+        const float common = BandAuto::median (tmp, n);
+        const float gStep = BandAuto::gainSlewDbPerSec * dt, eStep = BandAuto::eqSlewDbPerSec * dt;
+
+        for (int i = 0; i < maxRacks; ++i)
+        {
+            auto& r = engine.racks[i];
+            auto& s = st[i];
+            if (! part[i])
+            {
+                // sem referência ou TRAVADO: volta a 0 (o áudio também força 0 no TRAVAR)
+                s.gainDb = BandAuto::slew (s.gainDb, 0.0f, BandAuto::offSlewDbPerSec * dt);
+                for (auto& e : s.eqDb) e = BandAuto::slew (e, 0.0f, BandAuto::offSlewDbPerSec * dt);
+            }
+            else if (s.active)   // parado: segura a correção (não puxa o canal quando ele não toca)
+            {
+                const float gT = n >= 2 ? BandAuto::gainTarget (dev[i], common) : 0.0f;
+                s.gainDb = BandAuto::slew (s.gainDb, gT, gStep);
+
+                const auto p = BandAuto::makeProfile (s.band, s.weighted);
+                float refMax = -200.0f;
+                for (auto& t : r.bandRefTone) refMax = juce::jmax (refMax, t.load());
+                for (int b = 0; b < BandAuto::numBands; ++b)
+                    s.eqDb[b] = BandAuto::slew (s.eqDb[b], BandAuto::eqTarget (p.toneDb[b], r.bandRefTone[b].load(), refMax), eStep);
+            }
+            r.bandGainDb = s.gainDb;
+            for (int b = 0; b < BandAuto::numBands; ++b) r.bandEqDb[b] = s.eqDb[b];
+        }
+    }
+};
+
+void RackEngine::clearBandRefs()
+{
+    for (auto& r : racks)
+    {
+        r.bandHasRef = false;
+        r.bandRefLevelDb = 0.0f;
+        for (auto& t : r.bandRefTone) t = 0.0f;
+    }
+}
+
+int RackEngine::countBandRefs() const
+{
+    int n = 0;
+    for (auto& r : racks) n += (r.used.load() && r.bandHasRef.load()) ? 1 : 0;
+    return n;
+}
+
+//==============================================================================
 bool RackEngine::anySolo() const
 {
     for (auto& r : racks) if (r.used.load() && r.solo.load()) return true;
@@ -138,6 +370,7 @@ void RackEngine::clearLiveTools (int rack)
     auto& r = getRack (rack);
     r.duckRole = 0; r.solo = false; r.afbMode = 0;
     clearNotches (rack);
+    r.bandLock = false; r.bandHasRef = false;
 }
 
 int RackEngine::countNotches (int rack) const
@@ -159,11 +392,13 @@ RackEngine::RackEngine()
     deviceManager.addMidiInputDeviceCallback ({}, this);
     startTimer (40);
     afbAnalyzer = std::make_unique<AfbAnalyzer> (*this);
+    bandAnalyzer = std::make_unique<BandAnalyzer> (*this);
 }
 
 RackEngine::~RackEngine()
 {
     afbAnalyzer.reset();
+    bandAnalyzer.reset();
     stopTimer();
     deviceManager.removeMidiInputDeviceCallback ({}, this);
     deviceManager.removeAudioCallback (this);
@@ -435,6 +670,8 @@ void RackEngine::processChunk (const float* const* in, int numIn, float* const* 
 {
     const double sr = sampleRate.load (std::memory_order_relaxed);
     const bool amGlobal = automixEnabled.load (std::memory_order_relaxed);
+    const bool bandGlobal = bandAutoOn.load (std::memory_order_relaxed);
+    const bool bandNeedsSamples = bandGlobal || bandLearn.load (std::memory_order_relaxed) != 0;
 
     //== Passo 1: automix (divisão de ganho, como um automixer de microfones) ===
     // ganho_i = sqrt (peso_i * potência_i / soma (peso_j * potência_j))
@@ -636,18 +873,57 @@ void RackEngine::processChunk (const float* const* in, int numIn, float* const* 
                     ns.z1[c] = z1; ns.z2[c] = z2;
                 }
             }
-            if (afb == LiveTools::AfbLive)
+        }
+
+        // amostras para os detectores (ANTI-MIC em LIVE e BANDA AUTO), antes da correção do BANDA AUTO
+        if (afb == LiveTools::AfbLive || bandNeedsSamples)
+        {
+            int wp = r.afbWrite.load (std::memory_order_relaxed);
+            const float* a = work.getReadPointer (0);
+            const float* b = work.getReadPointer (juce::jmin (1, w - 1));
+            for (int s = 0; s < n; ++s)
             {
-                int wp = r.afbWrite.load (std::memory_order_relaxed);
-                const float* a = work.getReadPointer (0);
-                const float* b = work.getReadPointer (juce::jmin (1, w - 1));
-                for (int s = 0; s < n; ++s)
-                {
-                    r.afbRing[wp] = 0.5f * (a[s] + b[s]);
-                    if (++wp == Rack::afbRingSize) wp = 0;
-                }
-                r.afbWrite.store (wp, std::memory_order_release);
+                r.afbRing[wp] = 0.5f * (a[s] + b[s]);
+                if (++wp == Rack::afbRingSize) wp = 0;
             }
+            r.afbWrite.store (wp, std::memory_order_release);
+        }
+
+        // BANDA AUTO: EQ largo e volume (alvos da thread de análise; aqui só rampa e aplica)
+        {
+            const bool bandOn = bandGlobal && ! r.bandLock.load (std::memory_order_relaxed);
+            const float maxStep = BandAuto::offSlewDbPerSec * (float) (n / sr);
+            for (int k = 0; k < BandAuto::numBands; ++k)
+            {
+                const float target = bandOn ? r.bandEqDb[k].load (std::memory_order_relaxed) : 0.0f;
+                const float g = r.bandCurEqDb[k] = BandAuto::slew (r.bandCurEqDb[k], target, maxStep);
+                auto& ns = r.bandEq[k];
+                if (std::abs (g) < 0.01f) { ns.f = 0.0f; continue; }
+                if (ns.f <= 0.0f) { ns.z1[0] = ns.z1[1] = ns.z2[0] = ns.z2[1] = 0.0f; ns.g = 1000.0f; }
+                if (g != ns.g) { BandAuto::eqCoeffs (k, sr, g, ns.c); ns.g = g; }
+                ns.f = 1.0f;
+                for (int c = 0; c < juce::jmin (w, 2); ++c)
+                {
+                    auto* x = work.getWritePointer (c);
+                    float z1 = ns.z1[c], z2 = ns.z2[c];
+                    for (int s = 0; s < n; ++s)
+                    {
+                        const float in0 = x[s];
+                        const float y = ns.c[0] * in0 + z1;
+                        z1 = ns.c[1] * in0 - ns.c[3] * y + z2;
+                        z2 = ns.c[2] * in0 - ns.c[4] * y;
+                        x[s] = y;
+                    }
+                    ns.z1[c] = z1; ns.z2[c] = z2;
+                }
+            }
+            const float gT = bandOn ? juce::jlimit (BandAuto::maxDownDb, BandAuto::maxUpDb, r.bandGainDb.load (std::memory_order_relaxed)) : 0.0f;
+            r.bandCurGainDb = BandAuto::slew (r.bandCurGainDb, gT, maxStep);
+            const float bg = juce::Decibels::decibelsToGain (r.bandCurGainDb);
+            if (bg != 1.0f || r.lastBandGain != 1.0f)
+                for (int c = 0; c < w; ++c)
+                    work.applyGainRamp (c, 0, n, r.lastBandGain, bg);
+            r.lastBandGain = bg;
         }
 
         // DUCKER nos racks ABAIXA

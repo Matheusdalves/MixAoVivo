@@ -137,6 +137,15 @@ public:
     void clearLiveTools (int rack);   // papel no ducker, solo, anti-mic e cortes
     int countNotches (int rack) const;
 
+    //== BANDA AUTO: segura a mix da banda igual à mix aprendida ===============
+    std::atomic<bool>  bandAutoOn { false };
+    std::atomic<int>   bandLearn { 0 };           // 0 parado, 1 aprendendo, 2 pedido para concluir
+    std::atomic<float> bandLearnSeconds { 0.0f }; // tempo de aprendizado (para a tela)
+    std::atomic<int>   bandLearnDone { 0 };       // conta os aprendizados concluídos (a tela atualiza)
+    std::atomic<int>   bandLearnedRacks { 0 };    // quantos racks ganharam referência no último APRENDER
+    void clearBandRefs();
+    int countBandRefs() const;
+
     //== BPM / MIDI ============================================================
     HostPlayHead playHead;
     void setBpm (double b) { playHead.bpm = juce::jlimit (20.0, 300.0, b); }
@@ -196,6 +205,8 @@ private:
     float duckCur = 1.0f; int duckHoldLeft = 0;
     juce::AudioBuffer<float> soloBus;
     class AfbAnalyzer;
+    class BandAnalyzer;
+    std::unique_ptr<BandAnalyzer> bandAnalyzer;
     std::unique_ptr<AfbAnalyzer> afbAnalyzer;   // por último: para antes de tudo
 
     struct Retired { std::unique_ptr<PluginSlot> slot; juce::uint64 stamp; };

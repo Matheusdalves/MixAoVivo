@@ -76,6 +76,10 @@ info.txt com sistema e versão). Assim o Claude de qualquer computador lê os er
 - Cores do SuperRack: só a página 2 da paleta (índices 16 a 31) e o 0 são conhecidos. O dono **não quer** completar os
   índices 1 a 15 (cenas dele só usam a página 2). Não peça print do seletor.
 
+**BANDA AUTO** (Overview > BANDA AUTO, `Engine/BandAuto.h` + `RackEngine::BandAnalyzer`): APRENDER guarda o loudness e o
+timbre (6 faixas) de cada rack; com o AUTO ligado a thread de análise (100 ms, fora do áudio) corrige volume (-9/+3 dB) e EQ
+largo (+-4 dB) devagar. Mede antes da correção (sem laço). No áudio: 6 biquads + ganho por rack, sem latência.
+
 ## Publicar uma versão nova (atualização para os usuários)
 O app procura versões em `Matheusdalves/MixAoVivo-atualizacoes`, um repositório **público** só com os instaladores.
 Isso acontece sozinho 8 s depois de abrir e também em MENU > Procurar atualizações (`Source/Common/Updater.h`).
@@ -126,7 +130,7 @@ Como a atualização funciona:
 ## Mapa do código
 | Área | Onde |
 |---|---|
-| Áudio | `Source/Engine` (RackEngine, LiveTools, SoloMonitor, PluginCatalog, Vst3QuickList) |
+| Áudio | `Source/Engine` (RackEngine, LiveTools, BandAuto, SoloMonitor, PluginCatalog, Vst3QuickList) |
 | Show, snapshots e import SuperRack | `Source/Show` (Show, SqliteReader, SuperRackImport) |
 | Telas | `Source/UI` (MainComponent tem o autoteste em `runSelfTest` e a atualização em `checkForUpdates`, Overview, Rack, Show, Patch, Setup e Theme) |
 | Perfis de mesa e OSC | `Source/Profiles`, `Source/Remote` |

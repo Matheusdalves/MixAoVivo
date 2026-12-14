@@ -5,6 +5,7 @@
 #include "../Engine/Vst3QuickList.h"
 #include "Profiles/AutoRouter.h"
 #include "Engine/LiveTools.h"
+#include "Engine/BandAuto.h"
 #include "Show/SuperRackImport.h"
 #include "Common/Updater.h"
 #include "PluginThumbs.h"
@@ -413,6 +414,10 @@ void MainComponent::timerCallback()
     }
     if (ticks % 6 == 0)
         topBar.tick();
+    {   // BANDA AUTO: um APRENDER terminou (a thread de análise conta) -> o show tem referência nova
+        static int learnSeen = 0;
+        if (engine.bandLearnDone.load() != learnSeen) { learnSeen = engine.bandLearnDone.load(); show.markDirty(); }
+    }
     if (ticks % 60 == 0 && engine.getDeviceManager().getCurrentAudioDevice() == nullptr)
         if (engine.tryReopenDevice())
             refreshAll();
@@ -1794,6 +1799,68 @@ void MainComponent::runSelfTest()
                     "Salvar/abrir DUCKER e ANTI-MIC (papel " + juce::String (r2.duckRole.load()) + ", modo " + juce::String (r2.afbMode.load())
                     + ", corte " + juce::String (cut, 0) + " Hz, depth " + juce::String (engine.duckDepthDb.load(), 0) + ")");
                 f2.deleteFile();
+
+                // ---- BANDA AUTO ----
+                {
+                    juce::HeapBlock<float> wgt ((size_t) N / 2), pw ((size_t) N / 2);
+                    for (int k = 0; k < N / 2; ++k) wgt[k] = (float) std::pow (10.0, BandAuto::kWeightDb ((float) (k * sr / N)) / 10.0);
+                    auto profileOf = [&] (float amp, float bass)
+                    {
+                        juce::Random rr (77);
+                        float lp = 0.0f;
+                        spectrum ([&] (int) { const float x = rr.nextFloat() * 2.0f - 1.0f; lp += 0.02f * (x - lp); return amp * (x + bass * lp); });
+                        for (int k = 0; k < N / 2; ++k) pw[k] = (float) std::pow (10.0, mag[k] / 10.0);
+                        double band[BandAuto::numBands], wp = 0.0;
+                        BandAuto::accumulate (pw.get(), wgt.get(), N / 2, sr, N, band, wp);
+                        return BandAuto::makeProfile (band, wp);
+                    };
+                    const auto p1 = profileOf (0.1f, 0.0f), p2 = profileOf (0.2f, 0.0f), p3 = profileOf (0.1f, 8.0f);
+                    float toneDiff = 0.0f;
+                    for (int b = 0; b < BandAuto::numBands; ++b) toneDiff = juce::jmax (toneDiff, std::abs (p1.toneDb[b] - p2.toneDb[b]));
+                    ok (std::abs (p2.levelDb - p1.levelDb - 6.02f) < 0.3f && toneDiff < 0.3f,
+                        "BANDA AUTO mede volume: 2x mais alto = " + juce::String (p2.levelDb - p1.levelDb, 2) + " dB (timbre igual, dif. "_t
+                        + juce::String (toneDiff, 2) + " dB)");
+                    float refMax = -200.0f;
+                    for (float t : p1.toneDb) refMax = juce::jmax (refMax, t);
+                    const float eq0 = BandAuto::eqTarget (p3.toneDb[0], p1.toneDb[0], refMax);
+                    ok (p3.toneDb[0] - p1.toneDb[0] > 3.0f && eq0 < -1.0f && eq0 >= -BandAuto::maxEqDb,
+                        "BANDA AUTO mede timbre: grave a mais " + juce::String (p3.toneDb[0] - p1.toneDb[0], 1) + " dB -> EQ "
+                        + juce::String (eq0, 1) + " dB");
+
+                    float devs[] = { 4.0f, 0.0f, 0.5f, -0.5f };
+                    const float common = BandAuto::median (devs, 4);
+                    const float gLoud = BandAuto::gainTarget (4.0f, common), gSoft = BandAuto::gainTarget (-8.0f, common);
+                    ok (std::abs (gLoud + 3.75f) < 0.01f && std::abs (gSoft - BandAuto::maxUpDb) < 0.01f
+                        && std::abs (BandAuto::gainTarget (5.0f, 5.0f)) < 0.01f,
+                        "BANDA AUTO volume: alto demais " + juce::String (gLoud, 2) + " dB, baixo demais " + juce::String (gSoft, 1)
+                        + " dB (limite), banda toda junto 0 dB");
+
+                    float c[5];
+                    BandAuto::eqCoeffs (0, sr, 4.0f, c);
+                    const float lo40 = LiveTools::responseDb (c, sr, 40.0f), lo5k = LiveTools::responseDb (c, sr, 5000.0f);
+                    BandAuto::eqCoeffs (5, sr, -4.0f, c);
+                    const float hi16k = LiveTools::responseDb (c, sr, 16000.0f), hi200 = LiveTools::responseDb (c, sr, 200.0f);
+                    BandAuto::eqCoeffs (2, sr, 3.0f, c);
+                    const float mid = LiveTools::responseDb (c, sr, 900.0f);
+                    ok (std::abs (lo40 - 4.0f) < 0.6f && std::abs (lo5k) < 0.3f && std::abs (hi16k + 4.0f) < 0.6f && std::abs (hi200) < 0.3f
+                        && std::abs (mid - 3.0f) < 0.2f,
+                        "BANDA AUTO EQ: grave +4 -> " + juce::String (lo40, 1) + " dB, agudo -4 -> " + juce::String (hi16k, 1)
+                        + " dB, médio +3 -> "_t + juce::String (mid, 1) + " dB");
+
+                    auto& rb = engine.getRack (2);
+                    rb.bandRefLevelDb = -18.5f; rb.bandRefTone[3] = -7.25f; rb.bandHasRef = true; rb.bandLock = true;
+                    engine.bandAutoOn = true;
+                    const auto f3 = outDir.getChildFile ("teste_banda.mavshow");
+                    show.saveTo (f3);
+                    engine.clearBandRefs(); rb.bandLock = false; engine.bandAutoOn = false;
+                    show.loadFrom (f3);
+                    ok (rb.bandHasRef.load() && std::abs (rb.bandRefLevelDb.load() + 18.5f) < 0.01f && std::abs (rb.bandRefTone[3].load() + 7.25f) < 0.01f
+                        && rb.bandLock.load() && engine.bandAutoOn.load(),
+                        "Salvar/abrir BANDA AUTO (ref " + juce::String (rb.bandRefLevelDb.load(), 1) + " dB, travado, ligado)");
+                    engine.bandAutoOn = false;
+                    engine.clearBandRefs(); rb.bandLock = false;
+                    f3.deleteFile();
+                }
 
                 engine.getRack (0).solo = true;
                 ok (engine.anySolo(), "SOLO ligado");

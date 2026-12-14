@@ -33,6 +33,7 @@ namespace Colours
     inline const juce::Colour ducker     { 0xffe8892b }; // laranja
     inline const juce::Colour solo       { 0xffe6c229 }; // amarelo
     inline const juce::Colour antimic    { 0xffe0503c }; // vermelho
+    inline const juce::Colour bandauto   { 0xff2fb5a5 }; // verde-água
 }
 
 inline juce::Font uiFont (float size, bool bold = false)

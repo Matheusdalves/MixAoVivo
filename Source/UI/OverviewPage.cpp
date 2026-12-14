@@ -167,10 +167,12 @@ OverviewPage::OverviewPage (UIHost& h, bool second) : host (h)
     styleTool (duckerBtn, Colours::ducker);
     styleTool (soloModeBtn, Colours::solo);
     styleTool (antiBtn, Colours::antimic);
+    styleTool (bandModeBtn, Colours::bandauto);
     automixBtn.onClick = [this] { setMode (1); };
     duckerBtn.onClick = [this] { setMode (2); };
     soloModeBtn.onClick = [this] { setMode (3); };
     antiBtn.onClick = [this] { setMode (4); };
+    bandModeBtn.onClick = [this] { setMode (5); };
     help = std::make_unique<HelpBubble>();
     help->attach (automixBtn, "AUTOMIX", Colours::automix,
                   "Para vários microfones de fala (palestra, culto, podcast). Divide o ganho entre eles: "_t
@@ -188,7 +190,13 @@ OverviewPage::OverviewPage (UIHost& h, bool second) : host (h)
                   "Anti-microfonia. LIVE: procura microfonia o tempo todo e corta só aquela frequência "_t
                   "com um filtro bem estreito (até 8 cortes por rack). FIXO: mantém os cortes e não cria "_t
                   "novos. OFF: desliga. Use LIVE na passagem de som e FIXO no show."_t);
-    for (auto* b : { &automixBtn, &duckerBtn, &soloModeBtn, &antiBtn }) addAndMakeVisible (b);
+    help->attach (bandModeBtn, "BANDA AUTO", Colours::bandauto,
+                  "Segura a mix da banda igual à mix que você aprovou. Na passagem de som, com a banda tocando "_t
+                  "do jeito que você gosta, aperte APRENDER (uns 30 s). Depois ligue o BANDA AUTO: se alguém "_t
+                  "tocar mais alto ou mais baixo, o rack é corrigido devagar (volume de -9 a +3 dB e EQ largo de "_t
+                  "até 4 dB). Ele só mede quando o instrumento toca. TRAVAR no rack: ele não mexe. Para mudar "_t
+                  "o equilíbrio de propósito use o ganho de SAÍDA do rack ou APRENDER de novo."_t);
+    for (auto* b : { &automixBtn, &duckerBtn, &soloModeBtn, &antiBtn, &bandModeBtn }) addAndMakeVisible (b);
 
     auto styleSmall = [] (Btn& b, juce::Colour c)
     {
@@ -305,6 +313,46 @@ OverviewPage::OverviewPage (UIHost& h, bool second) : host (h)
         });
     };
 
+    // BANDA AUTO
+    styleSmall (bandOnBtn, Colours::bandauto);
+    styleSmall (bandLearnBtn, Colours::bandauto);
+    styleSmall (bandClearBtn, Colours::bandauto);
+    bandOnBtn.fontSize = 13.0f;
+    bandOnBtn.setTooltip ("Liga/desliga o BANDA AUTO. Desligado, tudo volta a 0 dB na hora (sem pulo)."_t);
+    bandOnBtn.onClick = [this]
+    {
+        if (host.isLocked()) return;
+        host.engine.bandAutoOn = ! host.engine.bandAutoOn.load();
+        host.show.markDirty();
+        refresh();
+    };
+    bandLearnBtn.setTooltip ("Com a banda tocando do jeito que você gosta: aprende o volume e o timbre de cada rack (termina sozinho em 30 s)"_t);
+    bandLearnBtn.onClick = [this]
+    {
+        if (host.isLocked()) return;
+        auto& e = host.engine;
+        if (e.bandLearn.load() != 0) { e.bandLearn = 2; refresh(); return; }   // CONCLUIR
+        auto start = [this] { host.engine.bandLearnSeconds = 0.0f; host.engine.bandLearn = 1; refresh(); };
+        if (e.countBandRefs() > 0)
+            confirm ("BANDA AUTO", "Aprender de novo? A referência dos racks que tocarem agora será trocada."_t, start);
+        else
+            start();
+    };
+    bandClearBtn.setTooltip ("Apaga a mix aprendida de todos os racks"_t);
+    bandClearBtn.onClick = [this]
+    {
+        if (host.isLocked()) return;
+        confirm ("BANDA AUTO", "Apagar a mix aprendida de todos os racks?", [this]
+        {
+            host.engine.clearBandRefs();
+            host.show.markDirty();
+            host.refreshAll();
+        });
+    };
+
+    for (auto* c : std::initializer_list<juce::Component*> { &bandOnBtn, &bandLearnBtn, &bandClearBtn })
+        addChildComponent (c);
+
     for (auto* c : std::initializer_list<juce::Component*> { &automixEnable, &amReset, &dkOn, &dkDepth, &dkThresh, &dkRelease, &dkHold,
                                                               &soloClear, &soloOutBtn, &soloPflBtn, &soloLevelBtn, &afbSens, &afbMax, &afbAllOff, &afbClearAll })
         addChildComponent (c);
@@ -380,6 +428,7 @@ void OverviewPage::updateLayout()
     duckerBtn.setOn (mode == 2);
     soloModeBtn.setOn (mode == 3);
     antiBtn.setOn (mode == 4);
+    bandModeBtn.setOn (mode == 5);
     for (int i = 0; i < layerBtns.size(); ++i)
         layerBtns[i]->setOn (i < 5 ? i == layer : layer >= 5);
     layerBtns[5]->subText = layer >= 5 ? "PAGE " + juce::String (layer - 4) : juce::String();
@@ -392,6 +441,8 @@ void OverviewPage::updateLayout()
         c->setVisible (mode == 3);
     for (auto* c : std::initializer_list<juce::Component*> { &afbSens, &afbMax, &afbAllOff, &afbClearAll })
         c->setVisible (mode == 4);
+    for (auto* c : std::initializer_list<juce::Component*> { &bandOnBtn, &bandLearnBtn, &bandClearBtn })
+        c->setVisible (mode == 5);
 
     const auto racks = visibleRacks();
     const bool all = layer == 4 && mode == 0;
@@ -504,6 +555,26 @@ void OverviewPage::refresh()
     for (int i = 0; i < maxRacks; ++i) { live += e.getRack (i).afbMode.load() == 1 ? 1 : 0; cuts += e.countNotches (i); }
     afbInfo = juce::String (live) + " em LIVE\n" + juce::String (cuts) + " cortes";
     if (mode == 4) repaint (0, 0, leftW, 440);
+
+    bandOnBtn.setOn (e.bandAutoOn.load());
+    bandOnBtn.setButtonText (e.bandAutoOn.load() ? "BANDA AUTO ON" : "BANDA AUTO OFF");
+    const bool learning = e.bandLearn.load() != 0;
+    bandLearnBtn.setOn (learning);
+    bandLearnBtn.setButtonText (learning ? "CONCLUIR" : "APRENDER");
+    bandLearnBtn.subText = learning ? "aprendendo " + juce::String ((int) e.bandLearnSeconds.load()) + " / 30 s" : juce::String();
+    int refs = 0, playing = 0, locked = 0;
+    for (int i = 0; i < maxRacks; ++i)
+    {
+        auto& R = e.getRack (i);
+        if (! R.used.load()) continue;
+        refs += R.bandHasRef.load() ? 1 : 0;
+        playing += R.bandActive.load() ? 1 : 0;
+        locked += R.bandLock.load() ? 1 : 0;
+    }
+    bandInfo = juce::String (refs) + " racks com ref\n" + juce::String (playing) + " tocando, " + juce::String (locked) + " travados";
+    if (! learning && e.bandLearnDone.load() > 0)
+        bandInfo << "\naprendeu " << e.bandLearnedRacks.load() << " racks";
+    if (mode == 5) repaint (0, 0, leftW, 440);
     for (auto* s : strips)  if (s->isVisible()) s->refresh();
     for (auto* s : compact) if (s->isVisible()) s->refresh();
 }
@@ -513,6 +584,12 @@ void OverviewPage::tick()
     if (mode == 2 && duckMeter != nullptr) duckMeter->tick();
     if (mode == 3) soloMeter.tick();
     if (mode == 4 && (++afbTicks % 15) == 0) refresh();
+    if (mode == 5 && (++bandTicks % 8) == 0) refresh();
+    if (host.engine.bandLearnDone.load() != bandLearnSeen)
+    {
+        bandLearnSeen = host.engine.bandLearnDone.load();   // acabou um APRENDER: mostra o resultado
+        refresh();
+    }
     for (auto* s : strips)  if (s->isVisible()) s->tick();
     for (auto* s : compact) if (s->isVisible()) s->tick();
 }
@@ -533,6 +610,12 @@ void OverviewPage::paint (juce::Graphics& g)
         g.setFont (uiFont (11.0f));
         g.drawFittedText (afbInfo, 10, 362, leftW - 20, 30, juce::Justification::centred, 2);
     }
+    if (mode == 5)
+    {
+        g.setColour (juce::Colour (0xff9a9ca0));
+        g.setFont (uiFont (11.0f));
+        g.drawFittedText (bandInfo, 10, 344, leftW - 20, 48, juce::Justification::centred, 3);
+    }
     if (mode == 3)
     {
         g.setColour (juce::Colour (0xff9a9ca0));
@@ -545,10 +628,11 @@ void OverviewPage::resized()
 {
     const int bx = 10, bw = leftW - 20, bh = 62;
     racksBtn.setBounds (bx, 34, bw, 46);
-    automixBtn.setBounds (bx, 86, bw, 28);
-    duckerBtn.setBounds (bx, 118, bw, 28);
-    soloModeBtn.setBounds (bx, 150, bw, 28);
-    antiBtn.setBounds (bx, 182, bw, 28);
+    automixBtn.setBounds (bx, 86, bw, 25);
+    duckerBtn.setBounds (bx, 113, bw, 25);
+    soloModeBtn.setBounds (bx, 140, bw, 25);
+    antiBtn.setBounds (bx, 167, bw, 25);
+    bandModeBtn.setBounds (bx, 194, bw, 25);
 
     // painel do modo (y 222 .. 428)
     automixEnable.setBounds (bx, 224, bw, 32);
@@ -568,6 +652,9 @@ void OverviewPage::resized()
     afbMax.setBounds (bx, 252, bw, 24);
     afbAllOff.setBounds (bx, 284, bw, 26);
     afbClearAll.setBounds (bx, 316, bw, 26);
+    bandOnBtn.setBounds (bx, 224, bw, 34);
+    bandLearnBtn.setBounds (bx, 264, bw, 42);
+    bandClearBtn.setBounds (bx, 312, bw, 24);
     // em telas mais altas (Mac 16:10) os botões de LAYERS acompanham a base
     const int dy = juce::jmax (0, getHeight() - 945);
     layerBtns[4]->setBounds (bx, 436 + dy, bw, bh);      // ALL

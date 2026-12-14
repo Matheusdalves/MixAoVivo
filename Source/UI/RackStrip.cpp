@@ -70,7 +70,7 @@ static void styleAB (Btn& b)
     b.corner = 3.0f;
 }
 
-RackStrip::RackStrip (UIHost& h, Style s) : host (h), style (s)
+RackStrip::RackStrip (UIHost& h, Style s) : host (h), style (s), bandView (h.engine)
 {
     addAndMakeVisible (nameBtn);
     nameBtn.offColour = juce::Colours::transparentBlack;
@@ -308,6 +308,20 @@ RackStrip::RackStrip (UIHost& h, Style s) : host (h), style (s)
         addChildComponent (b);
     }
 
+    // BANDA AUTO
+    addChildComponent (bandLockBtn);
+    addChildComponent (bandView);
+    bandLockBtn.fontSize = 13.0f;
+    bandLockBtn.onClick = [this]
+    {
+        if (host.isLocked()) return;
+        auto& r = host.engine.getRack (rack);
+        r.bandLock = ! r.bandLock.load();
+        host.show.markDirty();
+        refresh();
+    };
+    bandLockBtn.setTooltip ("TRAVAR: o BANDA AUTO não mexe neste rack (bumbo, solo de propósito...)"_t);
+
     setRack (0);
 }
 
@@ -322,6 +336,7 @@ void RackStrip::setRack (int index)
     miniMeter.clip = &r.clipOut;
     amMeter.source = &r.automixGain;
     dkMeter.source = &host.engine.duckGain;
+    bandView.rack = rack;
     notchCache.clear();
     refresh();
 }
@@ -473,6 +488,7 @@ void RackStrip::refresh()
     afbLive.setOn (r.afbMode.load() == 1);
     afbFixed.setOn (r.afbMode.load() == 2);
     if (view == 4) updateNotches();
+    bandLockBtn.setOn (r.bandLock.load());
 
     setAlpha (used || style == Style::Vertical ? 1.0f : 0.55f);
     repaint();
@@ -486,6 +502,7 @@ void RackStrip::tick()
     if (amMeter.isVisible()) amMeter.tick();
     if (dkMeter.isVisible()) dkMeter.tick();
     if (view == 4) updateNotches();
+    if (bandView.isVisible()) bandView.tick();
 }
 
 void RackStrip::paint (juce::Graphics& g)
@@ -585,8 +602,11 @@ void RackStrip::layoutVertical()
     soloBtn.setVisible (view == 3);
     for (auto* c : afbList) c->setVisible (view == 4);
     for (auto& b : notchBtns) b.setVisible (view == 4);
+    bandLockBtn.setVisible (view == 5);
+    bandView.setVisible (view == 5);
     if (view == 3 || view == 4) outMeter.setVisible (true);
     inMeter.setVisible (view != 4);
+    if (view == 5) outMeter.setVisible (true);
     if (view != 2) dkMeter.setVisible (false);
 
     if (view == 0)
@@ -641,6 +661,14 @@ void RackStrip::layoutVertical()
         outMeter.setBounds (w / 2 + 2, 136, 40, 714 + extraH());
         muteBtn.setBounds (8, Y (muteY), w - 16, 22);
     }
+    else if (view == 5)
+    {
+        bandLockBtn.setBounds (4, 48, w - 8, 34);
+        bandView.setBounds (4, 90, w - 8, 300);
+        inMeter.setBounds (2, 400, 40, 450 + extraH());
+        outMeter.setBounds (w / 2 + 2, 400, 40, 450 + extraH());
+        muteBtn.setBounds (8, Y (muteY), w - 16, 22);
+    }
     else
     {
         afbOff.setBounds (4, 48, w - 8, 30);
@@ -650,6 +678,77 @@ void RackStrip::layoutVertical()
         afbClear.setBounds (4, 452, w - 8, 26);
         outMeter.setBounds (2, 496, 40, 354 + extraH());
         muteBtn.setBounds (8, Y (muteY), w - 16, 22);
+    }
+}
+
+//==============================================================================
+void BandAutoView::tick()
+{
+    auto& r = engine.getRack (rack);
+    const bool o = engine.bandAutoOn.load(), l = r.bandLock.load(), h = r.bandHasRef.load(), a = r.bandActive.load();
+    const float g = (o && ! l) ? r.bandGainDb.load() : 0.0f;
+    bool changed = o != on || l != locked || h != ref || a != active || std::abs (g - gain) > 0.05f;
+    gain = g;
+    for (int b = 0; b < 6; ++b)
+    {
+        const float e = (o && ! l) ? r.bandEqDb[b].load() : 0.0f;
+        if (std::abs (e - eq[b]) > 0.05f) changed = true;
+        eq[b] = e;
+    }
+    on = o; locked = l; ref = h; active = a;
+    if (changed) repaint();
+}
+
+void BandAutoView::paint (juce::Graphics& g)
+{
+    const auto col = Colours::bandauto;
+    auto r = getLocalBounds();
+    const int w = r.getWidth();
+
+    // estado
+    g.setFont (uiFont (11.0f, true));
+    juce::String status = ! ref ? "SEM REF" : locked ? "TRAVADO" : ! on ? "AUTO OFF" : active ? "CORRIGINDO" : "PARADO";
+    g.setColour (! ref ? Colours::textDim : locked ? Colours::warn : on && active ? col : Colours::textDim);
+    g.drawFittedText (status, 0, 0, w, 16, juce::Justification::centred, 1);
+
+    // volume: barra horizontal centrada em 0 (-9 .. +3)
+    g.setColour (Colours::textDim);
+    g.setFont (uiFont (10.0f));
+    g.drawText ("VOLUME", 0, 22, w, 12, juce::Justification::centred);
+    juce::Rectangle<int> gb (2, 38, w - 4, 26);
+    g.setColour (juce::Colour (0xff08090a));
+    g.fillRect (gb);
+    const float zeroX = gb.getX() + gb.getWidth() * (9.0f / 12.0f);
+    const float gx = gb.getX() + gb.getWidth() * ((juce::jlimit (-9.0f, 3.0f, gain) + 9.0f) / 12.0f);
+    g.setColour (col.withAlpha (on && ! locked ? 0.9f : 0.3f));
+    g.fillRect (juce::Rectangle<float> (juce::jmin (zeroX, gx), (float) gb.getY() + 2, std::abs (gx - zeroX) + 1.0f, (float) gb.getHeight() - 4));
+    g.setColour (Colours::text.withAlpha (0.5f));
+    g.drawVerticalLine ((int) zeroX, (float) gb.getY(), (float) gb.getBottom());
+    g.setColour (Colours::text);
+    g.setFont (uiFont (12.0f, true));
+    g.drawText ((gain > 0.05f ? "+" : "") + juce::String (gain, 1) + " dB", gb, juce::Justification::centred);
+
+    // EQ: 6 barras verticais centradas em 0 (+-4 dB)
+    g.setColour (Colours::textDim);
+    g.setFont (uiFont (10.0f));
+    g.drawText ("TIMBRE (EQ)", 0, 74, w, 12, juce::Justification::centred);
+    juce::Rectangle<int> eb (2, 90, w - 4, r.getHeight() - 90 - 16);
+    g.setColour (juce::Colour (0xff08090a));
+    g.fillRect (eb);
+    const float midY = eb.getCentreY();
+    g.setColour (Colours::text.withAlpha (0.3f));
+    g.drawHorizontalLine ((int) midY, (float) eb.getX(), (float) eb.getRight());
+    const float bw = eb.getWidth() / 6.0f;
+    const char* names[] = { "G", "MG", "M", "P", "B", "AR" };
+    for (int b = 0; b < 6; ++b)
+    {
+        const float y = midY - (juce::jlimit (-4.0f, 4.0f, eq[b]) / 4.0f) * (eb.getHeight() * 0.5f - 2.0f);
+        const float x = eb.getX() + b * bw + 2.0f;
+        g.setColour (col.withAlpha (on && ! locked ? 0.9f : 0.3f));
+        g.fillRect (juce::Rectangle<float> (x, juce::jmin (y, midY), bw - 4.0f, std::abs (y - midY) + 1.0f));
+        g.setColour (Colours::textDim);
+        g.setFont (uiFont (9.0f));
+        g.drawText (names[b], (int) (eb.getX() + b * bw), eb.getBottom() + 2, (int) bw, 12, juce::Justification::centred);
     }
 }
 
