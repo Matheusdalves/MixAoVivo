@@ -794,6 +794,7 @@ juce::String RackEngine::loadPlugin (int rack, int slotIndex, const juce::Plugin
     }
 
     const bool au = desc.pluginFormatName == "AudioUnit";
+    juce::MemoryBlock mergedState;   // AU: estado da cena montado sobre o padrão do plugin
     if (state != nullptr && state->getSize() > 0)
     {
         juce::Logger::writeToLog ("Plugin " + desc.name + ": restaurando estado");
@@ -803,6 +804,18 @@ juce::String RackEngine::loadPlugin (int rack, int slotIndex, const juce::Plugin
             instance->getStateInformation (def);
             juce::Logger::writeToLog ("  AU estado padrão: "_t + juce::String (mavAuStateSummary (def.getData(), def.getSize())));
             juce::Logger::writeToLog ("  AU estado da cena: " + juce::String (mavAuStateSummary (state->getData(), state->getSize())));
+
+            // usa o plist do próprio plugin como base e troca só o bloco da Waves (formato nativo do AU)
+            std::vector<unsigned char> m;
+            std::string info;
+            const bool ok = mavAuMergeState (def.getData(), def.getSize(), state->getData(), state->getSize(), m, info);
+            juce::Logger::writeToLog ("  AU estado mesclado: " + juce::String (info) + (ok ? juce::String() : juce::String (" (usando o da cena)")));
+            if (ok)
+            {
+                mergedState = juce::MemoryBlock (m.data(), m.size());
+                state = &mergedState;
+                juce::Logger::writeToLog ("  AU estado a aplicar: " + juce::String (mavAuStateSummary (state->getData(), state->getSize())));
+            }
         }
         instance->setStateInformation (state->getData(), (int) state->getSize());
     }

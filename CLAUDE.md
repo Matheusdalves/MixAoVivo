@@ -58,15 +58,19 @@ info.txt com sistema e versão). Assim o Claude de qualquer computador lê os er
   `subtype`, `type`, `version`). Até a 0.3.8 isso não funcionou.
 - Desde a 0.3.9, `RackEngine::loadPlugin`/`insertPlugin` registram no log, para cada AU, as linhas
   **"AU estado padrão"**, **"AU estado da cena"** e **"AU estado depois de aplicar"** (resumo do plist via
-  `mavAuStateSummary`, em Engine/AuInfo.cpp). Comparar o padrão (formato nativo do Waves AU: chaves e começo do
-  `data`) com o que mandamos e ajustar `wavesPresetToAuState`.
+  `mavAuStateSummary`, em Engine/AuInfo.cpp).
+- **Desde a 0.3.13 (ainda sem teste no Mac):** `mavAuMergeState` (Engine/AuInfo.cpp) parte do plist padrão do próprio
+  AU, procura nele o bloco da Waves (o valor com "XPst") e troca só esse bloco pelo da cena, copiando a moldura do
+  padrão (bytes antes e depois, tamanho externo e ordem dos bytes big/little-endian). Se o padrão não tiver "XPst",
+  põe o `data` da cena no plist padrão (mantendo as outras chaves). O log mostra **"AU estado mesclado"** (onde trocou)
+  e **"AU estado a aplicar"**. Se ainda vier no padrão, compare essas linhas com "AU estado padrão".
 - Plano B, se o AU não aceitar: carregar o WaveShell VST3 no Mac (o `Vst3QuickList` hoje é só `#if JUCE_WINDOWS`; no
   Mac o bundle e a ordem de bytes do cid mudam).
 - Teste no Mac sem recompilar: `bash scripts/instalar_e_testar.sh --so-testar "--import=testes/superrack/SuperRack 3 vox_01.sprk"`.
   Para testar uma mudança de código no próprio Mac, rode sem `--so-testar` (compila, uns 30 min) ou
   `--sem-instalar --import=...`.
-- Cores: a paleta do SuperRack (`superRackColour`) só conhece a página 2 e o índice 0. Os índices 1 a 15 faltam
-  (pedir ao dono uma foto da página 1 do seletor de cor).
+- Cores do SuperRack: só a página 2 da paleta (índices 16 a 31) e o 0 são conhecidos. O dono **não quer** completar os
+  índices 1 a 15 (cenas dele só usam a página 2). Não peça print do seletor.
 
 ## Publicar uma versão nova (atualização para os usuários)
 O app procura versões em `Matheusdalves/MixAoVivo-atualizacoes`, um repositório **público** só com os instaladores.
