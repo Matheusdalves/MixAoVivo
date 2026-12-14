@@ -1,0 +1,5 @@
+﻿computador: LAPTOP-MOLH4UT2
+sistema: Windows 10.0.26300.0
+app instalado: 0.1.0
+enviado em: 2026-12-14 15:34
+observacao: autoteste: 35 OK, 0 FALHA

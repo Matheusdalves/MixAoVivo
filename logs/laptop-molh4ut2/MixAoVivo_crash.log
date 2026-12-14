@@ -1,0 +1,121 @@
+﻿
+**********************************************************
+Mix Ao Vivo 0.2.0
+Log started: 8 Dec 2026 1:16:51am
+
+Driver Windows Audio | entradas: Microfone (7- USB Audio CODEC ), Grupo de microfones (Realtek(R) Audio), CABLE Output (VB-Audio Virtual Cable) | saídas: Alto-falantes (7- USB Audio CODEC ), CABLE In 16ch (VB-Audio Virtual Cable), SAMSUNG (Áudio Intel(R) para telas), CABLE Input (VB-Audio Virtual Cable), Alto-falantes (Realtek(R) Audio)
+Driver Windows Audio (Exclusive Mode) | entradas: Microfone (7- USB Audio CODEC ), Grupo de microfones (Realtek(R) Audio), CABLE Output (VB-Audio Virtual Cable) | saídas: Alto-falantes (7- USB Audio CODEC ), CABLE In 16ch (VB-Audio Virtual Cable), SAMSUNG (Áudio Intel(R) para telas), CABLE Input (VB-Audio Virtual Cable), Alto-falantes (Realtek(R) Audio)
+Driver Windows Audio (Low Latency Mode) | entradas: Microfone (7- USB Audio CODEC ), Grupo de microfones (Realtek(R) Audio), CABLE Output (VB-Audio Virtual Cable) | saídas: Alto-falantes (7- USB Audio CODEC ), CABLE In 16ch (VB-Audio Virtual Cable), SAMSUNG (Áudio Intel(R) para telas), CABLE Input (VB-Audio Virtual Cable), Alto-falantes (Realtek(R) Audio)
+Driver ASIO | entradas: ASIO4ALL v2, Focusrite Thunderbolt ASIO, Focusrite USB ASIO, Soundcraft USB Audio ASIO, Waves SoundGrid ASIO, X-AIR ASIO Driver, X-LIVE ASIO Driver, X-USB ASIO Driver | saídas: ASIO4ALL v2, Focusrite Thunderbolt ASIO, Focusrite USB ASIO, Soundcraft USB Audio ASIO, Waves SoundGrid ASIO, X-AIR ASIO Driver, X-LIVE ASIO Driver, X-USB ASIO Driver
+Aberto: Windows Audio / Alto-falantes (Realtek(R) Audio) | 48000 Hz, buffer 144
+=== AUTOTESTE (racks) ===
+Dispositivo: Windows Audio / Alto-falantes (Realtek(R) Audio) | 48000 Hz, buffer 144
+Auto-route: 2 racks (Genérico)
+  OK   Auto-route: 2 racks
+  OK   Latency group 2 ms = 96 amostras
+Lista de plugins: 87 arquivos em 24.7961 ms
+  OK   Lista rápida de plugins: 87 arquivos
+  OK   Abrir plugin da lista rápida: Bertom / Bertom_AirShelf
+  OK   Carregar plugin Air Shelf em 7.3441 ms
+Recall 1 "Teste A" em 4.8 ms
+  OK   Recall snapshot A
+  OK   Recall do estado do plugin (parâmetro 1 = 0.25)
+  OK   Recall recarregou o plugin removido do rack 2
+  OK   Latência rack 1: plugins 0 + atraso 96 amostras
+  OK   Janela do plugin aberta
+Recall 2 "Teste B" em 0.3 ms
+  OK   Recall snapshot B
+  OK   Recall removeu o plugin do rack 2
+Recall 1 "Teste A" em 4.3 ms
+  OK   Recall safe (Input Gain do rack 1 protegido)
+Recall 1 "Teste A" em 0.1 ms
+  OK   Undo do recall
+  OK   Salvar/abrir show (2 snapshots)
+  CPU 9.4% | latência 6.00 ms | xruns 1
+  OK   Automix ativo (ganho rack 1 = 0.455)
+  OK   ANTI-MIC detecta tom puro (2500 Hz -> 2500.2 Hz)
+  OK   ANTI-MIC ignora nota com harmônicos (voz/instrumento)
+  OK   Corte estreito: -12.0 dB em 1 kHz, -0.3 dB em 1,2 kHz
+  OK   Salvar/abrir DUCKER e ANTI-MIC (papel 2, modo 2, corte 1000 Hz, depth -15)
+  OK   SOLO ligado
+  OK   CLEAR SOLO
+Capturas em C:\Users\<usuario> Damasceno\AppData\Roaming\MixAoVivo\autotest
+  OK   Plugin embutido na página RACK
+  OK   Plugin dentro da área: 385x200 (original 385x200) em 862x743
+=== FIM DO AUTOTESTE ===
+  OK   Janela pequena, plugin dentro: 385x200 (original 385x200) em 538x464
+  OK   Janela grande de novo: 385x200 (original 385x200) em 862x743
+=== FIM DO ENCAIXE ===
+
+**********************************************************
+Mix Ao Vivo 0.2.0
+Log started: 8 Dec 2026 1:18:01am
+
+Driver Windows Audio | entradas: Microfone (7- USB Audio CODEC ), Grupo de microfones (Realtek(R) Audio), CABLE Output (VB-Audio Virtual Cable) | saídas: Alto-falantes (7- USB Audio CODEC ), CABLE In 16ch (VB-Audio Virtual Cable), SAMSUNG (Áudio Intel(R) para telas), CABLE Input (VB-Audio Virtual Cable), Alto-falantes (Realtek(R) Audio)
+Driver Windows Audio (Exclusive Mode) | entradas: Microfone (7- USB Audio CODEC ), Grupo de microfones (Realtek(R) Audio), CABLE Output (VB-Audio Virtual Cable) | saídas: Alto-falantes (7- USB Audio CODEC ), CABLE In 16ch (VB-Audio Virtual Cable), SAMSUNG (Áudio Intel(R) para telas), CABLE Input (VB-Audio Virtual Cable), Alto-falantes (Realtek(R) Audio)
+Driver Windows Audio (Low Latency Mode) | entradas: Microfone (7- USB Audio CODEC ), Grupo de microfones (Realtek(R) Audio), CABLE Output (VB-Audio Virtual Cable) | saídas: Alto-falantes (7- USB Audio CODEC ), CABLE In 16ch (VB-Audio Virtual Cable), SAMSUNG (Áudio Intel(R) para telas), CABLE Input (VB-Audio Virtual Cable), Alto-falantes (Realtek(R) Audio)
+Driver ASIO | entradas: ASIO4ALL v2, Focusrite Thunderbolt ASIO, Focusrite USB ASIO, Soundcraft USB Audio ASIO, Waves SoundGrid ASIO, X-AIR ASIO Driver, X-LIVE ASIO Driver, X-USB ASIO Driver | saídas: ASIO4ALL v2, Focusrite Thunderbolt ASIO, Focusrite USB ASIO, Soundcraft USB Audio ASIO, Waves SoundGrid ASIO, X-AIR ASIO Driver, X-LIVE ASIO Driver, X-USB ASIO Driver
+Aberto: Windows Audio / Alto-falantes (Realtek(R) Audio) | 48000 Hz, buffer 144
+Show carregado: C:\Users\<usuario> Damasceno\AppData\Roaming\MixAoVivo\Autosave\atual.mavshow
+Lista de plugins: 87 arquivos em 141.642 ms
+ANTI-MIC rack 1: corte em 765.129 Hz
+ANTI-MIC rack 1: corte em 183.801 Hz
+ANTI-MIC rack 1: 183.721 Hz aprofundado para -9 dB
+ANTI-MIC rack 1: corte em 129.806 Hz
+ANTI-MIC rack 1: 130.623 Hz aprofundado para -9 dB
+ANTI-MIC rack 1: 131.181 Hz aprofundado para -12 dB
+ANTI-MIC rack 1: 131.077 Hz aprofundado para -15 dB
+ANTI-MIC rack 1: corte em 239.81 Hz
+ANTI-MIC rack 1: corte em 123.987 Hz
+ANTI-MIC rack 1: corte em 3217.84 Hz
+ANTI-MIC rack 1: corte em 4417.5 Hz
+ANTI-MIC rack 1: corte em 868.497 Hz
+ANTI-MIC rack 1: corte em 3506.22 Hz
+ANTI-MIC rack 1: corte em 4939.94 Hz
+ANTI-MIC rack 1: corte em 208.831 Hz
+ANTI-MIC rack 1: corte em 4656.68 Hz
+ANTI-MIC rack 1: corte em 3908.15 Hz
+ANTI-MIC rack 1: 3911.93 Hz aprofundado para -9 dB
+ANTI-MIC rack 1: corte em 311.401 Hz
+ANTI-MIC rack 1: corte em 677.056 Hz
+ANTI-MIC rack 1: corte em 311.331 Hz
+ANTI-MIC rack 1: corte em 4927.58 Hz
+ANTI-MIC rack 1: corte em 253.67 Hz
+ANTI-MIC rack 1: corte em 241.549 Hz
+ANTI-MIC rack 1: corte em 652.486 Hz
+ANTI-MIC rack 1: corte em 1079.01 Hz
+ANTI-MIC rack 1: corte em 485.041 Hz
+ANTI-MIC rack 1: corte em 767.978 Hz
+ANTI-MIC rack 1: corte em 239.215 Hz
+ANTI-MIC rack 1: corte em 427.867 Hz
+ANTI-MIC rack 1: corte em 240.563 Hz
+ANTI-MIC rack 1: corte em 698.8 Hz
+ANTI-MIC rack 1: corte em 240.163 Hz
+ANTI-MIC rack 1: corte em 3603.67 Hz
+ANTI-MIC rack 1: corte em 239.883 Hz
+ANTI-MIC rack 1: corte em 699.495 Hz
+ANTI-MIC rack 1: corte em 239.815 Hz
+ANTI-MIC rack 1: corte em 408.207 Hz
+ANTI-MIC rack 1: corte em 240.143 Hz
+ANTI-MIC rack 1: 126.343 Hz aprofundado para -18 dB
+ANTI-MIC rack 1: corte em 5249.02 Hz
+ANTI-MIC rack 1: corte em 699.226 Hz
+ANTI-MIC rack 1: corte em 239.91 Hz
+ANTI-MIC rack 1: 239.495 Hz aprofundado para -9 dB
+ANTI-MIC rack 1: corte em 699.207 Hz
+ANTI-MIC rack 1: corte em 409.132 Hz
+ANTI-MIC rack 1: corte em 5242.21 Hz
+ANTI-MIC rack 1: corte em 698.862 Hz
+ANTI-MIC rack 1: corte em 409.236 Hz
+ANTI-MIC rack 1: corte em 5255.89 Hz
+ANTI-MIC rack 1: corte em 305.152 Hz
+ANTI-MIC rack 1: 304.94 Hz aprofundado para -9 dB
+ANTI-MIC rack 1: corte em 10867 Hz
+ANTI-MIC rack 1: corte em 3287.17 Hz
+ANTI-MIC rack 1: corte em 10125.2 Hz
+ANTI-MIC rack 1: corte em 11029 Hz
+ANTI-MIC rack 1: corte em 7154.76 Hz
+ANTI-MIC rack 1: corte em 9963.69 Hz
+ANTI-MIC rack 1: corte em 11047.8 Hz
+ANTI-MIC rack 1: corte em 10240.9 Hz
+ANTI-MIC rack 1: corte em 423.968 Hz
