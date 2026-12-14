@@ -1,3 +1,6 @@
+// Mix Ao Vivo - Copyright (c) 2026 Matheusdalves. Todos os direitos reservados.
+// Código proprietário: proibido copiar, modificar ou distribuir sem autorização. Veja o arquivo LICENSE.
+
 // Captura de uma NSView no Mac (miniaturas dos plugins). Sem acentos neste arquivo.
 // Nao usa captura de tela: desenha a propria janela do app, entao nao pede permissao de gravacao de tela.
 #import <Cocoa/Cocoa.h>

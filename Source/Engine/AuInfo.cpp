@@ -1,3 +1,6 @@
+// Mix Ao Vivo - Copyright (c) 2026 Matheusdalves. Todos os direitos reservados.
+// Código proprietário: proibido copiar, modificar ou distribuir sem autorização. Veja o arquivo LICENSE.
+
 // Nome e fabricante de um Audio Unit sem abrir o plugin (só macOS).
 // ATENÇÃO: sem acentos nos textos deste arquivo (ele não usa o JUCE, então o "_t" de scripts/fix_utf8.py não existe aqui).
 // Arquivo separado e sem JUCE de propósito: os cabeçalhos da Apple têm nomes (Point, Component...)

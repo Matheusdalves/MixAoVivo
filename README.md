@@ -1,5 +1,8 @@
 # Mix Ao Vivo
 
+> **Software proprietário. Todos os direitos reservados.** Proibido copiar, modificar ou distribuir sem
+> autorização do autor. Veja [LICENSE](LICENSE).
+
 Rack de plugins para show ao vivo (estilo "rack performer"): até **64 racks com 8 plugins cada**, snapshots,
 automix, compensação de latência e endereçamento automático de mesas. Roda no **Windows** e no **macOS**.
 
@@ -98,8 +101,11 @@ Resources/    profiles.json, icon.png
 
 ## Licença
 
-O Mix Ao Vivo usa o framework **JUCE 8**, licenciado como AGPLv3 ou comercial. Para distribuir o app
-**fechado/comercial**, é preciso uma licença comercial do JUCE. O ASIO SDK tem licença própria da Steinberg.
+**Copyright (c) 2026 Matheusdalves. Todos os direitos reservados.** Software proprietário: o código está visível
+só para consulta. É proibido copiar, modificar, compilar ou distribuir sem autorização por escrito. Veja `LICENSE`.
+
+O Mix Ao Vivo usa o framework **JUCE 8** (licença JUCE 8 EULA, plano Personal) e o ASIO SDK da Steinberg, cada um
+com a licença dos seus autores.
 
 ## Instaladores
 

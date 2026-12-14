@@ -1,3 +1,6 @@
+// Mix Ao Vivo - Copyright (c) 2026 Matheusdalves. Todos os direitos reservados.
+// Código proprietário: proibido copiar, modificar ou distribuir sem autorização. Veja o arquivo LICENSE.
+
 #pragma once
 // Captura de imagem para as miniaturas dos plugins (sem JUCE).
 // ATENCAO: sem acentos nos textos destes arquivos (ScreenGrab.cpp / .mm), senao o fix_utf8 quebra o build.

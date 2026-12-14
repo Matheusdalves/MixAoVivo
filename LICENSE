@@ -1,0 +1,46 @@
+Mix Ao Vivo
+Copyright (c) 2026 Matheusdalves. Todos os direitos reservados. / All rights reserved.
+
+PORTUGUÊS
+
+Este software, incluindo o código-fonte, os instaladores, os ícones, a interface e a documentação
+("o Software"), é propriedade exclusiva de Matheusdalves e é protegido pela Lei de Direitos Autorais
+(Lei nº 9.610/1998) e pela Lei de Software (Lei nº 9.609/1998) do Brasil, e por tratados internacionais.
+
+O código-fonte está visível publicamente apenas para consulta. Isso NÃO concede nenhuma licença.
+Sem autorização prévia e por escrito do titular, é proibido:
+  1. copiar, reproduzir ou baixar o código-fonte para qualquer uso além da simples leitura no site;
+  2. modificar, adaptar, traduzir ou criar obras derivadas do Software ou de partes dele;
+  3. compilar, distribuir, publicar, vender, alugar, sublicenciar ou disponibilizar o Software,
+     no todo ou em parte, em forma de código-fonte ou compilada;
+  4. usar o código, a interface ou o projeto do Software em outro produto, comercial ou não;
+  5. remover ou alterar avisos de direitos autorais.
+
+O uso dos instaladores oficiais (publicados em github.com/Matheusdalves/MixAoVivo-atualizacoes) é
+permitido somente a quem o titular autorizar.
+
+Componentes de terceiros (por exemplo, JUCE e o ASIO SDK da Steinberg) seguem as licenças dos seus autores
+e não estão incluídos nesta licença.
+
+O SOFTWARE É FORNECIDO "COMO ESTÁ", SEM GARANTIA DE QUALQUER TIPO.
+
+Pedidos de autorização: abra uma issue em github.com/Matheusdalves/MixAoVivo.
+
+ENGLISH
+
+This software, including its source code, installers, icons, user interface and documentation
+("the Software"), is the exclusive property of Matheusdalves and is protected by copyright law.
+
+The source code is publicly visible for reference only. This does NOT grant any license.
+Without prior written permission from the copyright holder, you may not:
+  1. copy, reproduce or download the source code for any purpose other than viewing it on the website;
+  2. modify, adapt, translate or create derivative works of the Software or any part of it;
+  3. build, distribute, publish, sell, rent, sublicense or make available the Software, in whole or
+     in part, in source or compiled form;
+  4. use the code, user interface or design of the Software in any other product, commercial or not;
+  5. remove or alter copyright notices.
+
+Third-party components (such as JUCE and the Steinberg ASIO SDK) are subject to their own licenses and
+are not covered by this license.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.

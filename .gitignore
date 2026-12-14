@@ -7,3 +7,4 @@ external/JUCE/
 .DS_Store
 *.zip
 __pycache__/
+external/asiosdk/

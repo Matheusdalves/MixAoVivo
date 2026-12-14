@@ -1,3 +1,6 @@
+// Mix Ao Vivo - Copyright (c) 2026 Matheusdalves. Todos os direitos reservados.
+// Código proprietário: proibido copiar, modificar ou distribuir sem autorização. Veja o arquivo LICENSE.
+
 #pragma once
 // Miniaturas dos plugins nos slots da página RACK (igual ao SuperRack).
 // A foto da tela do plugin é tirada uma vez, na primeira vez que ele aparece embutido, e fica em

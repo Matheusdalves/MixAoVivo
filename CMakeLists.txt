@@ -39,6 +39,7 @@ endif()
 juce_add_gui_app(MixAoVivo
     PRODUCT_NAME "Mix Ao Vivo"
     COMPANY_NAME "Mix Ao Vivo"
+    COMPANY_COPYRIGHT "Copyright (c) 2026 Matheusdalves. Todos os direitos reservados."
     BUNDLE_ID "com.mixaovivo.app"
     VERSION ${PROJECT_VERSION}
     ICON_BIG "${CMAKE_CURRENT_SOURCE_DIR}/Resources/icon.png"
@@ -98,12 +99,38 @@ endif()
 # ASIO (Windows): coloque o ASIO SDK da Steinberg em external/asiosdk
 # ---------------------------------------------------------------------------
 set(MAV_ASIO_SDK_DIR "${CMAKE_CURRENT_SOURCE_DIR}/external/asiosdk" CACHE PATH "Pasta do ASIO SDK")
+option(MAV_ASIO_REQUIRED "Falhar se o ASIO SDK não estiver disponível (usado na nuvem)" OFF)
+if(WIN32 AND NOT EXISTS "${MAV_ASIO_SDK_DIR}/common/iasiodrv.h")
+    # O ASIO SDK não fica no repositório (a licença da Steinberg proíbe redistribuir): baixa do site da Steinberg.
+    set(_asio_zip "${CMAKE_BINARY_DIR}/asiosdk.zip")
+    message(STATUS "Mix Ao Vivo: baixando o ASIO SDK da Steinberg...")
+    file(DOWNLOAD "https://www.steinberg.net/asiosdk" "${_asio_zip}" STATUS _asio_st TLS_VERIFY ON)
+    list(GET _asio_st 0 _asio_code)
+    if(_asio_code EQUAL 0)
+        set(_asio_tmp "${CMAKE_BINARY_DIR}/asiosdk_tmp")
+        file(REMOVE_RECURSE "${_asio_tmp}")
+        file(ARCHIVE_EXTRACT INPUT "${_asio_zip}" DESTINATION "${_asio_tmp}")
+        file(GLOB_RECURSE _asio_hdr "${_asio_tmp}/*/common/iasiodrv.h" "${_asio_tmp}/common/iasiodrv.h")
+        if(_asio_hdr)
+            list(GET _asio_hdr 0 _asio_first)
+            get_filename_component(_asio_root "${_asio_first}" DIRECTORY)
+            get_filename_component(_asio_root "${_asio_root}" DIRECTORY)
+            file(COPY "${_asio_root}/" DESTINATION "${MAV_ASIO_SDK_DIR}")
+        endif()
+        file(REMOVE_RECURSE "${_asio_tmp}")
+    else()
+        message(STATUS "Mix Ao Vivo: falha ao baixar o ASIO SDK (${_asio_st})")
+    endif()
+endif()
 if(WIN32)
     if(EXISTS "${MAV_ASIO_SDK_DIR}/common/iasiodrv.h")
         target_compile_definitions(MixAoVivo PRIVATE JUCE_ASIO=1)
         target_include_directories(MixAoVivo PRIVATE "${MAV_ASIO_SDK_DIR}/common")
         message(STATUS "Mix Ao Vivo: ASIO ATIVADO (${MAV_ASIO_SDK_DIR})")
     else()
+        if(MAV_ASIO_REQUIRED)
+            message(FATAL_ERROR "Mix Ao Vivo: ASIO SDK não encontrado em ${MAV_ASIO_SDK_DIR} e o download falhou.")
+        endif()
         message(WARNING "Mix Ao Vivo: ASIO SDK não encontrado em ${MAV_ASIO_SDK_DIR}. "
                         "O app vai compilar só com WASAPI. Veja o README para ativar o ASIO.")
     endif()
@@ -128,6 +155,7 @@ if(WIN32)
     juce_add_gui_app(MixAoVivoSetup
         PRODUCT_NAME "Instalador Mix Ao Vivo"
         COMPANY_NAME "Mix Ao Vivo"
+        COMPANY_COPYRIGHT "Copyright (c) 2026 Matheusdalves. Todos os direitos reservados."
         VERSION ${PROJECT_VERSION}
         ICON_BIG "${CMAKE_CURRENT_SOURCE_DIR}/Resources/icon.png")
 
