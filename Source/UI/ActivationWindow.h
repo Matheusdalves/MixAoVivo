@@ -62,6 +62,10 @@ public:
         plansButton.setButtonText ("VER PLANOS");
         plansButton.onClick = [] { juce::URL (License::siteUrl).launchInDefaultBrowser(); };
 
+        trialButton.setButtonText ("TESTAR 7 DIAS GRÁTIS"_t);
+        trialButton.setEnabled (! blocked && ! expired);
+        trialButton.onClick = [this] { startTrial(); };
+
         quitButton.setButtonText ("SAIR");
         quitButton.onClick = [this] { if (onQuit) onQuit(); };
 
@@ -74,10 +78,10 @@ public:
         message.setJustificationType (juce::Justification::centredLeft);
 
         for (auto* c : std::initializer_list<juce::Component*> { &title, &body, &codeLabel, &codeValue, &copyButton, &keyLabel,
-                                                                &keyEditor, &activateButton, &plansButton, &quitButton, &ownerButton, &message })
+                                                                &keyEditor, &activateButton, &plansButton, &trialButton, &quitButton, &ownerButton, &message })
             addAndMakeVisible (c);
 
-        setSize (620, 470);
+        setSize (680, 470);
     }
 
     void paint (juce::Graphics& g) override
@@ -108,7 +112,9 @@ public:
         activateButton.setBounds (buttons.removeFromRight (140));
         buttons.removeFromRight (10);
         quitButton.setBounds (buttons.removeFromRight (100));
-        plansButton.setBounds (buttons.removeFromLeft (140));
+        plansButton.setBounds (buttons.removeFromLeft (120));
+        buttons.removeFromLeft (10);
+        trialButton.setBounds (buttons.removeFromLeft (190));
         ownerButton.setBounds (r.removeFromBottom (26).removeFromLeft (320));
     }
 
@@ -118,6 +124,29 @@ private:
         const auto err = License::activate (settings, keyEditor.getText());
         if (err.isNotEmpty()) { message.setText (err, juce::dontSendNotification); return; }
         if (onActivated) onActivated();
+    }
+
+    void startTrial()
+    {
+        trialButton.setEnabled (false);
+        message.setText ("Liberando o teste grátis..."_t, juce::dontSendNotification);
+        juce::Component::SafePointer<ActivationComponent> safe (this);
+        juce::Thread::launch ([safe]
+        {
+            const auto result = License::fetchTrialKey();
+            juce::MessageManager::callAsync ([safe, result]
+            {
+                if (safe == nullptr) return;
+                if (result.startsWith ("!"))
+                {
+                    safe->message.setText (result.substring (1), juce::dontSendNotification);
+                    safe->trialButton.setEnabled (true);
+                    return;
+                }
+                safe->keyEditor.setText (result);
+                safe->tryActivate();
+            });
+        });
     }
 
     void loadOwnerFile()
@@ -140,7 +169,7 @@ private:
     std::function<void()> onActivated, onQuit;
     juce::String code;
     juce::Label title, body, codeLabel, codeValue, keyLabel, message;
-    juce::TextButton copyButton, activateButton, plansButton, quitButton, ownerButton;
+    juce::TextButton copyButton, activateButton, plansButton, trialButton, quitButton, ownerButton;
     juce::TextEditor keyEditor;
     std::unique_ptr<juce::FileChooser> chooser;
 };

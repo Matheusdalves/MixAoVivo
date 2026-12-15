@@ -246,6 +246,26 @@ struct License
         return keyValidToday (key, code) ? key : juce::String();
     }
 
+    /** Pede ao site a chave do teste grátis (7 dias, uma vez por computador). Rode numa thread de fundo.
+        Devolve a chave ou, se não deu, uma mensagem de erro começando com "!". */
+    static juce::String fetchTrialKey()
+    {
+        const auto code = machineCode();
+        int status = 0;
+        auto stream = juce::URL (juce::String (siteUrl) + "/api/teste")
+                          .withPOSTData ("{\"codigo\":\"" + code + "\"}")
+                          .createInputStream (juce::URL::InputStreamOptions (juce::URL::ParameterHandling::inPostData)
+                                                  .withConnectionTimeoutMs (10000)
+                                                  .withExtraHeaders ("Content-Type: application/json\r\nUser-Agent: MixAoVivo")
+                                                  .withStatusCode (&status));
+        if (stream == nullptr) return "!Sem conexão com a internet. Tente de novo."_t;
+        const auto reply = juce::JSON::parse (stream->readEntireStreamAsString());
+        const auto key = reply.getProperty ("chave", {}).toString();
+        if (status == 200 && keyValidToday (key, code)) return key;
+        const auto err = reply.getProperty ("erro", {}).toString();
+        return "!" + (err.isNotEmpty() ? err : "Não consegui liberar o teste agora."_t);
+    }
+
     /** Guarda a chave renovada (na thread da tela). */
     static void applyRenewedKey (juce::PropertiesFile& settings, const juce::String& key)
     {
