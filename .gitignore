@@ -8,3 +8,7 @@ external/JUCE/
 *.zip
 __pycache__/
 external/asiosdk/
+
+# chave privada do dono (gera as chaves de liberação): NUNCA no repositório
+*.chave
+chaves_geradas.txt

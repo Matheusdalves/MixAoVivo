@@ -8,6 +8,7 @@
 #include "Engine/BandAuto.h"
 #include "Show/SuperRackImport.h"
 #include "Common/Updater.h"
+#include "UI/ActivationWindow.h"
 #include "PluginThumbs.h"
 #include <juce_dsp/juce_dsp.h>
 
@@ -857,6 +858,8 @@ void MainComponent::fileMenu (juce::Component* anchor)
     m.addItem (7, "Tela cheia", true, getPeer() != nullptr && getPeer()->isFullScreen());
     m.addSeparator();
     m.addItem (10, "Procurar atualizações (versão "_t + Updater::currentVersion() + ")...");
+    if (License::isOwner (*props.getUserSettings()))
+        m.addItem (11, "Liberar um computador...");
     m.addItem (8, "Sair");
 
     m.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (anchor), [this, files] (int r)
@@ -874,6 +877,7 @@ void MainComponent::fileMenu (juce::Component* anchor)
         }
         else if (r == 8) juce::JUCEApplication::getInstance()->systemRequestedQuit();
         else if (r == 10) checkForUpdates (true);
+        else if (r == 11) showKeyGenerator (*props.getUserSettings());
         else if (r == 9)
             confirm ("AUTO-ROUTE", "Criar um rack por entrada da interface (entrada N -> saída N)? Os plugins já carregados são mantidos."_t,
                      [this] { autoRoute(); });

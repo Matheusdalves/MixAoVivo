@@ -152,6 +152,7 @@ target_link_libraries(MixAoVivo
         juce::juce_audio_processors
         juce::juce_osc
         juce::juce_dsp
+        juce::juce_cryptography
     PUBLIC
         juce::juce_recommended_config_flags
         juce::juce_recommended_warning_flags)

@@ -3,6 +3,7 @@
 
 #include "Common/Updater.h"
 #include "UI/MainComponent.h"
+#include "UI/ActivationWindow.h"
 #include "Engine/Vst3QuickList.h"
 #include "Show/SuperRackImport.h"
 #if JUCE_WINDOWS
@@ -219,6 +220,41 @@ public:
                                                                 getApplicationName() + " " + getApplicationVersion()));
         juce::Logger::setCurrentLogger (logger.get());
 
+        // Liberação por computador: sem chave válida, mostra a tela de ativação antes de abrir o app
+        auto& settings = *properties.getUserSettings();
+        juce::String licensedTo;
+        if (! License::isLicensed (settings, &licensedTo))
+        {
+            juce::Logger::writeToLog ("Licença: computador não liberado (código "_t + License::machineCode() + ")");
+            activationWindow = std::make_unique<ActivationWindow> (settings,
+                [this, commandLine]
+                {
+                    juce::MessageManager::callAsync ([this, commandLine]
+                    {
+                        activationWindow.reset();
+                        startApp (commandLine);
+                    });
+                },
+                [this] { quit(); });
+            return;
+        }
+        juce::Logger::writeToLog ("Licença: liberado para "_t + licensedTo);
+        startApp (commandLine);
+    }
+
+    void startApp (const juce::String& commandLine)
+    {
+        // Confere em segundo plano se este computador foi bloqueado (vale na próxima abertura, nunca no meio do show)
+        juce::Thread::launch ([]
+        {
+            const int blocked = License::checkBlocked();
+            juce::MessageManager::callAsync ([blocked]
+            {
+                if (auto* app = dynamic_cast<MixAoVivoApplication*> (juce::JUCEApplication::getInstance()))
+                    License::applyBlocked (*app->properties.getUserSettings(), blocked);
+            });
+        });
+
         engine = std::make_unique<RackEngine>();
         auto savedDevice = properties.getUserSettings()->getXmlValue ("audioDevice");
         engine->initialiseDevice (savedDevice.get());
@@ -244,6 +280,7 @@ public:
         mainComponent = nullptr;
         show.reset();
         engine.reset();
+        activationWindow.reset();
         juce::LookAndFeel::setDefaultLookAndFeel (nullptr);
         juce::Logger::setCurrentLogger (nullptr);
         logger.reset();
@@ -251,6 +288,7 @@ public:
 
     void systemRequestedQuit() override
     {
+        if (mainComponent == nullptr) { quit(); return; }   // ainda na tela de ativação
         juce::AlertWindow::showOkCancelBox (juce::MessageBoxIconType::QuestionIcon, "Sair",
             "Fechar o Mix Ao Vivo? O show fica salvo automaticamente."_t, "Sair", "Cancelar", nullptr,
             juce::ModalCallbackFunction::create ([this] (int result) { if (result == 1) quit(); }));
@@ -267,6 +305,7 @@ private:
     std::unique_ptr<Show> show;
     MainComponent* mainComponent = nullptr; // pertence à mainWindow
     std::unique_ptr<MainWindow> mainWindow;
+    std::unique_ptr<ActivationWindow> activationWindow;
 };
 
 } // namespace mav
