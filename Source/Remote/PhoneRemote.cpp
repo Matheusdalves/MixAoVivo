@@ -89,6 +89,7 @@ juce::StringArray PhoneRemote::getUrls() const
     {
         const auto s = a.toString();
         if (s.startsWith ("127.") || s.startsWith ("169.254.") || s == "0.0.0.0") continue;
+        if (s.upToFirstOccurrenceOf (".", false, false).getIntValue() >= 224) continue; // multicast/reservado: o celular não abre
         urls.add ("http://" + s + ":" + juce::String (port) + "/?k=" + k);
     }
     // redes de casa/show (192.168.x, 10.x, 172.16-31.x) primeiro
