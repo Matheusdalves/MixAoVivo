@@ -223,6 +223,12 @@ public:
         // Liberação por computador: sem chave válida, mostra a tela de ativação antes de abrir o app
         auto& settings = *properties.getUserSettings();
         juce::String licensedTo;
+        // Plano mensal/anual com a chave vencida: tenta renovar pelo site antes de pedir a ativação
+        if (! License::isLicensed (settings) && License::hasTimedKey (settings) && ! settings.getBoolValue ("licencaBloqueada"))
+        {
+            juce::Logger::writeToLog ("Licença: chave do plano venceu, tentando renovar pelo site"_t);
+            License::applyRenewedKey (settings, License::fetchRenewedKey (8000));
+        }
         if (! License::isLicensed (settings, &licensedTo))
         {
             juce::Logger::writeToLog ("Licença: computador não liberado (código "_t + License::machineCode() + ")");
@@ -254,6 +260,19 @@ public:
                     License::applyBlocked (*app->properties.getUserSettings(), blocked);
             });
         });
+
+        // Plano mensal/anual: renova a chave em segundo plano (vale a partir da próxima abertura se mudar algo)
+        if (License::hasTimedKey (*properties.getUserSettings()))
+            juce::Thread::launch ([]
+            {
+                const auto key = License::fetchRenewedKey();
+                if (key.isEmpty()) return;
+                juce::MessageManager::callAsync ([key]
+                {
+                    if (auto* app = dynamic_cast<MixAoVivoApplication*> (juce::JUCEApplication::getInstance()))
+                        License::applyRenewedKey (*app->properties.getUserSettings(), key);
+                });
+            });
 
         engine = std::make_unique<RackEngine>();
         auto savedDevice = properties.getUserSettings()->getXmlValue ("audioDevice");

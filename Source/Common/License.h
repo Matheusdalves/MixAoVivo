@@ -15,6 +15,9 @@ namespace mav
     - Cada computador tem um código (machineCode), tirado do ID do próprio aparelho.
     - O dono gera a chave daquele código com a chave privada (arquivo dono.chave, que só existe no computador dele
       e nunca vai para o repositório). O app confere a chave com a chave pública abaixo.
+    - Planos mensal e anual: a chave é MAV2 e traz a data em que vence (assinada junto, não dá para mudar). O app pede uma
+      chave nova ao site de venda em segundo plano a cada abertura; o site só devolve se o plano estiver em dia.
+      A conferência é só na abertura do app (nunca no meio de um show).
     - Para bloquear alguém: o código vai para bloqueados.txt (na raiz do repositório). O app lê essa lista em segundo
       plano e o bloqueio vale na próxima vez que o app abrir (nunca no meio de um show).
 
@@ -26,7 +29,10 @@ struct License
     static constexpr const char* blockListUrl = "https://raw.githubusercontent.com/Matheusdalves/MixAoVivo/main/bloqueados.txt";
     static constexpr const char* ownerFileName = "dono.chave";
     static constexpr const char* issuedFileName = "chaves_geradas.txt";
-    static constexpr const char* keyPrefix = "MAV1-";
+    static constexpr const char* keyPrefix = "MAV1-";          // vitalício
+    static constexpr const char* timedKeyPrefix = "MAV2-";     // mensal e anual (com data de vencimento)
+    /** Site de venda (página de planos e renovação da chave). Troque pelo endereço definitivo antes de publicar. */
+    static constexpr const char* siteUrl = "https://mixaovivo.workers.dev";
 
     //==========================================================================
     /** Código deste computador, ex.: "K7QD-2MXA-9FJT-B4WE". */
@@ -84,12 +90,14 @@ struct License
         return keyPrefix + juce::Base64::toBase64 (out.getData(), out.getDataSize());
     }
 
-    /** Confere a chave para este código. Devolve o nome de quem foi liberado em nameOut. */
+    /** Confere a chave para este código (só a assinatura, sem olhar o vencimento).
+        Devolve o nome de quem foi liberado em nameOut e, na chave MAV2, a data em que vence (AAAAMMDD) em expiresOut. */
     static bool checkKey (const juce::String& key, const juce::String& code, juce::String* nameOut = nullptr,
-                          const juce::String& pubKey = publicKey)
+                          const juce::String& pubKey = publicKey, juce::String* expiresOut = nullptr)
     {
         auto text = key.removeCharacters (" \t\r\n");
-        if (! text.startsWith (keyPrefix) || normaliseCode (code).isEmpty()) return false;
+        const bool timed = text.startsWith (timedKeyPrefix);
+        if (! (timed || text.startsWith (keyPrefix)) || normaliseCode (code).isEmpty()) return false;
 
         juce::MemoryOutputStream decoded;
         if (! juce::Base64::convertFromBase64 (decoded, text.substring ((int) std::strlen (keyPrefix)))) return false;
@@ -99,17 +107,50 @@ struct License
         size_t zero = 0;
         while (zero < size && bytes[zero] != 0) ++zero;
         if (zero >= size - 1) return false;
-
         const auto name = juce::String::fromUTF8 (bytes, (int) zero);
-        juce::MemoryBlock sig (bytes + zero + 1, size - zero - 1);
+
+        size_t sigStart = zero + 1;
+        juce::String expires;
+        if (timed)
+        {
+            size_t zero2 = sigStart;
+            while (zero2 < size && bytes[zero2] != 0) ++zero2;
+            if (zero2 >= size - 1 || zero2 - sigStart != 8) return false;
+            expires = juce::String (bytes + sigStart, 8);
+            if (! expires.containsOnly ("0123456789")) return false;
+            sigStart = zero2 + 1;
+        }
+
+        juce::MemoryBlock sig (bytes + sigStart, size - sigStart);
         juce::BigInteger value;
         value.loadFromMemoryBlock (sig);
 
         juce::RSAKey pub (pubKey);
         if (! pub.isValid() || ! pub.applyToValue (value)) return false;
-        if (value != digest (normaliseCode (code), name)) return false;
+        const auto expected = timed ? digestTimed (normaliseCode (code), name, expires) : digest (normaliseCode (code), name);
+        if (value != expected) return false;
         if (nameOut != nullptr) *nameOut = name;
+        if (expiresOut != nullptr) *expiresOut = expires;
         return true;
+    }
+
+    /** Hoje no formato AAAAMMDD (data do computador). */
+    static juce::String today() { return juce::Time::getCurrentTime().formatted ("%Y%m%d"); }
+
+    /** A chave vale hoje? (assinatura certa e, se for MAV2, ainda não venceu) */
+    static bool keyValidToday (const juce::String& key, const juce::String& code, juce::String* nameOut = nullptr,
+                               juce::String* expiresOut = nullptr)
+    {
+        juce::String expires;
+        if (! checkKey (key, code, nameOut, publicKey, &expires)) return false;
+        if (expiresOut != nullptr) *expiresOut = expires;
+        return expires.isEmpty() || today() <= expires;
+    }
+
+    /** "15/01/2027" a partir de "20270115". */
+    static juce::String formatDate (const juce::String& ymd)
+    {
+        return ymd.length() == 8 ? ymd.substring (6) + "/" + ymd.substring (4, 6) + "/" + ymd.substring (0, 4) : ymd;
     }
 
     /** A chave privada confere com a chave pública deste app? */
@@ -139,7 +180,7 @@ struct License
     {
         if (isOwner (settings)) { if (nameOut != nullptr) *nameOut = "dono"; return true; }
         if (settings.getBoolValue ("licencaBloqueada")) return false;
-        return checkKey (settings.getValue ("licenca"), machineCode(), nameOut);
+        return keyValidToday (settings.getValue ("licenca"), machineCode(), nameOut);
     }
 
     /** Ativa com a chave colada. Devolve uma mensagem de erro, ou vazio se deu certo. */
@@ -147,12 +188,15 @@ struct License
     {
         if (settings.getBoolValue ("licencaBloqueada"))
             return "Este computador foi bloqueado. Fale com o Matheus."_t;
-        juce::String name;
-        if (! checkKey (key, machineCode(), &name))
+        juce::String name, expires;
+        if (! checkKey (key, machineCode(), &name, publicKey, &expires))
             return "Essa chave não é deste computador. Confira se copiou a chave inteira."_t;
+        if (expires.isNotEmpty() && today() > expires)
+            return "Essa chave venceu em "_t + formatDate (expires) + ". Renove o plano no site do Mix Ao Vivo.";
         settings.setValue ("licenca", key.removeCharacters (" \t\r\n"));
         settings.saveIfNeeded();
-        juce::Logger::writeToLog ("Licença: computador liberado para "_t + name);
+        juce::Logger::writeToLog ("Licença: computador liberado para "_t + name
+                                  + (expires.isNotEmpty() ? " até "_t + formatDate (expires) : juce::String (" (vitalício)"_t)));
         return {};
     }
 
@@ -175,6 +219,41 @@ struct License
         folder (settings).getChildFile (issuedFileName)
             .appendText (juce::Time::getCurrentTime().formatted ("%Y-%m-%d %H:%M") + "  " + code + "  " + cleanUserName (name)
                          + juce::String::charToString (10));
+    }
+
+    //==========================================================================
+    /** A chave guardada é de plano mensal ou anual (MAV2)? */
+    static bool hasTimedKey (const juce::PropertiesFile& settings)
+    {
+        return settings.getValue ("licenca").startsWith (timedKeyPrefix);
+    }
+
+    /** Pede ao site uma chave nova (planos mensal e anual). Rode numa thread de fundo.
+        Devolve a chave nova (já conferida para este computador) ou vazio se não deu (sem internet, plano cancelado...). */
+    static juce::String fetchRenewedKey (int timeoutMs = 10000)
+    {
+        const auto code = machineCode();
+        int status = 0;
+        auto stream = juce::URL (juce::String (siteUrl) + "/api/renovar")
+                          .withPOSTData ("{\"codigo\":\"" + code + "\"}")
+                          .createInputStream (juce::URL::InputStreamOptions (juce::URL::ParameterHandling::inPostData)
+                                                  .withConnectionTimeoutMs (timeoutMs)
+                                                  .withExtraHeaders ("Content-Type: application/json\r\nUser-Agent: MixAoVivo")
+                                                  .withStatusCode (&status));
+        if (stream == nullptr || status != 200) return {};
+        const auto reply = juce::JSON::parse (stream->readEntireStreamAsString());
+        const auto key = reply.getProperty ("chave", {}).toString();
+        return keyValidToday (key, code) ? key : juce::String();
+    }
+
+    /** Guarda a chave renovada (na thread da tela). */
+    static void applyRenewedKey (juce::PropertiesFile& settings, const juce::String& key)
+    {
+        juce::String expires;
+        if (key.isEmpty() || key == settings.getValue ("licenca") || ! keyValidToday (key, machineCode(), nullptr, &expires)) return;
+        settings.setValue ("licenca", key);
+        settings.saveIfNeeded();
+        juce::Logger::writeToLog ("Licença: chave renovada, vale até "_t + formatDate (expires));
     }
 
     //==========================================================================
@@ -221,6 +300,14 @@ private:
     {
         auto s = name.removeCharacters (juce::String::charToString (0) + "\r\n\t").trim();
         return s.isEmpty() ? juce::String ("sem nome") : s.substring (0, 60);
+    }
+
+    static juce::BigInteger digestTimed (const juce::String& code, const juce::String& name, const juce::String& expires)
+    {
+        const juce::SHA256 h ((juce::String ("MAV2|") + code + "|" + name + "|" + expires).toUTF8());
+        juce::BigInteger b;
+        b.loadFromMemoryBlock (h.getRawData());
+        return b;
     }
 
     static juce::BigInteger digest (const juce::String& code, const juce::String& name)

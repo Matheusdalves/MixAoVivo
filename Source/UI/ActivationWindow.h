@@ -23,9 +23,11 @@ public:
         title.setFont (juce::FontOptions (22.0f, juce::Font::bold));
         title.setColour (juce::Label::textColourId, Colours::text);
 
+        const auto expired = settings.getValue ("licenca").isNotEmpty();
         body.setText (blocked ? "Este computador foi bloqueado. Fale com o Matheus para liberar de novo."_t
-                              : "Este computador ainda não está liberado. Mande o código abaixo para o Matheus "_t
-                                + "e cole aqui a chave que ele devolver.",
+                              : (expired ? "O plano deste computador venceu. Renove em VER PLANOS e cole aqui a chave nova."_t
+                                         : "Este computador ainda não está liberado. Escolha um plano em VER PLANOS, "_t
+                                           + "informe o código abaixo na página da compra e cole aqui a chave que aparecer."),
                       juce::dontSendNotification);
         body.setFont (juce::FontOptions (15.0f));
         body.setColour (juce::Label::textColourId, Colours::textDim);
@@ -50,12 +52,15 @@ public:
         keyLabel.setColour (juce::Label::textColourId, Colours::textDim);
         keyEditor.setMultiLine (true, true);
         keyEditor.setReturnKeyStartsNewLine (false);
-        keyEditor.setTextToShowWhenEmpty ("Cole aqui a chave (começa com MAV1-)"_t, Colours::textDim);
+        keyEditor.setTextToShowWhenEmpty ("Cole aqui a chave (começa com MAV)"_t, Colours::textDim);
         keyEditor.onReturnKey = [this] { tryActivate(); };
 
         activateButton.setButtonText ("ATIVAR");
         activateButton.setColour (juce::TextButton::buttonColourId, Colours::accent);
         activateButton.onClick = [this] { tryActivate(); };
+
+        plansButton.setButtonText ("VER PLANOS");
+        plansButton.onClick = [] { juce::URL (License::siteUrl).launchInDefaultBrowser(); };
 
         quitButton.setButtonText ("SAIR");
         quitButton.onClick = [this] { if (onQuit) onQuit(); };
@@ -69,7 +74,7 @@ public:
         message.setJustificationType (juce::Justification::centredLeft);
 
         for (auto* c : std::initializer_list<juce::Component*> { &title, &body, &codeLabel, &codeValue, &copyButton, &keyLabel,
-                                                                &keyEditor, &activateButton, &quitButton, &ownerButton, &message })
+                                                                &keyEditor, &activateButton, &plansButton, &quitButton, &ownerButton, &message })
             addAndMakeVisible (c);
 
         setSize (620, 470);
@@ -103,6 +108,7 @@ public:
         activateButton.setBounds (buttons.removeFromRight (140));
         buttons.removeFromRight (10);
         quitButton.setBounds (buttons.removeFromRight (100));
+        plansButton.setBounds (buttons.removeFromLeft (140));
         ownerButton.setBounds (r.removeFromBottom (26).removeFromLeft (320));
     }
 
@@ -134,7 +140,7 @@ private:
     std::function<void()> onActivated, onQuit;
     juce::String code;
     juce::Label title, body, codeLabel, codeValue, keyLabel, message;
-    juce::TextButton copyButton, activateButton, quitButton, ownerButton;
+    juce::TextButton copyButton, activateButton, plansButton, quitButton, ownerButton;
     juce::TextEditor keyEditor;
     std::unique_ptr<juce::FileChooser> chooser;
 };
