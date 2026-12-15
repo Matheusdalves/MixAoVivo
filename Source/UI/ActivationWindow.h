@@ -26,8 +26,8 @@ public:
         const auto expired = settings.getValue ("licenca").isNotEmpty();
         body.setText (blocked ? "Este computador foi bloqueado. Fale com o Matheus para liberar de novo."_t
                               : (expired ? "O plano deste computador venceu. Renove em VER PLANOS e cole aqui a chave nova."_t
-                                         : "Este computador ainda não está liberado. Escolha um plano em VER PLANOS, "_t
-                                           + "informe o código abaixo na página da compra e cole aqui a chave que aparecer."),
+                                         : "Este computador ainda não está liberado. Comece o teste grátis ou escolha um plano: "_t
+                                           + "o site pede o código abaixo e mostra a chave para colar aqui."),
                       juce::dontSendNotification);
         body.setFont (juce::FontOptions (15.0f));
         body.setColour (juce::Label::textColourId, Colours::textDim);
@@ -64,7 +64,7 @@ public:
 
         trialButton.setButtonText ("TESTAR 7 DIAS GRÁTIS"_t);
         trialButton.setEnabled (! blocked && ! expired);
-        trialButton.onClick = [this] { startTrial(); };
+        trialButton.onClick = [] { License::trialPage().launchInDefaultBrowser(); };
 
         quitButton.setButtonText ("SAIR");
         quitButton.onClick = [this] { if (onQuit) onQuit(); };
@@ -124,29 +124,6 @@ private:
         const auto err = License::activate (settings, keyEditor.getText());
         if (err.isNotEmpty()) { message.setText (err, juce::dontSendNotification); return; }
         if (onActivated) onActivated();
-    }
-
-    void startTrial()
-    {
-        trialButton.setEnabled (false);
-        message.setText ("Liberando o teste grátis..."_t, juce::dontSendNotification);
-        juce::Component::SafePointer<ActivationComponent> safe (this);
-        juce::Thread::launch ([safe]
-        {
-            const auto result = License::fetchTrialKey();
-            juce::MessageManager::callAsync ([safe, result]
-            {
-                if (safe == nullptr) return;
-                if (result.startsWith ("!"))
-                {
-                    safe->message.setText (result.substring (1), juce::dontSendNotification);
-                    safe->trialButton.setEnabled (true);
-                    return;
-                }
-                safe->keyEditor.setText (result);
-                safe->tryActivate();
-            });
-        });
     }
 
     void loadOwnerFile()
