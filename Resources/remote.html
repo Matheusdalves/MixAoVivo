@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<!-- Mix Ao Vivo - Copyright (c) 2026 Matheusdalves. Todos os direitos reservados. -->
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#0e0f11">
+<title>Mix Ao Vivo - Controle</title>
+<style>
+:root{--bg:#0e0f11;--panel:#17181b;--panel2:#1f2125;--edge:#2a2c31;--ctl:#2a2c31;--ctlhi:#36393f;--txt:#e4e6ea;--dim:#8b9099;
+--accent:#1ea7e1;--on:#35c759;--mute:#e0393e;--solo:#e6c229;--band:#2fb5a5;--warn:#e8a33d}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font:14px/1.2 -apple-system,"Segoe UI",Roboto,Arial,sans-serif;overflow:hidden}
+body{display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button{font:inherit;color:var(--txt);background:var(--ctl);border:1px solid var(--edge);border-radius:6px;font-weight:700;cursor:pointer}
+button:active{filter:brightness(1.3)}
+button:disabled{opacity:.35}
+header{display:flex;align-items:center;gap:10px;padding:8px 10px;background:var(--panel);border-bottom:1px solid var(--edge);flex:none}
+#dot{width:10px;height:10px;border-radius:50%;background:var(--mute);flex:none}
+#dot.ok{background:var(--on)}
+#title{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#title b{color:var(--accent)}
+#title small{color:var(--dim);margin-left:6px}
+.badge{padding:3px 8px;border-radius:4px;font-size:12px;font-weight:700}
+#lockb{background:var(--mute);display:none}
+#solob{background:var(--solo);color:#000;display:none}
+nav{display:flex;gap:4px;padding:6px;background:var(--panel);flex:none}
+nav button{flex:1;padding:10px 4px;font-size:15px}
+nav button.sel{background:var(--accent);border-color:var(--accent);color:#fff}
+main{flex:1;min-height:0;position:relative}
+.page{position:absolute;inset:0;display:none;flex-direction:column}
+.page.sel{display:flex}
+.tools{display:flex;gap:6px;padding:6px;flex:none;flex-wrap:wrap}
+.tools button{padding:8px 12px}
+.tools .grow{flex:1}
+button.yel.sel{background:var(--solo);color:#000;border-color:var(--solo)}
+button.blu.sel{background:var(--accent);border-color:var(--accent)}
+#empty{padding:30px;text-align:center;color:var(--dim)}
+/* ---- MIX: faixas verticais (tablet/notebook) ---- */
+#mix{flex:1;min-height:0;display:flex;gap:4px;padding:0 6px 6px;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch}
+.strip{flex:none;width:88px;display:flex;flex-direction:column;gap:4px;background:var(--panel);border:1px solid var(--edge);border-radius:6px;padding:4px;position:relative}
+.strip .nm{height:30px;border-radius:4px;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:700;font-size:12px;padding:0 3px;overflow:hidden;color:#fff;text-shadow:0 1px 2px #000}
+.strip .db{text-align:center;font-variant-numeric:tabular-nums;font-size:13px;color:var(--dim)}
+.strip .body{flex:1;min-height:80px;display:flex;gap:4px}
+.strip button{padding:10px 0;font-size:13px}
+.meter{background:#000;border-radius:3px;position:relative;overflow:hidden}
+.meter i{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(to top,var(--on) 0%,var(--on) 70%,#e8c547 85%,var(--mute) 100%);background-size:100% var(--h,200px);background-position:bottom}
+.strip .meter{width:8px}
+/* fader genérico */
+.fader{position:relative;flex:1;touch-action:none;border-radius:6px;background:#121316;border:1px solid var(--edge)}
+.fader .tr{position:absolute;background:#000;border-radius:3px}
+.fader .fl{position:absolute;background:var(--accent);opacity:.55;border-radius:3px}
+.fader .th{position:absolute;background:linear-gradient(#e9ebef,#9ea3ab);border-radius:4px;box-shadow:0 2px 4px #000}
+.fader .th:after{content:"";position:absolute;background:#222}
+.fader .zero{position:absolute;background:var(--dim);opacity:.6}
+.v .tr{left:50%;width:6px;margin-left:-3px;top:14px;bottom:14px}
+.v .fl{left:50%;width:6px;margin-left:-3px;bottom:14px}
+.v .th{left:8%;right:8%;height:28px;margin-bottom:-14px}
+.v .th:after{left:10%;right:10%;top:13px;height:2px}
+.v .zero{left:15%;right:15%;height:1px}
+.h .tr{top:50%;height:6px;margin-top:-3px;left:14px;right:14px}
+.h .fl{top:50%;height:6px;margin-top:-3px;left:14px}
+.h .th{top:8%;bottom:8%;width:28px;margin-left:-14px}
+.h .th:after{top:10%;bottom:10%;left:13px;width:2px}
+.h .zero{top:15%;bottom:15%;width:1px}
+.fader.drag .th{background:linear-gradient(#fff,#cfd3da)}
+button.mute.sel{background:var(--mute);border-color:var(--mute)}
+button.solo.sel{background:var(--solo);border-color:var(--solo);color:#000}
+button.onb.sel{background:var(--on);border-color:var(--on);color:#000}
+button.lockb.sel{background:var(--warn);border-color:var(--warn);color:#000}
+.off .fader,.off .meter{opacity:.45}
+/* ---- MIX: linhas (celular em pé) ---- */
+#mix.rows{flex-direction:column;overflow-x:hidden;overflow-y:auto;gap:5px}
+.row{flex:none;display:grid;grid-template-columns:6px 1fr 52px 52px;grid-template-rows:auto 46px;gap:4px 6px;background:var(--panel);border:1px solid var(--edge);border-radius:6px;padding:6px 6px 6px 0;align-items:center}
+.row .cl{grid-row:1/3;align-self:stretch;border-radius:0 3px 3px 0}
+.row .top{display:flex;align-items:center;gap:8px;min-width:0}
+.row .top .nm{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
+.row .top .db{font-variant-numeric:tabular-nums;color:var(--dim);min-width:58px;text-align:right}
+.row .meter{height:6px;width:70px;flex:none}
+.row .meter i{top:0;bottom:0;right:auto;width:var(--w,0);background:linear-gradient(to right,var(--on) 0%,var(--on) 70%,#e8c547 85%,var(--mute) 100%);background-size:70px 100%}
+.row .fader{grid-column:2;height:46px}
+.row button{height:46px}
+.row .mute{grid-column:3;grid-row:1/3;height:100%}
+.row .solo{grid-column:4;grid-row:1/3;height:100%}
+/* ---- CENAS ---- */
+#cur{padding:10px;text-align:center;flex:none}
+#cur .lb{color:var(--dim);font-size:12px}
+#cur .nm{font-size:24px;font-weight:700;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#cur .nm.ed:after{content:" (editado)";color:var(--warn);font-size:14px}
+.snapnav{display:flex;gap:6px;padding:0 6px 6px;flex:none}
+.snapnav button{flex:1;padding:16px 0;font-size:18px}
+#recall{background:var(--accent);border-color:var(--accent)}
+#snaps{flex:1;overflow-y:auto;padding:0 6px 6px;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));align-content:start;gap:5px}
+#snaps button{text-align:left;padding:14px 10px;display:flex;gap:10px;font-weight:600}
+#snaps button .n{color:var(--dim);min-width:24px}
+#snaps button.cur{border-color:var(--accent);color:var(--accent)}
+#snaps button.pick{background:var(--accent);color:#fff;border-color:var(--accent)}
+/* ---- BANDA AUTO ---- */
+.bandtop{display:flex;gap:6px;padding:6px;flex:none}
+.bandtop button{flex:1;padding:18px 0;font-size:17px}
+#bandOn.sel{background:var(--band);border-color:var(--band);color:#000}
+#learn.sel{background:var(--warn);border-color:var(--warn);color:#000}
+#bandinfo{padding:0 10px 6px;color:var(--dim);flex:none}
+#bandlist{flex:1;overflow-y:auto;padding:0 6px 6px;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));align-content:start;gap:5px}
+.brow{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--edge);border-radius:6px;padding:6px}
+.brow .cl{width:6px;align-self:stretch;border-radius:3px}
+.brow .nm{flex:1;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brow .st{color:var(--dim);font-size:12px;min-width:70px;text-align:right}
+.brow .st.act{color:var(--band)}
+.brow button{padding:10px 12px}
+#msg{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--mute);color:#fff;padding:10px 16px;border-radius:6px;font-weight:700;display:none;z-index:9;max-width:90%;text-align:center}
+@media (min-width:900px){ .strip{width:96px} }
+</style>
+</head>
+<body>
+<header>
+  <div id="dot"></div>
+  <div id="title">Mix Ao Vivo</div>
+  <span id="solob" class="badge">SOLO</span>
+  <span id="lockb" class="badge">PC TRAVADO</span>
+</header>
+<nav>
+  <button data-p="pmix" class="sel">MIX</button>
+  <button data-p="pcenas">CENAS</button>
+  <button data-p="pband">BANDA AUTO</button>
+</nav>
+<main>
+  <section id="pmix" class="page sel">
+    <div class="tools">
+      <button id="fOut" class="blu sel">OUT</button>
+      <button id="fIn" class="blu">IN</button>
+      <span class="grow"></span>
+      <button id="soloAdd" class="yel" title="Ligado: o SOLO soma vários racks">SOLO +</button>
+      <button id="soloClr">LIMPAR SOLO</button>
+    </div>
+    <div id="mix"></div>
+    <div id="empty" style="display:none">Nenhum rack em uso no show.</div>
+  </section>
+  <section id="pcenas" class="page">
+    <div id="cur"><div class="lb">CENA ATUAL</div><div class="nm" id="curnm">-</div></div>
+    <div class="snapnav">
+      <button id="prev">&#9664; ANTERIOR</button>
+      <button id="recall" disabled>RECALL</button>
+      <button id="next">PRÓXIMA &#9654;</button>
+    </div>
+    <div id="snaps"></div>
+  </section>
+  <section id="pband" class="page">
+    <div class="bandtop">
+      <button id="bandOn">AUTO</button>
+      <button id="learn">APRENDER</button>
+    </div>
+    <div id="bandinfo"></div>
+    <div id="bandlist"></div>
+  </section>
+</main>
+<div id="msg"></div>
+<script>
+"use strict";
+const K = new URLSearchParams(location.search).get("k") || "";
+const $ = id => document.getElementById(id);
+let S = null, layout = "", sig = "", faderMode = "out", soloAdd = false, pick = -1, failCount = 0;
+const dragging = {};   // rack -> até quando ignorar o valor do PC (ms)
+
+/* ---- curva do fader (igual a uma mesa): posição 0..1 <-> dB ---- */
+const PTS = [[0,-60],[0.2,-30],[0.45,-10],[0.7,0],[1,24]];
+function pos2db(p){ p=Math.min(1,Math.max(0,p)); for(let i=1;i<PTS.length;i++){const[a,da]=PTS[i-1],[b,dbv]=PTS[i]; if(p<=b) return da+(dbv-da)*(p-a)/(b-a);} return 24; }
+function db2pos(d){ d=Math.min(24,Math.max(-60,d)); for(let i=1;i<PTS.length;i++){const[a,da]=PTS[i-1],[b,dbv]=PTS[i]; if(d<=dbv) return a+(b-a)*(d-da)/(dbv-da);} return 1; }
+function fmt(d){ return d<=-59.9 ? "-inf" : (d>0?"+":"")+d.toFixed(1)+" dB"; }
+
+function msg(t, ms){ const m=$("msg"); m.textContent=t; m.style.display="block"; clearTimeout(msg.t); msg.t=setTimeout(()=>m.style.display="none", ms||2500); }
+
+function cmd(p){
+  const q = new URLSearchParams(Object.assign({k:K}, p));
+  return fetch("/api/cmd?"+q.toString(), {cache:"no-store"}).catch(()=>msg("Sem conexão com o PC"));
+}
+
+/* ---- navegação ---- */
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("sel",x===b));
+  document.querySelectorAll(".page").forEach(p=>p.classList.toggle("sel",p.id===b.dataset.p));
+  if (b.dataset.p==="pmix") { layout=""; render(); }
+});
+$("fOut").onclick=()=>{ faderMode="out"; $("fOut").classList.add("sel"); $("fIn").classList.remove("sel"); sig=""; render(); };
+$("fIn").onclick=()=>{ faderMode="in"; $("fIn").classList.add("sel"); $("fOut").classList.remove("sel"); sig=""; render(); };
+$("soloAdd").onclick=()=>{ soloAdd=!soloAdd; $("soloAdd").classList.toggle("sel",soloAdd); };
+$("soloClr").onclick=()=>cmd({a:"soloclear"});
+$("prev").onclick=()=>{ pick=-1; cmd({a:"prev"}); };
+$("next").onclick=()=>{ pick=-1; cmd({a:"next"}); };
+$("recall").onclick=()=>{ if(pick>=0){ cmd({a:"recall",v:pick}); pick=-1; renderSnaps(); } };
+$("bandOn").onclick=()=>S&&cmd({a:"band",v:S.bandOn?0:1});
+$("learn").onclick=()=>{
+  if(!S) return;
+  if(S.bandLearn===0 && S.bandRefs>0 && !confirm("Aprender de novo? A referência dos racks que tocarem agora será trocada.")) return;
+  cmd({a:"learn"});
+};
+
+/* ---- fader de toque: arrasto relativo (tocar sem arrastar não muda nada) ---- */
+function makeFader(el, rack){
+  el.innerHTML='<div class="tr"></div><div class="fl"></div><div class="zero"></div><div class="th"></div>';
+  let startPos=0, startCoord=0, cur=0, lastSend=0, sendTimer=null, lastTap=0;
+  const vert=()=>el.classList.contains("v");
+  const len=()=>{ const r=el.getBoundingClientRect(); return (vert()?r.height:r.width)-28; };
+  const send=(force)=>{
+    const now=Date.now(); clearTimeout(sendTimer);
+    const go=()=>{ lastSend=Date.now(); cmd({a:faderMode,r:rack,v:pos2db(cur).toFixed(1)}); };
+    if(force||now-lastSend>70) go(); else sendTimer=setTimeout(go,70-(now-lastSend));
+  };
+  el.addEventListener("pointerdown",e=>{
+    const now=Date.now();
+    if(now-lastTap<300){ cur=db2pos(0); setFader(el,0); send(true); dragging[rack]=now+800; lastTap=0; return; } // toque duplo = 0 dB
+    lastTap=now;
+    el.setPointerCapture(e.pointerId); el.classList.add("drag");
+    startPos=el._pos||0; cur=startPos; startCoord=vert()?e.clientY:e.clientX; dragging[rack]=Infinity;
+  });
+  el.addEventListener("pointermove",e=>{
+    if(!el.classList.contains("drag")) return;
+    const d=(vert()?startCoord-e.clientY:e.clientX-startCoord)/len();
+    cur=Math.min(1,Math.max(0,startPos+d));
+    setFader(el,pos2db(cur),cur);
+    if(Math.abs(d)>0.002) send(false);
+  });
+  const end=e=>{ if(!el.classList.contains("drag")) return; el.classList.remove("drag"); if(cur!==startPos) send(true); dragging[rack]=Date.now()+800; };
+  el.addEventListener("pointerup",end); el.addEventListener("pointercancel",end);
+}
+function setFader(el, db, p){
+  p = p===undefined ? db2pos(db) : p;
+  el._pos=p;
+  const th=el.querySelector(".th"), fl=el.querySelector(".fl"), z=el.querySelector(".zero");
+  const pct=(x)=>"calc(14px + (100% - 28px) * "+x.toFixed(4)+")";
+  if(el.classList.contains("v")){ th.style.bottom=pct(p); fl.style.height="calc((100% - 28px) * "+p.toFixed(4)+")"; z.style.bottom=pct(db2pos(0)); }
+  else { th.style.left=pct(p); fl.style.width="calc((100% - 28px) * "+p.toFixed(4)+")"; z.style.left=pct(db2pos(0)); }
+  const db_=el.closest("[data-r]").querySelector(".db"); if(db_) db_.textContent=fmt(db);
+}
+
+/* ---- MIX ---- */
+function buildMix(){
+  const mix=$("mix"); mix.innerHTML="";
+  const rows = layout==="rows";
+  mix.classList.toggle("rows", rows);
+  for(const r of S.racks){
+    const d=document.createElement("div"); d.dataset.r=r.i;
+    if(rows){
+      d.className="row";
+      d.innerHTML='<div class="cl"></div><div class="top"><span class="nm"></span><div class="meter"><i></i></div><span class="db"></span></div>'+
+                  '<div class="fader h"></div><button class="mute">M</button><button class="solo">S</button>';
+    } else {
+      d.className="strip";
+      d.innerHTML='<div class="nm"></div><button class="onb">ON</button><div class="db"></div>'+
+                  '<div class="body"><div class="meter"><i></i></div><div class="fader v"></div></div>'+
+                  '<button class="mute">MUTE</button><button class="solo">SOLO</button>';
+      d.querySelector(".onb").onclick=()=>{ const x=rackById(r.i); if(x) cmd({a:"on",r:r.i,v:x.on?0:1}); };
+    }
+    d.querySelector(".nm").textContent=r.n;
+    (rows?d.querySelector(".cl"):d.querySelector(".nm")).style.background=r.c;
+    d.querySelector(".mute").onclick=()=>{ const x=rackById(r.i); if(x) cmd({a:"mute",r:r.i,v:x.m?0:1}); };
+    d.querySelector(".solo").onclick=()=>cmd({a:"solo",r:r.i,add:soloAdd?1:0});
+    makeFader(d.querySelector(".fader"), r.i);
+    mix.appendChild(d);
+  }
+}
+function rackById(i){ return S && S.racks.find(x=>x.i===i); }
+function updateMix(){
+  const now=Date.now();
+  for(const r of S.racks){
+    const d=$("mix").querySelector('[data-r="'+r.i+'"]'); if(!d) continue;
+    d.classList.toggle("off", !r.on);
+    d.querySelector(".mute").classList.toggle("sel", r.m);
+    d.querySelector(".solo").classList.toggle("sel", r.s);
+    const onb=d.querySelector(".onb"); if(onb) onb.classList.toggle("sel", r.on);
+    const f=d.querySelector(".fader");
+    if(!(dragging[r.i]>now)) setFader(f, faderMode==="out"?r.out:r.in);
+    const lv=Math.max(0,Math.min(1,(r.pk+60)/60));
+    const i=d.querySelector(".meter i");
+    if(layout==="rows") i.style.setProperty("--w",(lv*100).toFixed(1)+"%");
+    else { i.style.height=(lv*100).toFixed(1)+"%"; i.style.setProperty("--h", d.querySelector(".meter").clientHeight+"px"); }
+    d.querySelectorAll("button,.fader").forEach(b=>{ if(!b.classList.contains("solo")) b.classList.toggle("lockd", S.locked); });
+  }
+}
+
+/* ---- CENAS ---- */
+function renderSnaps(){
+  const box=$("snaps"); const s=S.snaps;
+  if(box._sig!==s.join("\n")){ box._sig=s.join("\n"); box.innerHTML="";
+    s.forEach((n,i)=>{ const b=document.createElement("button"); b.innerHTML='<span class="n">'+(i+1)+'</span><span class="t"></span>';
+      b.querySelector(".t").textContent=n; b.onclick=()=>{ pick = pick===i ? -1 : i; renderSnaps(); }; box.appendChild(b); });
+  }
+  [...box.children].forEach((b,i)=>{ b.classList.toggle("cur", i===S.snap); b.classList.toggle("pick", i===pick); });
+  const nm=$("curnm"); nm.textContent = S.snap>=0 && S.snap<s.length ? (S.snap+1)+". "+s[S.snap] : "-"; nm.classList.toggle("ed", !!S.edited && S.snap>=0);
+  const blocked = S.locked || S.recallLocked;
+  $("recall").disabled = blocked || pick<0;
+  $("recall").textContent = pick>=0 ? "RECALL "+(pick+1) : "RECALL";
+  $("prev").disabled = $("next").disabled = blocked || !s.length;
+  if(!s.length && !box.children.length) box.innerHTML='<div style="color:var(--dim);padding:20px">Nenhuma cena (snapshot) no show.</div>';
+}
+
+/* ---- BANDA AUTO ---- */
+function renderBand(){
+  $("bandOn").classList.toggle("sel", S.bandOn); $("bandOn").textContent = S.bandOn ? "AUTO LIGADO" : "AUTO DESLIGADO";
+  const l=$("learn"); l.classList.toggle("sel", S.bandLearn!==0);
+  l.textContent = S.bandLearn!==0 ? "CONCLUIR ("+S.learnSec+" / 30 s)" : "APRENDER";
+  $("bandOn").disabled = l.disabled = S.locked;
+  $("bandinfo").textContent = S.bandRefs ? S.bandRefs+" rack(s) com a mix aprendida. TRAVAR = o BANDA AUTO não mexe no rack."
+                                         : "Nenhuma mix aprendida. Com a banda tocando do jeito que você gosta, toque em APRENDER.";
+  const box=$("bandlist"); const sg=S.racks.map(r=>r.i+r.n+r.c).join("|");
+  if(box._sig!==sg){ box._sig=sg; box.innerHTML="";
+    for(const r of S.racks){ const d=document.createElement("div"); d.className="brow"; d.dataset.r=r.i;
+      d.innerHTML='<div class="cl"></div><span class="nm"></span><span class="st"></span><button class="lockb">TRAVAR</button>';
+      d.querySelector(".cl").style.background=r.c; d.querySelector(".nm").textContent=r.n;
+      d.querySelector("button").onclick=()=>{ const x=rackById(r.i); if(x) cmd({a:"block",r:r.i,v:x.bl?0:1}); };
+      box.appendChild(d); }
+  }
+  for(const r of S.racks){ const d=box.querySelector('[data-r="'+r.i+'"]'); if(!d) continue;
+    d.querySelector("button").classList.toggle("sel", r.bl); d.querySelector("button").disabled=S.locked;
+    const st=d.querySelector(".st");
+    st.textContent = !r.br ? "sem referência" : r.bl ? "travado" : (S.bandOn ? (r.bg>0?"+":"")+r.bg.toFixed(1)+" dB" : "aprendido");
+    st.classList.toggle("act", S.bandOn && r.br && r.ba && !r.bl);
+  }
+}
+
+function render(){
+  if(!S) return;
+  $("title").innerHTML=""; const t=document.createElement("b"); t.textContent=S.show; $("title").appendChild(t);
+  if(S.snap>=0 && S.snap<S.snaps.length){ const sm=document.createElement("small"); sm.textContent=S.snaps[S.snap]; $("title").appendChild(sm); }
+  $("lockb").style.display = S.locked ? "inline-block" : "none";
+  $("solob").style.display = S.soloAny ? "inline-block" : "none";
+  const want = (window.innerWidth < 640 && window.innerHeight > window.innerWidth) || window.innerWidth < 480 ? "rows" : "strips";
+  const s2 = want+"|"+S.racks.map(r=>r.i+r.n+r.c).join("|");
+  if (s2!==sig || want!==layout){ layout=want; sig=s2; buildMix(); }
+  $("empty").style.display = S.racks.length ? "none" : "block";
+  updateMix(); renderSnaps(); renderBand();
+  document.querySelectorAll("#pmix .fader").forEach(f=>f.style.pointerEvents = S.locked ? "none" : "");
+  document.querySelectorAll("#pmix .mute,#pmix .onb").forEach(b=>b.disabled=S.locked);
+}
+window.addEventListener("resize", ()=>{ render(); });
+
+/* ---- pergunta o estado ao PC ---- */
+async function poll(){
+  try{
+    const r = await fetch("/api/state?k="+encodeURIComponent(K), {cache:"no-store"});
+    if(r.status===403){ $("dot").classList.remove("ok"); msg("Código antigo: escaneie o QR code de novo no PC (MENU > Controle pelo celular)", 4000); setTimeout(poll, 3000); return; }
+    S = await r.json(); if(!S.racks){ S=null; setTimeout(poll,200); return; } failCount=0; $("dot").classList.add("ok"); render();
+  }catch(e){ if(++failCount>2){ $("dot").classList.remove("ok"); } }
+  setTimeout(poll, failCount ? 1000 : 150);
+}
+poll();
+</script>
+</body>
+</html>

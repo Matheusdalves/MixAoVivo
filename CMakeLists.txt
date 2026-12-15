@@ -46,7 +46,7 @@ juce_add_gui_app(MixAoVivo
     MICROPHONE_PERMISSION_ENABLED TRUE
     MICROPHONE_PERMISSION_TEXT "O Mix Ao Vivo precisa acessar as entradas de áudio da sua interface/mesa para processar os racks de plugins.")
 
-juce_add_binary_data(MixAoVivoData SOURCES Resources/profiles.json)
+juce_add_binary_data(MixAoVivoData SOURCES Resources/profiles.json Resources/remote.html)
 
 target_sources(MixAoVivo PRIVATE
     Source/Main.cpp
@@ -58,6 +58,8 @@ target_sources(MixAoVivo PRIVATE
     Source/Profiles/ConsoleProfile.cpp
     Source/Profiles/AutoRouter.cpp
     Source/Remote/ConsoleRemote.cpp
+    Source/Remote/PhoneRemote.cpp
+    Source/External/qrcodegen/qrcodegen.cpp
     Source/UI/MainComponent.cpp
     Source/UI/Panels.cpp
     Source/UI/RackStrip.cpp
