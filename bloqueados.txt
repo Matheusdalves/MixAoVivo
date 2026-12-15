@@ -1,0 +1,4 @@
+# Computadores bloqueados no Mix Ao Vivo: um código por linha (o que vem depois de # é só anotação).
+# O bloqueio vale na próxima vez que o app abrir naquele computador (nunca no meio de um show).
+# Exemplo:
+# K7QD-2MXA-9FJT-B4WE  # Fulano, bloqueado em 15/12/2026

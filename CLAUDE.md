@@ -80,6 +80,20 @@ info.txt com sistema e versão). Assim o Claude de qualquer computador lê os er
 timbre (6 faixas) de cada rack; com o AUTO ligado a thread de análise (100 ms, fora do áudio) corrige volume (-9/+3 dB) e EQ
 largo (+-4 dB) devagar. Mede antes da correção (sem laço). No áudio: 6 biquads + ganho por rack, sem latência.
 
+## Liberação por computador (chave)
+Desde a versão que trouxe `Common/License.h` + `UI/ActivationWindow.h`, o app só abre num computador liberado.
+- Cada computador tem um **código** (`License::machineCode`, hash do `SystemStats::getUniqueDeviceID`), ex. `K7QD-2MXA-9FJT-B4WE`.
+- A **chave** (`MAV1-...`) é a assinatura RSA de "código + nome" com a chave privada do dono. O app confere com a
+  chave pública que está em `License::publicKey` (pode ficar no repositório público).
+- A **chave privada** é o arquivo `dono.chave`. Fica só nos computadores do dono, na pasta de configurações do app
+  (`%APPDATA%\MixAoVivo\` no Windows, `~/Library/Application Support/MixAoVivo/` no Mac). **Nunca** no repositório
+  (o `.gitignore` bloqueia `*.chave`). Com ele, o app abre direto e o MENU ganha "Liberar um computador...", que gera
+  a chave e anota em `chaves_geradas.txt` (mesma pasta) quem foi liberado.
+- **Bloquear:** pôr o código em `bloqueados.txt` (raiz do repositório, branch main). O app lê o arquivo em segundo plano
+  ao abrir e o bloqueio vale na **próxima** abertura. Sem internet, fica como estava.
+- Nada disso roda no áudio. Não há exceção para `--autotest`: num computador novo, o "instale e teste" para na tela de
+  ativação até o dono carregar o `dono.chave` (botão "Sou o dono") ou colar uma chave.
+
 ## Publicar uma versão nova (atualização para os usuários)
 O app procura versões em `Matheusdalves/MixAoVivo-atualizacoes`, um repositório **público** só com os instaladores.
 Isso acontece sozinho 8 s depois de abrir e também em MENU > Procurar atualizações (`Source/Common/Updater.h`).
@@ -132,6 +146,7 @@ Como a atualização funciona:
 |---|---|
 | Áudio | `Source/Engine` (RackEngine, LiveTools, BandAuto, SoloMonitor, PluginCatalog, Vst3QuickList) |
 | Show, snapshots e import SuperRack | `Source/Show` (Show, SqliteReader, SuperRackImport) |
+| Liberação (chave) | `Source/Common/License.h`, `Source/UI/ActivationWindow.h`, `bloqueados.txt` |
 | Telas | `Source/UI` (MainComponent tem o autoteste em `runSelfTest` e a atualização em `checkForUpdates`, Overview, Rack, Show, Patch, Setup e Theme) |
 | Perfis de mesa e OSC | `Source/Profiles`, `Source/Remote` |
 | Instaladores | `Installer/` e `scripts/` |
