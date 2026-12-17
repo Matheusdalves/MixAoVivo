@@ -102,13 +102,13 @@ namespace PG
     constexpr int headerY = 162;       // cabeçalho (números/nomes dos racks)
     constexpr int colW = 25;
     const int tc[] = { 0, 38, 175, 253, 322, 412 }; // ON | nome | Auto | valor | unidade
-    const juce::Colour cellBg { 0xff2a2a2b }, cellEdge { 0xff3c3c3e }, label { 0xffe8e9eb }, onCol { 0xff29b6ea };
+    const juce::Colour cellBg { 0xff1e1e20 }, cellEdge { 0xff2c2c2e }, label { 0xffe8e8ec }, onCol { 0xff5b8cff };
 }
 
 juce::Colour PatchPage::groupColour (int g)
 {
-    static const juce::uint32 cols[] = { 0xffe8e84a, 0xffd8d8d8, 0xffe8902a, 0xffe03a3a, 0xffc070e0, 0xffe8e8e8, 0xffd8d8d8, 0xffc070e0,
-                                         0xff4a7ce8, 0xffb8e86a, 0xff6ae86a, 0xff6ac0a0, 0xff9ad84a, 0xffb04ae8, 0xffd8d8d8, 0xff3a8ac8 };
+    static const juce::uint32 cols[] = { 0xffe8e84a, 0xffd6d6da, 0xffe8902a, 0xffff4d5e, 0xffc070e0, 0xffe7e7eb, 0xffd6d6da, 0xffc070e0,
+                                         0xff4f7dff, 0xffb8e86a, 0xff6ae86a, 0xff6ac0a0, 0xff9ad84a, 0xffb04ae8, 0xffd6d6da, 0xff4f7dff };
     return juce::Colour (cols[(size_t) juce::jlimit (0, 15, g)]);
 }
 
@@ -150,7 +150,7 @@ public:
             {
                 const int x0 = tc[c], x1 = tc[c + 1];
                 const bool shaded = c >= 2 && r < page.groupsShown();
-                g.setColour (shaded ? juce::Colour (0xff4a4a4c) : cellBg);
+                g.setColour (shaded ? juce::Colour (0xff38383d) : cellBg);
                 g.fillRect (x0, y, x1 - x0, rowH);
                 g.setColour (cellEdge);
                 g.drawRect (x0, y, x1 - x0 + 1, rowH + 1, 1);
@@ -159,7 +159,7 @@ public:
 
             const bool on = link ? host.engine.linkGroups[r].on : host.engine.latencyGroups[r].on;
             g.setFont (uiFont (13.0f));
-            g.setColour (on ? onCol : juce::Colour (0xff5a5c60));
+            g.setColour (on ? onCol : juce::Colour (0xff47474c));
             g.drawText (on ? "ON" : "OFF", tc[0], y, tc[1] - tc[0], rowH, juce::Justification::centred);
             g.setColour (on ? groupColour (r) : groupColour (r).withAlpha (0.4f));
             g.drawText (page.groupName (r), tc[1] + 6, y, tc[2] - tc[1] - 8, rowH, juce::Justification::centredLeft);
@@ -182,14 +182,14 @@ public:
                 const char* names[] = { "Gain", "Mute", "Plugins" };
                 for (int k = 0; k < 3; ++k)
                 {
-                    g.setColour (flags[k] ? onCol : juce::Colour (0xff6a6c70));
+                    g.setColour (flags[k] ? onCol : juce::Colour (0xff5a5a5f));
                     g.drawText (names[k], tc[2 + k], y, tc[3 + k] - tc[2 + k], rowH, juce::Justification::centred);
                 }
                 int n = 0;
                 for (int i = 0; i < maxRacks; ++i) n += host.engine.getRack (i).linkGroup == r + 1 ? 1 : 0;
                 if (n > 0)
                 {
-                    g.setColour (juce::Colour (0xff8a8c90));
+                    g.setColour (juce::Colour (0xff85858a));
                     g.setFont (uiFont (11.0f));
                     g.drawText (juce::String (n), tc[2] - 26, y, 22, rowH, juce::Justification::centredRight);
                 }
@@ -296,9 +296,9 @@ public:
     void paint (juce::Graphics& g) override
     {
         using namespace PG;
-        g.fillAll (juce::Colours::black);
+        g.fillAll (Colours::background);
         // cabeçalho
-        g.setColour (juce::Colour (0xff232324));
+        g.setColour (juce::Colour (0xff19191b));
         g.fillRect (0, 0, getWidth(), gridY - 2);
         for (int i = 0; i < maxRacks; ++i)
         {
@@ -362,12 +362,12 @@ PatchPage::PatchPage (UIHost& h) : host (h)
 {
     auto styleLeft = [] (Btn& b)
     {
-        b.offColour = juce::Colour (0xff101011);
-        b.onColour = juce::Colour (0xff0c2a3e);
-        b.border = juce::Colour (0xff8a8c90);
+        b.offColour = juce::Colour (0xff0b0b0d);
+        b.onColour = juce::Colour (0xff1a2350);
+        b.border = juce::Colour (0xff85858a);
         b.onBorder = Colours::accent;
         b.onText = Colours::accent;
-        b.textColour = juce::Colour (0xffd8dadd);
+        b.textColour = juce::Colour (0xffd8d8dc);
         b.fontSize = 14.0f;
         b.corner = 1.0f;
     };
@@ -379,8 +379,8 @@ PatchPage::PatchPage (UIHost& h) : host (h)
     auto styleSmall = [] (Btn& b)
     {
         b.offColour = juce::Colours::black;
-        b.border = juce::Colour (0xff9a9ca0);
-        b.textColour = juce::Colour (0xffd8dadd);
+        b.border = juce::Colour (0xff97979c);
+        b.textColour = juce::Colour (0xffd8d8dc);
         b.bold = false;
         b.fontSize = 14.0f;
         b.corner = 1.0f;
@@ -578,19 +578,19 @@ static constexpr int leftW = 150;
 
 void PatchPage::paint (juce::Graphics& g)
 {
-    g.fillAll (juce::Colours::black);
-    g.setColour (juce::Colour (0xff141415));
-    g.fillRect (0, 0, leftW - 4, getHeight());
-    g.setColour (juce::Colour (0xff3a3b3e));
-    g.drawRect (0, 0, leftW - 4, getHeight(), 1);
-    g.drawRect (leftW, 0, getWidth() - leftW, getHeight(), 1);
+    g.fillAll (Colours::background);
+    g.setColour (juce::Colour (0xff0e0e10));
+    fillCard (g, 0, 0, leftW - 4, getHeight());
+    g.setColour (juce::Colour (0xff2b2b2d));
+    drawCard (g, 0, 0, leftW - 4, getHeight());
+    drawCard (g, leftW, 0, getWidth() - leftW, getHeight());
 
     if (mode != 2)
     {
-        const juce::Colour panel (0xff232324), label (0xffe8e9eb);
+        const juce::Colour panel (0xff19191b), label (0xffe8e8ec);
         g.setColour (panel);
-        g.fillRect (topLeftPanel);
-        g.fillRect (racksPanel);
+        fillCard (g, topLeftPanel);
+        fillCard (g, racksPanel);
         g.fillRect (161, PG::headerY, PG::tc[5], PG::tableY - PG::headerY - 2);
         g.setColour (label);
         g.setFont (uiFont (22.0f));
@@ -601,7 +601,7 @@ void PatchPage::paint (juce::Graphics& g)
             g.drawText ("SETTINGS", 161 + PG::tc[2], PG::tableY - 34, PG::tc[5] - PG::tc[2], 26, juce::Justification::centred);
         else
             g.drawText ("LINK", 161 + PG::tc[2], PG::tableY - 34, PG::tc[5] - PG::tc[2], 26, juce::Justification::centred);
-        g.setColour (juce::Colour (0xff7d8086));
+        g.setColour (juce::Colour (0xff76767b));
         g.setFont (uiFont (12.0f));
         g.drawFittedText (linkMode() ? "Clique na grade: põe/tira o rack do grupo. Em LINK, ligue o que os racks do grupo mexem juntos: Gain (ganho e automix), Mute (mute e ON), Plugins (bypass e parâmetros)."_t
                                      : "Clique na grade: põe/tira o rack do grupo. Auto alinha pela maior latência do grupo; arraste o valor para somar atraso."_t,

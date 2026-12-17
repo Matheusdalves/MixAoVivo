@@ -11,18 +11,18 @@ static constexpr int leftW = 150;
 
 namespace SU
 {
-    const juce::Colour panel { 0xff232324 }, label { 0xffe8e9eb }, dim { 0xff8a8c90 };
-    const juce::Colour field { 0xff1e1e1f }, fieldBorder { 0xff8a8c90 }, darkBorder { 0xff4a4b4e };
+    const juce::Colour panel { 0xff19191b }, label { 0xffe8e8ec }, dim { 0xff85858a };
+    const juce::Colour field { 0xff151517 }, fieldBorder { 0xff85858a }, darkBorder { 0xff38383d };
 }
 
 static void styleLeft (Btn& b)
 {
-    b.offColour = juce::Colour (0xff101011);
-    b.onColour = juce::Colour (0xff0c2a3e);
-    b.border = juce::Colour (0xff8a8c90);
+    b.offColour = juce::Colour (0xff0b0b0d);
+    b.onColour = juce::Colour (0xff1a2350);
+    b.border = juce::Colour (0xff85858a);
     b.onBorder = Colours::accent;
     b.onText = Colours::accent;
-    b.textColour = juce::Colour (0xffd8dadd);
+    b.textColour = juce::Colour (0xffd8d8dc);
     b.fontSize = 15.0f;
     b.corner = 1.0f;
 }
@@ -31,8 +31,8 @@ static void styleLeft (Btn& b)
 static void styleSmall (Btn& b, float font = 14.0f)
 {
     b.offColour = juce::Colours::black;
-    b.border = juce::Colour (0xffc8cacd);
-    b.textColour = juce::Colour (0xffe0e2e5);
+    b.border = juce::Colour (0xffc7c7cb);
+    b.textColour = juce::Colour (0xffe0e0e4);
     b.bold = false;
     b.fontSize = font;
     b.corner = 1.0f;
@@ -43,7 +43,7 @@ static void styleField (Btn& b, bool light, float font = 14.0f, bool arrow = tru
 {
     b.offColour = SU::field;
     b.border = light ? SU::fieldBorder : SU::darkBorder;
-    b.textColour = juce::Colour (0xffd8dadd);
+    b.textColour = juce::Colour (0xffd8d8dc);
     b.bold = false;
     b.fontSize = font;
     b.corner = 1.0f;
@@ -66,10 +66,10 @@ static juce::File logFile()
 void SetupPage::Tick::paint (juce::Graphics& g)
 {
     const auto box = juce::Rectangle<float> (0.5f, 0.5f, 30.0f, 30.0f);
-    g.setColour (juce::Colour (0xff18181a));
-    g.fillRect (box);
-    g.setColour (on ? Colours::accent : juce::Colour (0xff4e4f53));
-    g.drawRect (box, on ? 1.4f : 1.0f);
+    g.setColour (juce::Colour (0xff111113));
+    g.fillRoundedRectangle (box, 7.0f);
+    g.setColour (on ? Colours::accent : juce::Colour (0xff3d3d42));
+    g.drawRoundedRectangle (box, 7.0f, on ? 1.6f : 1.2f);
     if (on)
     {
         g.setColour (Colours::accent);
@@ -122,8 +122,8 @@ SetupPage::SetupPage (UIHost& h) : host (h)
     for (int i = 0; i < 5; ++i)
     {
         auto* t = ctrlTiles.add (new Btn());
-        t->offColour = juce::Colour (0xff2a2a2b);
-        t->textColour = juce::Colour (0xff77797d);
+        t->offColour = juce::Colour (0xff1e1e20);
+        t->textColour = juce::Colour (0xff6b6b70);
         t->corner = 0.0f;
         t->onClick = [this, i] { if (! host.isLocked()) controllerMenu (i); };
         t->setTooltip ("Controlador MIDI (Program Change chama snapshots; MIDI learn nas User Keys)");
@@ -223,8 +223,8 @@ SetupPage::SetupPage (UIHost& h) : host (h)
     addChildComponent (speedEdit);
     speedEdit.setFont (uiFont (13.0f));
     speedEdit.setInputRestrictions (6, "0123456789.,");
-    speedEdit.setColour (juce::TextEditor::backgroundColourId, juce::Colour (0xff18181a));
-    speedEdit.setColour (juce::TextEditor::outlineColourId, juce::Colour (0xff2c2d30));
+    speedEdit.setColour (juce::TextEditor::backgroundColourId, juce::Colour (0xff111113));
+    speedEdit.setColour (juce::TextEditor::outlineColourId, juce::Colour (0xff202022));
     speedEdit.setColour (juce::TextEditor::focusedOutlineColourId, Colours::accent.withAlpha (0.6f));
     speedEdit.setColour (juce::TextEditor::textColourId, SU::label);
     speedEdit.setIndents (6, 7);
@@ -249,14 +249,14 @@ SetupPage::SetupPage (UIHost& h) : host (h)
 
         auto* t = keyTrig.add (new Btn ("None"));
         styleField (*t, false, 13.0f, false);
-        t->offColour = juce::Colour (0xff2b2b2d);
+        t->offColour = juce::Colour (0xff1e1e20);
         t->just = juce::Justification::centred;
         t->onClick = [this, i] { if (! host.isLocked()) triggerMenu (i); };
         t->setTooltip ("Atalho: tecla do teclado ou MIDI (clique para aprender)");
 
         auto* a = keyAction.add (new Btn ("None"));
         styleField (*a, false, 13.0f, true);
-        a->offColour = juce::Colour (0xff2b2b2d);
+        a->offColour = juce::Colour (0xff1e1e20);
         a->just = juce::Justification::centred;
         a->onClick = [this, i] { if (! host.isLocked()) showUserKeyMenu (host, i, keyAction[i]); };
 
@@ -361,7 +361,7 @@ void SetupPage::refresh()
                 t->subText = {};
                 t->fontSize = 54.0f;
                 t->bold = false;
-                t->textColour = juce::Colour (0xff6e7074);
+                t->textColour = juce::Colour (0xff5f5f64);
             }
             t->repaint();
         }
@@ -406,7 +406,7 @@ void SetupPage::refresh()
         if (learning) trig = host.learningMidi == i ? "MIDI..." : "Tecla...";
         keyTrig[i]->setButtonText (trig);
         keyTrig[i]->setTooltip (juce::String ("Tecla: ") + (k.keyPress.isNotEmpty() ? k.keyPress : juce::String ("---")) + "   MIDI: " + midiTriggerName (k.midi));
-        keyTrig[i]->offColour = learning ? juce::Colour (0xff4a3a10) : juce::Colour (0xff2b2b2d);
+        keyTrig[i]->offColour = learning ? juce::Colour (0xff4a3a10) : juce::Colour (0xff1e1e20);
         const auto label = userKeyLabel (host.show, k);
         keyAction[i]->setButtonText (k.action == KeyAction::None ? juce::String ("None") : label);
         keyTrig[i]->repaint();
@@ -643,12 +643,12 @@ void SetupPage::showDiagnostics()
 //==============================================================================
 void SetupPage::paint (juce::Graphics& g)
 {
-    g.fillAll (juce::Colours::black);
-    g.setColour (juce::Colour (0xff141415));
-    g.fillRect (0, 0, leftW - 4, getHeight());
-    g.setColour (juce::Colour (0xff3a3b3e));
-    g.drawRect (0, 0, leftW - 4, getHeight(), 1);
-    g.drawRect (leftW, 0, getWidth() - leftW, getHeight(), 1);
+    g.fillAll (Colours::background);
+    g.setColour (juce::Colour (0xff0e0e10));
+    fillCard (g, 0, 0, leftW - 4, getHeight());
+    g.setColour (juce::Colour (0xff2b2b2d));
+    drawCard (g, 0, 0, leftW - 4, getHeight());
+    drawCard (g, leftW, 0, getWidth() - leftW, getHeight());
 
     auto text = [&g] (const juce::String& s, int x, int cy, float size, int w = 500, juce::Justification j = juce::Justification::centredLeft)
     {
@@ -659,15 +659,15 @@ void SetupPage::paint (juce::Graphics& g)
     if (mode == 0)
     {
         g.setColour (SU::panel);
-        g.fillRect (163, 33, 1168, 710 + juce::jmax (0, getHeight() - 945));
-        g.fillRect (1351, 33, getWidth() - 1351 - 9, getHeight() - 33);
+        fillCard (g, 163, 33, 1168, 710 + juce::jmax (0, getHeight() - 945));
+        fillCard (g, 1351, 33, getWidth() - 1351 - 9, getHeight() - 33);
         g.setColour (SU::label);
         text ("AUDIO DEVICE", 199, 160, 22.0f);
         text ("DEVICE", 199, 230, 16.0f);
         text ("SAMPLE RATE", 199, 387, 16.0f);
         text ("BUFFER SIZE", 544, 387, 16.0f);
         text ("CONTROLLERS", 199, 768 + juce::jmax (0, getHeight() - 945), 22.0f);
-        g.setColour (juce::Colour (0xff3c3d40));
+        g.setColour (juce::Colour (0xff2d2d2f));
         g.fillRect (376, 765 + juce::jmax (0, getHeight() - 945), 1331 - 376, 2);
         return;
     }
@@ -677,7 +677,7 @@ void SetupPage::paint (juce::Graphics& g)
                     { 541, 33, 415, 245 }, { 541, 288, 415, 256 }, { 541, 556, 415, 182 }, { 541, 749, 415, 196 },
                     { 966, 33, 417, 282 }, { 966, 325, 417, 294 }, { 966, 630, 417, 315 },
                     { 1393, 33, getWidth() - 1393 - 9, 912 } })
-        g.fillRect (r);
+        fillCard (g, r);
 
     g.setColour (SU::label);
     text ("CONFIGURATION", 200, 82, 18.0f);

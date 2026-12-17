@@ -33,7 +33,7 @@ public:
     juce::AudioProcessor* processor = nullptr;
     juce::Component* getEditor() const { return editor.get(); }
     void resized() override { layout(); }
-    void paint (juce::Graphics& g) override { g.fillAll (juce::Colour (0xff18191a)); }
+    void paint (juce::Graphics& g) override { g.fillAll (juce::Colour (0xff111113)); }
     /** Plugin está dentro da moldura (cabe inteiro, ou dá para rolar). */
     bool fits() const { return editor == nullptr || isOnDesktop(); }
     bool fitsWithoutScroll() const { return editor == nullptr || (editor->getWidth() <= getWidth() && editor->getHeight() <= getHeight()); }

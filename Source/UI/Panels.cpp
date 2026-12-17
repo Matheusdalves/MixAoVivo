@@ -168,6 +168,8 @@ TopBar::TopBar (UIHost& h) : host (h)
         addAndMakeVisible (b);
     prevBtn.fontSize = nextBtn.fontSize = 20.0f;
     recallBtn.onColour = Colours::on;
+    tapBtn.offColour = Colours::accent;      // TAP em destaque, como na prévia
+    tapBtn.textColour = juce::Colours::white;
 
     prevBtn.onClick = [this]
     {
@@ -207,7 +209,14 @@ TopBar::TopBar (UIHost& h) : host (h)
     for (int i = 0; i < (int) Page::NumPages; ++i)
     {
         auto* b = tabs.add (new Btn (pageName ((Page) i)));
-        b->fontSize = 15.0f;
+        b->fontSize = 14.0f;
+        // visual novo: aba escura; a ativa fica destacada com um traço azul embaixo (desenhado em paint)
+        b->offColour = juce::Colours::transparentBlack;
+        b->textColour = juce::Colour (0xff9a9aa5);
+        b->onColour = juce::Colour (0xff1d1d23);
+        b->onBorder = juce::Colour (0xff34343c);
+        b->onText = juce::Colours::white;
+        b->corner = 10.0f;
         b->onClick = [this, i] { host.goToPage ((Page) i); };
         addAndMakeVisible (b);
     }
@@ -224,8 +233,9 @@ TopBar::TopBar (UIHost& h) : host (h)
     for (auto* b : { &rackPrev, &rackNext, &rackName, &presetBtn, &linkBtn, &latBtn })
     {
         addChildComponent (b);
-        b->offColour = juce::Colour (0xff101112);
-        b->border = juce::Colour (0xff3a3c40);
+        b->offColour = juce::Colour (0xff121216);
+        b->border = juce::Colour (0xff26262d);
+        b->corner = 9.0f;
     }
     rackPrev.fontSize = rackNext.fontSize = 20.0f;
     rackName.fontSize = 22.0f;
@@ -306,16 +316,35 @@ void TopBar::tick()
 
 void TopBar::paint (juce::Graphics& g)
 {
-    g.fillAll (Colours::panel);
+    g.fillAll (juce::Colour (0xff0a0a0c));
     g.setColour (Colours::stripEdge);
     g.drawHorizontalLine (getHeight() - 1, 0.0f, (float) getWidth());
 
-    // Logo (canto direito, em cima do LOCK/MENU)
-    g.setFont (uiFont (20.0f, true));
-    g.setColour (Colours::accent);
-    g.drawText ("MIX", 1730, 6, 50, 36, juce::Justification::centredLeft);
+    // trilho das abas e traço azul embaixo da aba ativa
+    if (! tabs.isEmpty())
+    {
+        auto rail = tabs.getFirst()->getBounds().getUnion (tabs.getLast()->getBounds()).expanded (5).toFloat();
+        g.setColour (juce::Colour (0xff0f0f12));
+        g.fillRoundedRectangle (rail, 14.0f);
+        g.setColour (Colours::stripEdge);
+        g.drawRoundedRectangle (rail.reduced (0.5f), 14.0f, 1.0f);
+    }
+
+    // Logo (canto direito, em cima do LOCK/MENU): marca arredondada + MIX AO VIVO
+    {
+        juce::Rectangle<float> mark (1730.0f, 12.0f, 26.0f, 26.0f);
+        g.setColour (Colours::accent);
+        g.drawRoundedRectangle (mark.reduced (1.0f), 7.0f, 2.0f);
+        g.setColour (juce::Colours::white);
+        const float xs[] = { 7.0f, 11.0f, 15.0f, 19.0f }, hs[] = { 6.0f, 12.0f, 4.0f, 8.0f };
+        for (int i = 0; i < 4; ++i)
+            g.drawLine (mark.getX() + xs[i], mark.getCentreY() - hs[i] * 0.5f, mark.getX() + xs[i], mark.getCentreY() + hs[i] * 0.5f, 2.0f);
+    }
+    g.setFont (uiFont (18.0f, true));
     g.setColour (Colours::text);
-    g.drawText ("AO VIVO", 1778, 6, 136, 36, juce::Justification::centredLeft);
+    g.drawText ("MIX", 1764, 6, 46, 38, juce::Justification::centredLeft);
+    g.setColour (Colours::textDim);
+    g.drawText ("AO VIVO", 1806, 6, 110, 38, juce::Justification::centredLeft);
     if (false)
     {
     g.setColour (Colours::accent);
@@ -330,8 +359,10 @@ void TopBar::paint (juce::Graphics& g)
 
     // Snapshot
     auto sa = snapArea.toFloat();
-    g.setColour (juce::Colour (0xff07080a));
-    g.fillRoundedRectangle (sa, 4.0f);
+    g.setColour (juce::Colour (0xff121216));
+    g.fillRoundedRectangle (sa, 10.0f);
+    g.setColour (juce::Colour (0xff26262d));
+    g.drawRoundedRectangle (sa.reduced (0.5f), 10.0f, 1.0f);
     auto& show = host.show;
     const int sel = host.selectedSnapshot >= 0 ? host.selectedSnapshot : show.current;
     const bool pending = sel != show.current && sel >= 0;
@@ -369,6 +400,17 @@ void TopBar::paint (juce::Graphics& g)
     g.setFont (uiFont (12.0f, true));
     g.drawText ("MIDI", 1656, 8, 50, 22, juce::Justification::centredLeft);
     g.drawText (host.show.showName, 1505, 74, 215, 18, juce::Justification::centredLeft);
+}
+
+void TopBar::paintOverChildren (juce::Graphics& g)
+{
+    for (auto* t : tabs)
+        if (t->isOn())
+        {
+            auto r = t->getBounds().toFloat();
+            g.setColour (Colours::accent);
+            g.fillRoundedRectangle (juce::Rectangle<float> (26.0f, 3.0f).withCentre ({ r.getCentreX(), r.getBottom() - 12.0f }), 1.5f);
+        }
 }
 
 void TopBar::mouseDown (const juce::MouseEvent& e)
@@ -454,10 +496,10 @@ void SidePanel::refresh()
         auto* b = keys[i];
         const auto label = userKeyLabel (host.show, k);
         b->setButtonText (label.isNotEmpty() ? label : juce::String ("None"));
-        b->textColour = label.isNotEmpty() ? juce::Colours::white : juce::Colour (0xffc9cbcf);
+        b->textColour = label.isNotEmpty() ? juce::Colours::white : juce::Colour (0xffc8c8cc);
         b->subText = k.keyPress.isNotEmpty() ? k.keyPress.toUpperCase() : juce::String();
-        b->offColour = juce::Colour (0xff0b0b0c);
-        b->border = juce::Colour (0xff8a8c90);
+        b->offColour = juce::Colour (0xff08080a);
+        b->border = juce::Colour (0xff85858a);
         b->bold = false;
         b->fontSize = 13.0f;
         b->corner = 1.0f;
@@ -477,12 +519,12 @@ static constexpr float keysPitch = 37.5f;
 
 void SidePanel::paint (juce::Graphics& g)
 {
-    g.fillAll (juce::Colour (0xff1a1a1b));
-    const juce::Colour lineCol (0xff8a8c90), label (0xffc9cbcf);
+    g.fillAll (juce::Colour (0xff121214));
+    const juce::Colour lineCol (0xff85858a), label (0xffc8c8cc);
 
     auto header = [&] (int y, const juce::String& text)
     {
-        g.setColour (juce::Colour (0xff232425));
+        g.setColour (juce::Colour (0xff19191b));
         g.fillRect (0, y, getWidth(), 24);
         g.setColour (label);
         g.drawRect (6, y + 6, 18, 12, 1);   // ícone de "editar"
@@ -499,7 +541,7 @@ void SidePanel::paint (juce::Graphics& g)
         auto r = hot[i]->getBounds();
         auto& hp = host.show.hotPlugins[(size_t) i];
         auto* s = hp.isSet() ? host.engine.getSlot (hp.rack, hp.slot) : nullptr;
-        g.setColour (juce::Colour (0xff0b0b0c));
+        g.setColour (juce::Colour (0xff08080a));
         g.fillRect (r);
         g.setColour (lineCol);
         g.drawRect (r, 1);

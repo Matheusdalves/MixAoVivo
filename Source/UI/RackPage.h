@@ -84,7 +84,7 @@ private:
     juce::Rectangle<int> inputPanel, slotsPanel, editorPanel, editorBody, touchPanel, outputPanel;
 
     // INPUT
-    Btn inSel, inA { "A" }, inB { "B" }, onBtn { "ON", juce::Colour (0xff0f3d14) };
+    Btn inSel, inA { "A" }, inB { "B" }, onBtn { "ON", juce::Colour (0xff0f2a1c) };
     ScaleMeter inMeter;
     ValueBox inValue;
     GainKnob inKnob;

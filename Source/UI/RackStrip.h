@@ -23,7 +23,7 @@ public:
     void paint (juce::Graphics& g) override
     {
         auto r = getLocalBounds().toFloat();
-        g.setColour (juce::Colour (0xff08090a));
+        g.setColour (juce::Colour (0xff060608));
         g.fillRect (r);
         const float norm = juce::jlimit (0.0f, 1.0f, (shown + 40.0f) / 40.0f);
         g.setColour (colour);
@@ -128,7 +128,7 @@ private:
     Btn dkVoice { "VOZ", Colours::ducker }, dkDuck { "ABAIXA", Colours::ducker };
     GainShareMeter dkMeter;
     Btn soloBtn { "SOLO", Colours::solo };
-    Btn afbOff { "OFF", juce::Colour (0xff4a4c50) }, afbLive { "LIVE", Colours::antimic }, afbFixed { "FIXO", Colours::antimic }, afbClear { "CLEAR" };
+    Btn afbOff { "OFF", juce::Colour (0xff39393e) }, afbLive { "LIVE", Colours::antimic }, afbFixed { "FIXO", Colours::antimic }, afbClear { "CLEAR" };
     Btn notchBtns[8];
     juce::String notchCache;
     void updateNotches();

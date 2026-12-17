@@ -2,23 +2,24 @@
 // Código proprietário: proibido copiar, modificar ou distribuir sem autorização. Veja o arquivo LICENSE.
 
 #include "RackStrip.h"
+#include "PluginLook.h"
 
 namespace mav
 {
 
 namespace OV
 {
-    const juce::Colour stripBg  { 0xff1c1c1d };
-    const juce::Colour stripEdge{ 0xff38393b };
-    const juce::Colour headerBg { 0xff101011 };
-    const juce::Colour boxBg    { 0xff0b0b0c };
-    const juce::Colour boxEdge  { 0xff4a4c50 };
-    const juce::Colour frame    { 0xff47484b };
-    const juce::Colour slotBg   { 0xff1e1f20 };
-    const juce::Colour label    { 0xffb9bbbf };
-    const juce::Colour plugin   { 0xff1ea7e1 };
-    const juce::Colour blueBg   { 0xff0c2a3e };
-    const juce::Colour green    { 0xff35c759 };
+    const juce::Colour stripBg  { 0xff0f0f12 };
+    const juce::Colour stripEdge{ 0xff1e1e24 };
+    const juce::Colour headerBg { 0xff0f0f12 };
+    const juce::Colour boxBg    { 0xff08080a };
+    const juce::Colour boxEdge  { 0xff39393e };
+    const juce::Colour frame    { 0xff0f0f12 };
+    const juce::Colour slotBg   { 0xff0c0c0e };
+    const juce::Colour label    { 0xffb7b7bb };
+    const juce::Colour plugin   { 0xff4f7dff };
+    const juce::Colour blueBg   { 0xff1a2350 };
+    const juce::Colour green    { 0xff3ddc84 };
 
     // posições da faixa vertical (y), iguais ao rack performer
     constexpr int headerH = 34;
@@ -54,15 +55,15 @@ static void styleSel (Btn& b)
     b.chevron = true;
     b.bold = false;
     b.fontSize = 12.0f;
-    b.corner = 1.0f;
+    b.corner = 6.0f;
     b.just = juce::Justification::centredLeft;
 }
 
 static void styleAB (Btn& b)
 {
-    b.offColour = juce::Colour (0xff070708);
+    b.offColour = juce::Colour (0xff050507);
     b.onColour = OV::blueBg;
-    b.border = juce::Colour (0xff6a6c70);
+    b.border = juce::Colour (0xff5a5a5f);
     b.onBorder = Colours::accent;
     b.onText = Colours::accent;
     b.bold = false;
@@ -90,7 +91,7 @@ RackStrip::RackStrip (UIHost& h, Style s) : host (h), style (s), bandView (h.eng
 
     addChildComponent (nameEdit);
     nameEdit.setJustification (juce::Justification::centred);
-    nameEdit.setColour (juce::TextEditor::backgroundColourId, juce::Colour (0xff08090a));
+    nameEdit.setColour (juce::TextEditor::backgroundColourId, juce::Colour (0xff060608));
     nameEdit.setColour (juce::TextEditor::textColourId, juce::Colours::white);
     nameEdit.setColour (juce::TextEditor::outlineColourId, Colours::accent);
     nameEdit.setColour (juce::TextEditor::focusedOutlineColourId, Colours::accent);
@@ -118,16 +119,16 @@ RackStrip::RackStrip (UIHost& h, Style s) : host (h), style (s), bandView (h.eng
 
     addAndMakeVisible (onBtn);
     addAndMakeVisible (muteBtn);
-    onBtn.offColour = juce::Colour (0xff0d0e0e);
-    onBtn.onColour = juce::Colour (0xff0b2410);
-    onBtn.border = juce::Colour (0xff3d4a3f);
+    onBtn.offColour = juce::Colour (0xff09090b);
+    onBtn.onColour = juce::Colour (0xff0c2016);
+    onBtn.border = juce::Colour (0xff313136);
     onBtn.onBorder = OV::green;
-    onBtn.textColour = juce::Colour (0xff6d7a6f);
+    onBtn.textColour = juce::Colour (0xff626267);
     onBtn.onText = OV::green;
     onBtn.bold = false;
     onBtn.corner = 1.0f;
-    muteBtn.offColour = juce::Colour (0xff0d0d0e);
-    muteBtn.border = juce::Colour (0xffd0d2d6);
+    muteBtn.offColour = juce::Colour (0xff09090b);
+    muteBtn.border = juce::Colour (0xffd0d0d4);
     muteBtn.onBorder = Colours::mute;
     muteBtn.bold = false;
     muteBtn.corner = 1.0f;
@@ -141,7 +142,7 @@ RackStrip::RackStrip (UIHost& h, Style s) : host (h), style (s), bandView (h.eng
         addAndMakeVisible (b);
         b.fontSize = style == Style::Compact ? 10.0f : 12.0f;
         b.bold = style != Style::Compact;
-        b.corner = 1.0f;
+        b.corner = 6.0f;
         b.onClick = [this, i] { slotClicked (i); };
         b.onRightClick = [this, i] (const juce::MouseEvent&) { if (! host.isLocked()) host.pluginMenu (rack, i, &slots[i]); };
     }
@@ -173,10 +174,10 @@ RackStrip::RackStrip (UIHost& h, Style s) : host (h), style (s), bandView (h.eng
         inA.setTooltip ("Usar a entrada A"); inB.setTooltip ("Usar a entrada B");
 
         amBox.offColour = OV::boxBg;
-        amBox.onColour = juce::Colour (0xff2c1f3d);
-        amBox.border = juce::Colour (0xff26272a);
+        amBox.onColour = juce::Colour (0xff221c40);
+        amBox.border = juce::Colour (0xff1c1c1e);
         amBox.onBorder = Colours::automix;
-        amBox.textColour = juce::Colour (0xff3a3c40);
+        amBox.textColour = juce::Colour (0xff2c2c2e);
         amBox.onText = juce::Colour (0xffd8c4f2);
         amBox.bold = false;
         amBox.fontSize = 10.0f;
@@ -310,11 +311,11 @@ RackStrip::RackStrip (UIHost& h, Style s) : host (h), style (s), bandView (h.eng
     for (int k = 0; k < 8; ++k)
     {
         auto& b = notchBtns[k];
-        b.offColour = juce::Colour (0xff111112);
-        b.border = juce::Colour (0xff3a3b3e);
+        b.offColour = juce::Colour (0xff0c0c0e);
+        b.border = juce::Colour (0xff2b2b2d);
         b.bold = false;
         b.fontSize = 11.0f;
-        b.corner = 1.0f;
+        b.corner = 6.0f;
         b.onClick = [this, k]
         {
             if (host.isLocked()) return;
@@ -457,9 +458,13 @@ void RackStrip::refresh()
             const bool open = host.isPluginOpen (rack, i);
             bt.setButtonText (s->getName());
             bt.just = juce::Justification::centredLeft;
-            bt.offColour = byp ? juce::Colour (0xff2a3a44) : OV::plugin;
-            bt.textColour = byp ? juce::Colour (0xff8fa3ae) : juce::Colours::black;
-            bt.border = open ? juce::Colours::white : juce::Colours::transparentBlack;
+            // visual novo: caixinha escura com contorno e faixa na cor do tipo de plugin (EQ, dinâmica, reverb...)
+            const auto kc = PluginLook::colourOf (s->description);
+            bt.offColour = juce::Colour (0xff121215);
+            bt.textColour = byp ? juce::Colour (0xff6f6f7a) : juce::Colours::white;
+            bt.border = open ? juce::Colours::white : (byp ? kc.withMultipliedSaturation (0.2f).withMultipliedAlpha (0.5f) : kc);
+            bt.stripe = style == Style::Compact ? juce::Colours::transparentBlack : (byp ? kc.withMultipliedAlpha (0.3f) : kc);
+            bt.corner = 7.0f;
             bt.setTooltip (s->getName() + (byp ? " (bypass)" : "") + "  |  clique: abre na página RACK, Alt+clique: bypass, clique direito: menu"_t);
         }
         else
@@ -467,8 +472,9 @@ void RackStrip::refresh()
             bt.setButtonText (style == Style::Compact ? juce::String() : juce::String ("+"));
             bt.just = juce::Justification::centred;
             bt.offColour = style == Style::Compact ? Colours::pluginSlot : OV::slotBg;
-            bt.textColour = juce::Colour (0xff5d5f63);
-            bt.border = juce::Colours::transparentBlack;
+            bt.textColour = juce::Colour (0xff49494e);
+            bt.border = juce::Colour (0xff1f1f25);
+            bt.stripe = juce::Colours::transparentBlack;
             bt.setTooltip ("Adicionar plugin");
         }
         bt.setOn (false);
@@ -543,24 +549,27 @@ void RackStrip::paint (juce::Graphics& g)
 
     if (style == Style::Compact)
     {
-        g.setColour (sel ? Colours::panelLight.brighter (0.06f) : Colours::strip);
-        g.fillRoundedRectangle (b, 3.0f);
-        g.setColour (sel ? juce::Colours::white : Colours::stripEdge);
-        g.drawRoundedRectangle (b.reduced (0.5f), 3.0f, 1.0f);
+        g.setColour (sel ? Colours::panelLight.brighter (0.04f) : Colours::strip);
+        g.fillRoundedRectangle (b, 9.0f);
+        g.setColour (sel ? juce::Colour (0xff6a6a78) : Colours::stripEdge);
+        g.drawRoundedRectangle (b.reduced (0.5f), 9.0f, sel ? 2.0f : 1.0f);
         return;
     }
 
     const int w = getWidth();
     g.setColour (OV::stripBg);
-    g.fillRect (b);
-    g.setColour (OV::headerBg);
-    g.fillRect (0, 0, w, OV::headerH);
+    g.fillRoundedRectangle (b, 10.0f);
 
     auto& r = host.engine.getRack (rack);
     if (r.used.load() && ! r.colour.isTransparent())
     {
+        // faixa da cor do rack no topo do cartão
+        juce::Graphics::ScopedSaveState ss (g);
+        juce::Path clip;
+        clip.addRoundedRectangle (b, 10.0f);
+        g.reduceClipRegion (clip);
         g.setColour (r.colour);
-        g.fillRect (2, OV::headerH - 3, w - 4, 3);
+        g.fillRect (0, 0, w, 4);
     }
 
     if (view == 0)
@@ -581,11 +590,11 @@ void RackStrip::paint (juce::Graphics& g)
         // moldura dos plugins
         g.setColour (OV::frame);
         g.fillRect (0, Y (OV::frameY), w, Y (OV::frameBottom) - Y (OV::frameY));
-        g.setColour (juce::Colour (0xff111112));
+        g.setColour (juce::Colour (0xff0c0c0e));
         g.fillRect (5, Y (OV::slotY) - 5, w - 10, Y (OV::slotY + slotsPerRack * OV::slotPitch) - Y (OV::slotY) + 4);
 
         // linha extra e LTNC
-        g.setColour (juce::Colour (0xff151516));
+        g.setColour (juce::Colour (0xff0f0f11));
         g.fillRect (5, Y (OV::scRowY), w - 10, 18);
         g.fillRect (5, Y (OV::ltncY), w - 10, 18);
         g.setFont (uiFont (10.0f));
@@ -594,13 +603,8 @@ void RackStrip::paint (juce::Graphics& g)
         g.drawText (latencyText, w / 2 - 4, Y (OV::ltncY), w / 2 - 4, 18, juce::Justification::centredLeft);
     }
 
-    g.setColour (OV::stripEdge);
-    g.drawRect (b, 1.0f);
-    if (sel)
-    {
-        g.setColour (juce::Colours::white);
-        g.drawRect (b, 2.0f);
-    }
+    g.setColour (sel ? juce::Colour (0xff6a6a78) : OV::stripEdge);
+    g.drawRoundedRectangle (b.reduced (sel ? 1.0f : 0.5f), 10.0f, sel ? 2.0f : 1.0f);
 }
 
 void RackStrip::startRename()
@@ -737,6 +741,16 @@ void RackStrip::layoutVertical()
         outMeter.setBounds (2, 496, 40, 354 + extraH());
         muteBtn.setBounds (8, Y (muteY), w - 16, 22);
     }
+
+    // Knobs de entrada e saída também nos modos AUTOMIX, DUCKER, SOLO, ANTI-MIC e BANDA AUTO (logo acima do MUTE)
+    if (view != 0)
+    {
+        inKnob.setVisible (true);
+        outKnob.setVisible (true);
+        const int ks = juce::jmin (44, (w - 12) / 2);
+        inKnob.setBounds (4, Y (muteY) - ks - 6, ks, ks);
+        outKnob.setBounds (w - ks - 4, Y (muteY) - ks - 6, ks, ks);
+    }
 }
 
 //==============================================================================
@@ -774,7 +788,7 @@ void BandAutoView::paint (juce::Graphics& g)
     g.setFont (uiFont (10.0f));
     g.drawText ("VOLUME", 0, 22, w, 12, juce::Justification::centred);
     juce::Rectangle<int> gb (2, 38, w - 4, 26);
-    g.setColour (juce::Colour (0xff08090a));
+    g.setColour (juce::Colour (0xff060608));
     g.fillRect (gb);
     const float zeroX = gb.getX() + gb.getWidth() * (9.0f / 12.0f);
     const float gx = gb.getX() + gb.getWidth() * ((juce::jlimit (-9.0f, 3.0f, gain) + 9.0f) / 12.0f);
@@ -791,7 +805,7 @@ void BandAutoView::paint (juce::Graphics& g)
     g.setFont (uiFont (10.0f));
     g.drawText ("TIMBRE (EQ)", 0, 74, w, 12, juce::Justification::centred);
     juce::Rectangle<int> eb (2, 90, w - 4, r.getHeight() - 90 - 16);
-    g.setColour (juce::Colour (0xff08090a));
+    g.setColour (juce::Colour (0xff060608));
     g.fillRect (eb);
     const float midY = eb.getCentreY();
     g.setColour (Colours::text.withAlpha (0.3f));

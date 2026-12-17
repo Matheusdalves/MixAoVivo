@@ -173,8 +173,8 @@ MainComponent::MainComponent (RackEngine& e, Show& s, juce::ApplicationPropertie
     setOpaque (true);
     setWantsKeyboardFocus (true);
     tooltipWindow.setColour (juce::TooltipWindow::backgroundColourId, juce::Colour (0xf2181a1e));
-    tooltipWindow.setColour (juce::TooltipWindow::textColourId, juce::Colour (0xffd8dadd));
-    tooltipWindow.setColour (juce::TooltipWindow::outlineColourId, juce::Colour (0xff5a5d63));
+    tooltipWindow.setColour (juce::TooltipWindow::textColourId, juce::Colour (0xffd8d8dc));
+    tooltipWindow.setColour (juce::TooltipWindow::outlineColourId, juce::Colour (0xff48484d));
 
     auto* settings = props.getUserSettings();
     UIHost::settings.load (*settings);

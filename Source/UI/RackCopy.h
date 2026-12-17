@@ -54,7 +54,7 @@ public:
         g.drawRoundedRectangle (r, 5.0f, 1.2f);
 
         auto box = r.removeFromLeft (r.getHeight()).reduced (r.getHeight() * 0.26f);
-        g.setColour (juce::Colour (0xff08090a));
+        g.setColour (juce::Colour (0xff060608));
         g.fillRoundedRectangle (box, 3.0f);
         g.setColour (on ? Colours::accent : Colours::textDim);
         g.drawRoundedRectangle (box, 3.0f, 1.4f);

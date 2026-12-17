@@ -10,9 +10,9 @@ static constexpr int leftW = 150;
 
 namespace SP
 {
-    const juce::Colour panel { 0xff232324 }, label { 0xffe8e9eb };
-    const juce::Colour offBorder { 0xffc8cacd }, offText { 0xffd8dadd };
-    const juce::Colour disBg { 0xff262627 }, disBorder { 0xff38393b };
+    const juce::Colour panel { 0xff19191b }, label { 0xffe8e8ec };
+    const juce::Colour offBorder { 0xffc7c7cb }, offText { 0xffd8d8dc };
+    const juce::Colour disBg { 0xff1b1b1d }, disBorder { 0xff2a2a2c };
 }
 
 //==============================================================================
@@ -27,10 +27,10 @@ public:
         const auto f = page.sessionFiles[row];
         const bool current = f == page.host.show.showFile;
         g.fillAll (selected ? Colours::accent.withAlpha (0.30f) : juce::Colours::black);
-        g.setColour (current ? Colours::accent : juce::Colour (0xffd8dadd));
+        g.setColour (current ? Colours::accent : juce::Colour (0xffd8d8dc));
         g.setFont (uiFont (15.0f, current));
         g.drawText (f.getFileNameWithoutExtension(), 10, 0, w - 130, h, juce::Justification::centredLeft);
-        g.setColour (juce::Colour (0xff7d8086));
+        g.setColour (juce::Colour (0xff76767b));
         g.setFont (uiFont (12.0f));
         g.drawText (f.getLastModificationTime().formatted ("%d/%m/%y %H:%M"), w - 120, 0, 112, h, juce::Justification::centredRight);
     }
@@ -45,12 +45,12 @@ private:
 
 static void styleLeft (Btn& b)
 {
-    b.offColour = juce::Colour (0xff101011);
-    b.onColour = juce::Colour (0xff0c2a3e);
-    b.border = juce::Colour (0xff8a8c90);
+    b.offColour = juce::Colour (0xff0b0b0d);
+    b.onColour = juce::Colour (0xff1a2350);
+    b.border = juce::Colour (0xff85858a);
     b.onBorder = Colours::accent;
     b.onText = Colours::accent;
-    b.textColour = juce::Colour (0xffd8dadd);
+    b.textColour = juce::Colour (0xffd8d8dc);
     b.fontSize = 15.0f;
     b.corner = 1.0f;
 }
@@ -59,7 +59,7 @@ static void styleLeft (Btn& b)
 static void styleSmall (Btn& b, float font = 11.0f)
 {
     b.offColour = juce::Colours::black;
-    b.onColour = juce::Colour (0xff0c2a3e);
+    b.onColour = juce::Colour (0xff1a2350);
     b.border = SP::offBorder;
     b.onBorder = Colours::accent;
     b.onText = Colours::accent;
@@ -85,7 +85,7 @@ static void styleEditor (juce::TextEditor& t)
     t.setColour (juce::TextEditor::backgroundColourId, juce::Colours::black);
     t.setColour (juce::TextEditor::outlineColourId, juce::Colours::transparentBlack);
     t.setColour (juce::TextEditor::focusedOutlineColourId, Colours::accent.withAlpha (0.5f));
-    t.setColour (juce::TextEditor::textColourId, juce::Colour (0xffe8e9eb));
+    t.setColour (juce::TextEditor::textColourId, juce::Colour (0xffe8e8ec));
 }
 
 //==============================================================================
@@ -124,14 +124,14 @@ ShowPage::ShowPage (UIHost& h) : host (h)
 
     addChildComponent (notes);
     styleEditor (notes);
-    notes.setTextToShowWhenEmpty ("Anotações do show (roteiro, músicos, observações...)"_t, juce::Colour (0xff55585e));
+    notes.setTextToShowWhenEmpty ("Anotações do show (roteiro, músicos, observações...)"_t, juce::Colour (0xff444449));
     notes.onTextChange = [this] { host.show.showNotes = notes.getText(); host.show.markDirty(); };
 
     // ---- SNAPSHOTS ----
     addChildComponent (list);
     list.setModel (this);
     list.setRowHeight (30);
-    list.setColour (juce::ListBox::backgroundColourId, juce::Colour (0xff1c1c1d));
+    list.setColour (juce::ListBox::backgroundColourId, juce::Colour (0xff141416));
 
     for (auto* b : { &prevBtn, &nextBtn, &storeBtn, &newBtn, &recallBtn, &midiBtn, &undoBtn, &copyBtn, &insertBtn, &deleteBtn })
     { styleSmall (*b); addChildComponent (b); }
@@ -229,7 +229,7 @@ ShowPage::ShowPage (UIHost& h) : host (h)
 
     addChildComponent (snapNotes);
     styleEditor (snapNotes);
-    snapNotes.setTextToShowWhenEmpty ("Anotações deste snapshot"_t, juce::Colour (0xff55585e));
+    snapNotes.setTextToShowWhenEmpty ("Anotações deste snapshot"_t, juce::Colour (0xff444449));
     snapNotes.onTextChange = [this]
     {
         const int i = selectedIndex();
@@ -362,8 +362,8 @@ void ShowPage::paintListBoxItem (int row, juce::Graphics& g, int w, int h, bool 
     if (! juce::isPositiveAndBelow (row, (int) host.show.snapshots.size())) return;
     const auto& s = host.show.snapshots[(size_t) row];
     const bool cur = row == host.show.current;
-    g.fillAll (selected ? Colours::accent.withAlpha (0.30f) : juce::Colour (0xff1c1c1d));
-    g.setColour (juce::Colour (0xff2c2c2e));
+    g.fillAll (selected ? Colours::accent.withAlpha (0.30f) : juce::Colour (0xff141416));
+    g.setColour (juce::Colour (0xff1f1f21));
     g.drawHorizontalLine (h - 1, 0.0f, (float) w);
     if (cur)
     {
@@ -376,7 +376,7 @@ void ShowPage::paintListBoxItem (int row, juce::Graphics& g, int w, int h, bool 
     g.setColour (SP::label);
     g.setFont (uiFont (15.0f, cur));
     g.drawText (s.name + (cur && host.show.edited ? "  *" : ""), 54, 0, w - 54 - 60, h, juce::Justification::centredLeft);
-    g.setColour (juce::Colour (0xff7d8086));
+    g.setColour (juce::Colour (0xff76767b));
     g.setFont (uiFont (11.0f));
     g.drawText ("PC " + juce::String (host.show.programFor (row) + 1), w - 58, 0, 52, h, juce::Justification::centredRight);
 }
@@ -588,44 +588,44 @@ void ShowPage::refresh()
 //==============================================================================
 void ShowPage::paint (juce::Graphics& g)
 {
-    g.fillAll (juce::Colours::black);
-    g.setColour (juce::Colour (0xff141415));
-    g.fillRect (0, 0, leftW - 4, getHeight());
-    g.setColour (juce::Colour (0xff3a3b3e));
-    g.drawRect (0, 0, leftW - 4, getHeight(), 1);
-    g.drawRect (leftW, 0, getWidth() - leftW, getHeight(), 1);
+    g.fillAll (Colours::background);
+    g.setColour (juce::Colour (0xff0e0e10));
+    fillCard (g, 0, 0, leftW - 4, getHeight());
+    g.setColour (juce::Colour (0xff2b2b2d));
+    drawCard (g, 0, 0, leftW - 4, getHeight());
+    drawCard (g, leftW, 0, getWidth() - leftW, getHeight());
 
     g.setColour (SP::panel);
-    g.fillRect (leftPanel);
+    fillCard (g, leftPanel);
 
     if (mode == 0)
     {
-        for (auto r : { notesPanel, detailsPanel }) { g.setColour (SP::panel); g.fillRect (r); }
+        for (auto r : { notesPanel, detailsPanel }) { g.setColour (SP::panel); fillCard (g, r); }
         g.setColour (SP::label);
         g.setFont (uiFont (22.0f));
         g.drawText ("SESSIONS", leftPanel.getX(), 82, leftPanel.getWidth(), 30, juce::Justification::centred);
         g.drawText ("NOTES", notesPanel.getX() + 45, notesBox.getY() - 2, 120, 34, juce::Justification::centredLeft);
         g.drawText ("DETAILS", detailsPanel.getX() + 45, detailsBox.getY() + 2, 120, 34, juce::Justification::centredLeft);
         g.setColour (juce::Colours::black);
-        g.fillRect (notesBox);
-        g.fillRect (detailsBox);
-        g.setColour (juce::Colour (0xffc9cbcf));
+        fillCard (g, notesBox, 10.0f);
+        fillCard (g, detailsBox, 10.0f);
+        g.setColour (juce::Colour (0xffc8c8cc));
         g.setFont (uiFont (15.0f));
         g.drawFittedText (detailsText(), detailsBox.reduced (16, 12), juce::Justification::topLeft, 8, 1.0f);
         return;
     }
 
     g.setColour (SP::panel);
-    g.fillRect (scopePanel);
-    g.fillRect (snapNotesPanel);
+    fillCard (g, scopePanel);
+    fillCard (g, snapNotesPanel);
 
     g.setColour (SP::label);
     g.setFont (uiFont (22.0f));
     g.drawText (mode == 2 ? "RECALL SAFE" : "SCOPE", scopePanel.getX() + 45, 80, 200, 30, juce::Justification::centredLeft);
 
     // barra "RACKS" em pé
-    g.setColour (juce::Colour (0xff3a3a3c));
-    g.fillRect (racksBar);
+    g.setColour (juce::Colour (0xff2a2a2c));
+    fillCard (g, racksBar, 8.0f);
     {
         const auto mid = racksBar.withSizeKeepingCentre (racksBar.getWidth(), 76);
         g.setColour (SP::panel);
@@ -644,7 +644,7 @@ void ShowPage::paint (juce::Graphics& g)
         g.drawText ("SNAPSHOTS", leftPanel.getX() + 100, 80, leftPanel.getWidth() - 200, 30, juce::Justification::centred);
         // moldura da lista
         g.setColour (juce::Colours::black);
-        g.fillRect (189, 250, 432, 627);
+        fillCard (g, 189, 250, 432, 627, 10.0f);
         g.setFont (uiFont (16.0f));
         g.setColour (SP::label);
         g.drawText ("HOT SNAPSHOTS", 230, 894, 160, 27, juce::Justification::centredRight);
@@ -652,10 +652,10 @@ void ShowPage::paint (juce::Graphics& g)
         g.setFont (uiFont (22.0f));
         g.drawText ("NOTES", snapNotesPanel.getX() + 45, snapNotesBox.getY() + 2, 120, 34, juce::Justification::centredLeft);
         g.setColour (juce::Colours::black);
-        g.fillRect (snapNotesBox);
+        fillCard (g, snapNotesBox, 10.0f);
         if (selectedIndex() < 0)
         {
-            g.setColour (juce::Colour (0xff7d8086));
+            g.setColour (juce::Colour (0xff76767b));
             g.setFont (uiFont (14.0f));
             g.drawText ("Selecione um snapshot na lista para editar o SCOPE e as notas."_t, scopePanel.getX() + 45, 112, 600, 24, juce::Justification::centredLeft);
         }

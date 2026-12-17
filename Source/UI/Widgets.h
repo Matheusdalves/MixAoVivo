@@ -31,7 +31,7 @@ public:
     juce::Colour border = juce::Colours::transparentBlack, onBorder = juce::Colours::transparentBlack;
     juce::Colour onText = juce::Colours::transparentBlack; // cor do texto quando ligado (transparente = automática)
     bool chevron = false;  // desenha a setinha de menu à direita
-    float corner = 3.0f;
+    float corner = 7.0f;
 
     void setOn (bool b) { setToggleState (b, juce::dontSendNotification); }
     bool isOn() const   { return getToggleState(); }
@@ -45,7 +45,8 @@ public:
         else if (over)     bg = bg.brighter (0.1f);
         g.setColour (bg);
         g.fillRoundedRectangle (r, corner);
-        const auto bc = getToggleState() && ! onBorder.isTransparent() ? onBorder : border;
+        auto bc = getToggleState() && ! onBorder.isTransparent() ? onBorder : border;
+        if (bc.isTransparent() && ! getToggleState() && bg.getAlpha() > 0x40) bc = Colours::edgeSoft; // contorno discreto do visual novo
         if (! bc.isTransparent())
         {
             g.setColour (bc);
@@ -149,7 +150,7 @@ public:
     void paint (juce::Graphics& g) override
     {
         auto r = getLocalBounds().toFloat();
-        g.setColour (juce::Colour (0xff08090a));
+        g.setColour (juce::Colour (0xff060608));
         g.fillRect (r);
         const float norm = juce::jlimit (0.0f, 1.0f, (shown + 60.0f) / 60.0f);
         auto colourFor = [] (float n) { return n > 0.9f ? Colours::meterHigh : n > 0.75f ? Colours::meterMid : Colours::meterLow; };
@@ -205,16 +206,16 @@ public:
         auto r = getLocalBounds().toFloat().reduced (1.0f);
         if (pill)
         {
-            g.setColour (juce::Colour (0xff111213));
+            g.setColour (juce::Colour (0xff0c0c0e));
             g.fillRoundedRectangle (r, r.getHeight() * 0.5f);
-            g.setColour (juce::Colour (0xff3a3c40));
+            g.setColour (juce::Colour (0xff2c2c2e));
             g.drawRoundedRectangle (r, r.getHeight() * 0.5f, 1.2f);
             g.setColour (isEnabled() ? colour : colour.withAlpha (0.4f));
             g.setFont (uiFont (r.getHeight() * 0.55f));
             g.drawText (juce::String (value, decimals), r, juce::Justification::centred);
             return;
         }
-        g.setColour (juce::Colour (0xff0b0c0e));
+        g.setColour (juce::Colour (0xff08080a));
         g.fillRoundedRectangle (r, 3.0f);
         g.setColour (Colours::stripEdge);
         g.drawRoundedRectangle (r, 3.0f, 1.0f);
@@ -251,6 +252,13 @@ private:
     }
     float startValue = 0.0f;
 };
+
+//==============================================================================
+/** Visual novo: cartão arredondado (preenchido) e contorno arredondado. */
+inline void fillCard (juce::Graphics& g, juce::Rectangle<int> r, float radius = 14.0f) { g.fillRoundedRectangle (r.toFloat(), radius); }
+inline void fillCard (juce::Graphics& g, int x, int y, int w, int h, float radius = 14.0f) { fillCard (g, { x, y, w, h }, radius); }
+inline void drawCard (juce::Graphics& g, juce::Rectangle<int> r, float radius = 14.0f) { g.drawRoundedRectangle (r.toFloat().reduced (0.5f), radius, 1.0f); }
+inline void drawCard (juce::Graphics& g, int x, int y, int w, int h, float radius = 14.0f) { drawCard (g, { x, y, w, h }, radius); }
 
 //==============================================================================
 /** Título de seção (faixa cinza com texto). */

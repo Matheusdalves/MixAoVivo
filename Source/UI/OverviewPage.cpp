@@ -39,7 +39,7 @@ public:
         auto t = box.reduced (12.0f, 8.0f);
         g.setFont (juce::FontOptions (15.0f, juce::Font::bold));
         g.drawText (cur->title, t.removeFromTop (20.0f), juce::Justification::centredLeft);
-        g.setColour (juce::Colour (0xffd8dadd));
+        g.setColour (juce::Colour (0xffd8d8dc));
         g.setFont (juce::FontOptions (13.5f));
         g.drawFittedText (cur->text, t.toNearestInt(), juce::Justification::topLeft, 8, 1.0f);
     }
@@ -112,18 +112,18 @@ public:
     {
         const int w = getWidth();
         g.setFont (uiFont (10.0f));
-        g.setColour (juce::Colour (0xff9a9ca0));
+        g.setColour (juce::Colour (0xff97979c));
         g.drawText ("VOZ", 0, 0, w, 12, juce::Justification::centredLeft);
         g.drawText ("GR " + juce::String (shownG, 1), 0, 26, w, 12, juce::Justification::centredLeft);
         auto bar = [&g, w] (int y, float norm, juce::Colour c)
         {
-            g.setColour (juce::Colour (0xff08090a));
+            g.setColour (juce::Colour (0xff060608));
             g.fillRect (0, y, w, 10);
             g.setColour (c);
             g.fillRect (1, y + 1, juce::roundToInt ((w - 2) * juce::jlimit (0.0f, 1.0f, norm)), 8);
         };
         const float th = engine.duckThreshDb.load();
-        bar (13, (shownV + 70.0f) / 70.0f, shownV > th ? Colours::ducker : juce::Colour (0xff6a6c70));
+        bar (13, (shownV + 70.0f) / 70.0f, shownV > th ? Colours::ducker : juce::Colour (0xff5a5a5f));
         g.setColour (juce::Colours::white);
         const int tx = juce::roundToInt ((w - 2) * juce::jlimit (0.0f, 1.0f, (th + 70.0f) / 70.0f));
         g.fillRect (tx, 11, 2, 14);
@@ -136,12 +136,12 @@ private:
 
 static void styleMode (Btn& b)
 {
-    b.offColour = juce::Colour (0xff121213);
-    b.onColour = juce::Colour (0xff0c2a3e);
-    b.border = juce::Colour (0xff5a5c60);
+    b.offColour = juce::Colour (0xff0c0c0e);
+    b.onColour = juce::Colour (0xff1a2350);
+    b.border = juce::Colour (0xff47474c);
     b.onBorder = Colours::accent;
     b.onText = Colours::accent;
-    b.textColour = juce::Colour (0xffd8dadd);
+    b.textColour = juce::Colour (0xffd8d8dc);
     b.bold = false;
     b.fontSize = 17.0f;
     b.corner = 2.0f;
@@ -535,14 +535,14 @@ void OverviewPage::refresh()
     {
         const bool okPc = host.engine.soloMonitor.isOpen();
         soloOutBtn.setButtonText (okPc ? "OUT: FONE PC" : "OUT: FONE PC (ERRO)");
-        soloOutBtn.textColour = okPc ? juce::Colour (0xffd8dadd) : Colours::warn;
+        soloOutBtn.textColour = okPc ? juce::Colour (0xffd8d8dc) : Colours::warn;
         soloOutBtn.setTooltip (okPc ? "Solo saindo em: "_t + host.engine.soloMonitor.getOpenName()
                                     : "Não abriu "_t + host.settings.soloDevice + ": " + host.soloDeviceError);
     }
     else
     {
         soloOutBtn.setButtonText (so.isValid() ? "OUT " + so.toString() : juce::String ("OUT: -"));
-        soloOutBtn.textColour = so.isValid() ? juce::Colour (0xffd8dadd) : Colours::warn;
+        soloOutBtn.textColour = so.isValid() ? juce::Colour (0xffd8d8dc) : Colours::warn;
         soloOutBtn.setTooltip ("Onde você escuta o SOLO: fone do computador ou uma saída da interface"_t);
     }
     soloPflBtn.setButtonText (host.settings.soloPfl ? "PFL (antes)" : "AFL (depois)");
@@ -596,29 +596,29 @@ void OverviewPage::tick()
 
 void OverviewPage::paint (juce::Graphics& g)
 {
-    g.setColour (juce::Colour (0xff1a1a1b));
-    g.fillRect (0, 0, leftW, getHeight());
-    g.setColour (juce::Colour (0xff2e3033));
-    g.drawRect (0, 0, leftW, getHeight(), 1);
-    g.setColour (juce::Colour (0xffc9cbcf));
+    g.setColour (juce::Colour (0xff121214));
+    fillCard (g, 0, 0, leftW, getHeight());
+    g.setColour (juce::Colour (0xff222224));
+    drawCard (g, 0, 0, leftW, getHeight());
+    g.setColour (juce::Colour (0xffc8c8cc));
     g.setFont (uiFont (15.0f));
     g.drawText ("MODE", 0, 10, leftW, 18, juce::Justification::centred);
     g.drawText ("LAYERS", 0, 518 + juce::jmax (0, getHeight() - 945), leftW, 18, juce::Justification::centred);
     if (mode == 4)
     {
-        g.setColour (juce::Colour (0xff9a9ca0));
+        g.setColour (juce::Colour (0xff97979c));
         g.setFont (uiFont (11.0f));
         g.drawFittedText (afbInfo, 10, 362, leftW - 20, 30, juce::Justification::centred, 2);
     }
     if (mode == 5)
     {
-        g.setColour (juce::Colour (0xff9a9ca0));
+        g.setColour (juce::Colour (0xff97979c));
         g.setFont (uiFont (11.0f));
         g.drawFittedText (bandInfo, 10, 344, leftW - 20, 48, juce::Justification::centred, 3);
     }
     if (mode == 3)
     {
-        g.setColour (juce::Colour (0xff9a9ca0));
+        g.setColour (juce::Colour (0xff97979c));
         g.setFont (uiFont (10.0f));
         g.drawFittedText ("Ctrl+clique soma\nvários racks"_t, 10, 372, leftW - 20, 28, juce::Justification::centred, 2);
     }

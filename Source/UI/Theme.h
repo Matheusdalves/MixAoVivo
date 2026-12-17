@@ -8,32 +8,33 @@
 namespace mav
 {
 
-/** Cores do Mix Ao Vivo (visual escuro de rack de show). */
+/** Cores do Mix Ao Vivo (visual black: fundo quase preto, cartões arredondados, contornos coloridos). */
 namespace Colours
 {
-    inline const juce::Colour background { 0xff0e0f11 };
-    inline const juce::Colour panel      { 0xff17181b };
-    inline const juce::Colour panelLight { 0xff1f2125 };
-    inline const juce::Colour strip      { 0xff1b1c20 };
-    inline const juce::Colour stripEdge  { 0xff2a2c31 };
-    inline const juce::Colour control    { 0xff2a2c31 };
-    inline const juce::Colour controlHi  { 0xff36393f };
-    inline const juce::Colour text       { 0xffe4e6ea };
-    inline const juce::Colour textDim    { 0xff8b9099 };
-    inline const juce::Colour accent     { 0xff1ea7e1 }; // azul ativo
-    inline const juce::Colour on         { 0xff35c759 }; // verde ON
-    inline const juce::Colour mute       { 0xffe0393e }; // vermelho mute
-    inline const juce::Colour warn       { 0xffe8a33d };
-    inline const juce::Colour safe       { 0xffe8c547 };
-    inline const juce::Colour meterLow   { 0xff35c759 };
-    inline const juce::Colour meterMid   { 0xffe8c547 };
-    inline const juce::Colour meterHigh  { 0xffe0393e };
-    inline const juce::Colour pluginSlot { 0xff25272c };
-    inline const juce::Colour automix    { 0xff9b6bd6 };
-    inline const juce::Colour ducker     { 0xffe8892b }; // laranja
-    inline const juce::Colour solo       { 0xffe6c229 }; // amarelo
-    inline const juce::Colour antimic    { 0xffe0503c }; // vermelho
-    inline const juce::Colour bandauto   { 0xff2fb5a5 }; // verde-água
+    inline const juce::Colour background { 0xff070708 };
+    inline const juce::Colour panel      { 0xff0f0f12 };
+    inline const juce::Colour panelLight { 0xff16161a };
+    inline const juce::Colour strip      { 0xff0f0f12 };
+    inline const juce::Colour stripEdge  { 0xff1f1f25 };
+    inline const juce::Colour control    { 0xff16161a };
+    inline const juce::Colour controlHi  { 0xff26262d };
+    inline const juce::Colour text       { 0xffececf1 };
+    inline const juce::Colour textDim    { 0xff8b8b96 };
+    inline const juce::Colour accent     { 0xff4f7dff }; // azul ativo
+    inline const juce::Colour on         { 0xff3ddc84 }; // verde ON
+    inline const juce::Colour mute       { 0xffff4d5e }; // vermelho mute
+    inline const juce::Colour warn       { 0xfff5a742 };
+    inline const juce::Colour safe       { 0xfff5c542 };
+    inline const juce::Colour meterLow   { 0xff3ddc84 };
+    inline const juce::Colour meterMid   { 0xfff5c542 };
+    inline const juce::Colour meterHigh  { 0xffff4d5e };
+    inline const juce::Colour pluginSlot { 0xff141418 };
+    inline const juce::Colour automix    { 0xff8b6cff };
+    inline const juce::Colour ducker     { 0xffff9f2e }; // laranja
+    inline const juce::Colour solo       { 0xfff5c542 }; // amarelo
+    inline const juce::Colour antimic    { 0xffff4d5e }; // vermelho
+    inline const juce::Colour bandauto   { 0xff2fd4bf }; // verde-água
+    inline const juce::Colour edgeSoft   { 0xff26262d }; // contorno dos botões
 }
 
 inline juce::Font uiFont (float size, bool bold = false)
