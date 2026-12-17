@@ -217,6 +217,25 @@ main{flex:1;min-height:0;position:relative}
 #pop label small{color:var(--dim);margin-left:auto;font-size:11px}
 #pop input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent)}
 #msg{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--mute);color:#fff;padding:10px 16px;border-radius:3px;font-weight:700;display:none;z-index:30;max-width:90%;text-align:center}
+/* ---- ajustes do plugin ---- */
+.pm-q{width:100%;padding:9px 10px;background:#000;border:1px solid #3a3d44;color:var(--txt);border-radius:3px;font-size:15px;flex:none}
+.pm-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:4px;align-content:start;overflow-y:auto;flex:1;min-height:0;-webkit-overflow-scrolling:touch}
+.pm{background:#1b1c20;border:1px solid #26282d;border-radius:2px;padding:6px 8px;display:flex;flex-direction:column;gap:5px}
+.pm-h{display:flex;justify-content:space-between;gap:8px;font-size:13px}
+.pm-n{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pm-t{color:var(--accent);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pm-s{position:relative;height:30px;background:#0b0b0d;border:1px solid #2c2e34;border-radius:3px;touch-action:none;cursor:ew-resize}
+.pm-s i{position:absolute;left:0;top:0;bottom:0;background:#1e5f80;border-radius:2px 0 0 2px}
+.pm-s b{position:absolute;top:2px;bottom:2px;width:8px;background:linear-gradient(#e9ebef,#9ea3ab);border-radius:2px}
+.pm-s.drag b{background:#fff}
+.locked .pm-s{pointer-events:none;opacity:.6}
+#rkPm{display:none;flex:1;min-height:0;flex-direction:column;gap:8px}
+#rkPm .pmhead{display:flex;align-items:center;gap:10px}
+#rkPm .pmhead b{flex:1;font-size:16px;color:var(--accent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#rkPm .pmhead button{height:34px;padding:0 14px}
+#pmBox2{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px}
+.card.cur{border-color:var(--warn)}
+.card .cb .aj{width:auto;padding:0 10px;margin-left:auto;color:var(--accent);border-color:var(--accent)}
 @media (max-width:1250px){ #rackbox{width:250px} #rName{font-size:15px} #snapbox{width:300px} #snapName{font-size:13px} #snapName b{font-size:17px} #statbox{width:175px} #statbox .trow button{font-size:10px;padding:0 2px} #tabs button{font-size:11px} #shMid{width:360px} }
 @media (max-width:950px){ #top{flex-wrap:wrap} #tabs{order:9;flex-basis:100%;height:34px} #shLeft{display:none} }
 </style>
@@ -287,7 +306,8 @@ main{flex:1;min-height:0;position:relative}
           <div class="tt" style="margin-top:4px">SOLO</div><div class="row"><button class="ols" id="rkSolo">SOLO</button></div></div>
         <div class="tool"><div class="tt">ANTI-MIC</div><div class="row"><button class="olf" data-af="0">OFF</button><button class="olf" data-af="1">LIVE</button><button class="olf" data-af="2">FIXO</button></div></div>
       </div>
-      <div class="hint">IN liga e desliga cada plugin (bypass). Os ajustes de cada plugin abrem só no computador.<br>Nome do rack: segurar muda o nome. Clique direito ou OPÇÕES: menu do rack.</div>
+      <div class="hint" id="rkHint">IN liga e desliga cada plugin (bypass). AJUSTES abre os parâmetros do plugin aqui.<br>Nome do rack: segurar muda o nome. Clique direito ou OPÇÕES: menu do rack.</div>
+      <div id="rkPm"><div class="pmhead"><b id="pmTitle"></b><button class="ol" id="pmByp">IN</button><button class="ol" id="pmClose">FECHAR</button></div><div id="pmBox2"></div></div>
     </div>
     <div class="col" id="rkOut">
       <h3>OUTPUT</h3>
@@ -544,6 +564,7 @@ function nameGestures(el, rackOf, dblOpens){
 
 /* ---- navegação ---- */
 function goPage(p){
+  if(p!=="prack" && pmSlot>=0) closePluginPanel();
   page=p;
   document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("sel",x.dataset.p===p));
   document.querySelectorAll(".page").forEach(x=>x.classList.toggle("sel",x.id===p));
@@ -679,14 +700,16 @@ function buildRackPage(){
     $("rkMenu").onclick=e=>{ if(sel>=0) rackMenu(sel, ...below(e)); };
     nameGestures($("rkHead").querySelector(".t"), ()=>sel, false);
   }
+  closePluginPanel();
   const r=rackById(sel); const box=$("rkSlots");
   box.innerHTML="";
   if(!r) return;
   for(let k=0;k<8;k++){
     const c=document.createElement("div"); c.className="card"+(r.p[k]?"":" empty"); c.dataset.s=k;
-    c.innerHTML='<div class="ch"><span></span></div><div class="cb"><button class="ol">IN</button><span class="ty">VST3</span></div>';
+    c.innerHTML='<div class="ch"><span></span></div><div class="cb"><button class="ol byp">IN</button><button class="ol aj">AJUSTES</button></div>';
     c.querySelector(".ch span").textContent=r.p[k]||"ADD PLUGIN";
-    if(r.p[k]) c.querySelector("button").onclick=()=>{ if(locked()) return lockMsg(); const x=rackById(sel); if(x) cmd({a:"bypass",r:sel,s:k,v:x.pb[k]?0:1}); };
+    if(r.p[k]){ c.querySelector(".byp").onclick=()=>{ if(locked()) return lockMsg(); const x=rackById(sel); if(x) cmd({a:"bypass",r:sel,s:k,v:x.pb[k]?0:1}); };
+      c.querySelector(".aj").onclick=()=>openPluginPanel(k); c.querySelector(".ch").onclick=()=>openPluginPanel(k); c.querySelector(".ch").style.cursor="pointer"; }
     box.appendChild(c);
   }
 }
@@ -704,10 +727,73 @@ function updateRackPage(){
   document.querySelectorAll("#rkMid [data-af]").forEach(b=>b.classList.toggle("sel", r.af===+b.dataset.af));
   syncKnob($("rkIk"), r.in); syncKnob($("rkOk"), r.out);
   setMeter($("rkImt"), r.ipk); setMeter($("rkOmt"), r.pk);
-  $("rkSlots").querySelectorAll(".card:not(.empty)").forEach(c=>{ const k=+c.dataset.s, b=c.querySelector("button");
-    const by=!!r.pb[k]; b.classList.toggle("sel", !by); c.style.opacity = r.on ? "" : ".6"; b.disabled=S.locked; });
-  document.querySelectorAll("#prack button:not(.ols)").forEach(b=>{ if(!b.closest(".card")) b.disabled=S.locked; });
+  $("rkSlots").querySelectorAll(".card:not(.empty)").forEach(c=>{ const k=+c.dataset.s, b=c.querySelector(".byp");
+    const by=!!r.pb[k]; b.classList.toggle("sel", !by); c.classList.toggle("cur", k===pmSlot); c.style.opacity = r.on ? "" : ".6"; b.disabled=S.locked; });
+  document.querySelectorAll("#prack button:not(.ols):not(#pmClose)").forEach(b=>{ if(!b.closest(".card")) b.disabled=S.locked; });
 }
+
+/* ---- ajustes do plugin (parâmetros): o PC manda a lista, o aparelho mexe como se fosse a janela do plugin ---- */
+const PR = {r:-1, s:-1, data:null, drag:{}, timer:null, filter:"", sig:"", box:null};
+function openParams(r, s, box){
+  PR.r=r; PR.s=s; PR.box=box; PR.data=null; PR.filter=""; PR.sig="";
+  box.innerHTML='<input class="pm-q" type="search" placeholder="Procurar parâmetro (ex.: gain, freq, threshold)"><div class="pm-list"><div class="hint">Carregando os parâmetros...</div></div>';
+  box.querySelector(".pm-q").oninput=e=>{ PR.filter=e.target.value.toLowerCase().trim(); PR.sig=""; drawParams(); };
+  clearTimeout(PR.timer); pollParams();
+}
+function closeParams(){ PR.r=-1; clearTimeout(PR.timer); }
+async function pollParams(){
+  if(PR.r<0) return;
+  const r=PR.r, s=PR.s;
+  try{
+    const res=await fetch("/api/params?k="+encodeURIComponent(K)+"&r="+r+"&s="+s,{cache:"no-store"});
+    if(PR.r!==r||PR.s!==s) return;
+    if(res.ok){ PR.data=await res.json(); drawParams(); }
+    else if(res.status===404){ PR.data={p:[],gone:true}; drawParams(); }
+  }catch(e){}
+  if(PR.r===r && PR.s===s) PR.timer=setTimeout(pollParams, 400);
+}
+function drawParams(){
+  if(!PR.box || !PR.data) return;
+  const list=PR.box.querySelector(".pm-list"), d=PR.data;
+  if(d.gone){ list.innerHTML='<div class="hint">Não há plugin neste slot agora.</div>'; PR.sig=""; return; }
+  const items=d.p.filter(p=>!PR.filter||p.n.toLowerCase().indexOf(PR.filter)>=0);
+  const sg=items.map(p=>p.i).join(",");
+  if(PR.sig!==sg){ PR.sig=sg; list.innerHTML = items.length ? "" : '<div class="hint">Nenhum parâmetro'+(PR.filter?' com esse nome':'')+'.</div>';
+    for(const p of items){ const row=document.createElement("div"); row.className="pm"; row.dataset.i=p.i;
+      row.innerHTML='<div class="pm-h"><span class="pm-n"></span><span class="pm-t"></span></div><div class="pm-s"><i></i><b></b></div>';
+      row.querySelector(".pm-n").textContent=p.n; makeParamSlider(row.querySelector(".pm-s"), p); list.appendChild(row); } }
+  const now=Date.now();
+  for(const p of items){ const row=list.querySelector('[data-i="'+p.i+'"]'); if(!row) continue;
+    if(!(PR.drag[p.i]>now)){ setParam(row.querySelector(".pm-s"), p.v); row.querySelector(".pm-t").textContent=p.t; } }
+  if(PR.onInfo) PR.onInfo(d);
+}
+function setParam(el,v){ el._v=v; el.querySelector("i").style.width=(v*100).toFixed(2)+"%"; el.querySelector("b").style.left="calc("+(v*100).toFixed(2)+"% - "+(v*8).toFixed(1)+"px)"; }
+function makeParamSlider(el,p){
+  let sv=0,sx=0,cur=0,last=0,t=null,active=false; const steps=p.st||0;
+  const snap=v=>steps>1?Math.round(v*(steps-1))/(steps-1):v;
+  const send=(force)=>{ clearTimeout(t); const go=()=>{ last=Date.now(); cmd({a:"param",r:PR.r,s:PR.s,p:p.i,v:cur.toFixed(4)}); };
+    if(force||Date.now()-last>70) go(); else t=setTimeout(go,70); };
+  el.addEventListener("pointerdown",e=>{ if(e.button>0) return; active=true; el.setPointerCapture(e.pointerId); el.classList.add("drag"); sv=el._v||0; cur=sv; sx=e.clientX; PR.drag[p.i]=Infinity; });
+  el.addEventListener("pointermove",e=>{ if(!active) return; const w=el.getBoundingClientRect().width; const n=snap(Math.min(1,Math.max(0,sv+(e.clientX-sx)/(w*(e.shiftKey?4:1))))); if(n===cur) return; cur=n; setParam(el,cur); send(false); });
+  const end=()=>{ if(!active) return; active=false; el.classList.remove("drag"); if(cur!==sv) send(true); PR.drag[p.i]=Date.now()+900; };
+  el.addEventListener("pointerup",end); el.addEventListener("pointercancel",end);
+}
+
+let pmSlot=-1;
+function openPluginPanel(k){
+  const r=rackById(sel); if(!r||!r.p[k]) return;
+  pmSlot=k; $("pmTitle").textContent=(k+1)+". "+r.p[k];
+  document.querySelector("#rkMid .tools").style.display="none"; $("rkHint").style.display="none"; $("rkPm").style.display="flex";
+  PR.onInfo=d=>{ const b=$("pmByp"); b.classList.toggle("sel",!d.b); b.textContent=d.b?"BYPASS":"IN"; b.disabled=locked(); };
+  $("pmByp").onclick=()=>{ if(PR.data) cmd({a:"bypass",r:sel,s:k,v:PR.data.b?0:1}); };
+  openParams(sel, k, $("pmBox2"));
+  render();
+}
+function closePluginPanel(){
+  pmSlot=-1; closeParams(); $("rkPm").style.display="none";
+  document.querySelector("#rkMid .tools").style.display=""; $("rkHint").style.display="";
+}
+$("pmClose").onclick=()=>{ closePluginPanel(); render(); };
 
 /* ---- SHOW ---- */
 function renderShow(){

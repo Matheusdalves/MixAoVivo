@@ -207,6 +207,20 @@ void PhoneRemote::handle (juce::StreamingSocket& s)
         sendText (s, 200, "application/json; charset=utf-8", json);
         return;
     }
+    if (path == "/api/params")   // parâmetros de um plugin (tela RACK do aparelho), lidos na thread de mensagens
+    {
+        const int r = q["r"].getIntValue(), sl = q["s"].getIntValue();
+        auto done = std::make_shared<juce::WaitableEvent>();
+        auto result = std::make_shared<juce::String>();
+        juce::MessageManager::callAsync ([w = self, r, sl, done, result]
+        {
+            if (auto* rem = w.get()) *result = rem->buildParams (r, sl);
+            done->signal();
+        });
+        if (! done->wait (1500) || result->isEmpty()) { sendText (s, 404, "application/json", "{\"erro\":\"plugin\"}"); return; }
+        sendText (s, 200, "application/json; charset=utf-8", *result);
+        return;
+    }
     if (path == "/api/cmd")
     {
         juce::MessageManager::callAsync ([w = self, q] { if (auto* r = w.get()) r->command (q); });
@@ -340,6 +354,38 @@ juce::String PhoneRemote::buildState (bool full) const
 }
 
 //==============================================================================
+juce::String PhoneRemote::buildParams (int rack, int slot) const
+{
+    if (! juce::isPositiveAndBelow (rack, maxRacks) || ! juce::isPositiveAndBelow (slot, slotsPerRack)) return {};
+    auto* sl = host.engine.getRack (rack).owned[slot].get();
+    if (sl == nullptr || sl->instance == nullptr) return {};
+
+    auto* root = new juce::DynamicObject();
+    juce::var rootVar (root);
+    root->setProperty ("r", rack);
+    root->setProperty ("s", slot);
+    root->setProperty ("n", sl->getName());
+    root->setProperty ("b", sl->bypassed.load());
+    juce::Array<juce::var> list;
+    const auto& ps = sl->instance->getParameters();
+    for (int k = 0; k < ps.size() && list.size() < 400; ++k)
+    {
+        auto* p = ps[k];
+        const auto name = p->getName (40);
+        if (name.isEmpty() || name.startsWithIgnoreCase ("MIDI CC") || ! p->isAutomatable()) continue;   // VST3 traz centenas de "MIDI CC"
+        auto* o = new juce::DynamicObject();
+        o->setProperty ("i", k);
+        o->setProperty ("n", name);
+        o->setProperty ("v", std::round ((double) p->getValue() * 10000.0) / 10000.0);
+        o->setProperty ("t", (p->getCurrentValueAsText() + " " + p->getLabel()).trim().substring (0, 24));
+        const int steps = p->isBoolean() ? 2 : p->getNumSteps();
+        if (steps > 1 && steps <= 64) o->setProperty ("st", steps);
+        list.add (juce::var (o));
+    }
+    root->setProperty ("p", list);
+    return juce::JSON::toString (rootVar, true);
+}
+
 void PhoneRemote::command (const juce::StringPairArray& q)
 {
     auto& e = host.engine;
@@ -425,6 +471,20 @@ void PhoneRemote::command (const juce::StringPairArray& q)
         show.pasteRack (rack, items);
     }
     else if (a == "clear" && validRack) { e.clearRack (rack); e.clearLiveTools (rack); show.touch(); }
+    else if (a == "param" && validRack)   // ajuste de um parâmetro do plugin (igual a mexer na janela do plugin)
+    {
+        const int slot = q["s"].getIntValue(), k = q["p"].getIntValue();
+        if (! juce::isPositiveAndBelow (slot, slotsPerRack)) return;
+        auto* sl = e.getRack (rack).owned[slot].get();
+        if (sl == nullptr || sl->instance == nullptr) return;
+        const auto& ps = sl->instance->getParameters();
+        if (! juce::isPositiveAndBelow (k, ps.size())) return;
+        auto* p = ps[k];
+        p->beginChangeGesture();
+        p->setValueNotifyingHost (juce::jlimit (0.0f, 1.0f, v.getFloatValue()));
+        p->endChangeGesture();
+        return;   // o Show marca "editado" e copia para os racks do Link Group sozinho
+    }
     else if (a == "tap")                { show.tapTempo(); show.markDirty(); }
     else if (a == "bpm")                { e.setBpm (v.getDoubleValue()); show.markDirty(); }
     else if (a == "store" || a == "storenew" || a == "undo")

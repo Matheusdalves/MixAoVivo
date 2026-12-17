@@ -159,6 +159,47 @@ button.lockb.sel{background:#3a2512;border-color:var(--warn);color:var(--warn)}
 #learn.sel{background:#3a2512;border-color:var(--warn);color:var(--warn)}
 .brow .cl{border-radius:0}
 #fullb{border-radius:3px}
+/* ---- tela RACK do celular ---- */
+#prk{padding:6px;gap:6px}
+.rk-top{display:flex;align-items:center;gap:8px;flex:none}
+.rk-top button{padding:10px 12px;background:#0b0b0d;border:1px solid #6b7078;flex:none}
+#rkName{flex:1;min-width:0;display:flex;align-items:center;gap:8px;font-size:17px;font-weight:700;text-transform:uppercase;white-space:nowrap;overflow:hidden}
+#rkName i{width:5px;height:26px;flex:none}
+#rkName span{overflow:hidden;text-overflow:ellipsis}
+#rkMain{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px;overflow-y:auto}
+.rk-btns{display:flex;gap:6px}
+.rk-btns button{flex:1;padding:12px 0}
+.rk-gg{background:#1b1c20;border:1px solid #26282d;border-radius:2px;padding:6px 8px;display:flex;flex-direction:column;gap:5px}
+.rk-g{display:flex;justify-content:space-between;font-size:12px;color:var(--dim);font-weight:700}
+.rk-g .db{color:var(--txt)}
+.rk-gg .fader{flex:none;height:46px}
+.rk-pl{display:flex;align-items:center;gap:8px;background:#1b1c20;border:1px solid #26282d;border-radius:2px;padding:6px 8px}
+.rk-pl .n{color:var(--dim);width:14px;text-align:center}
+.rk-pl .t{flex:1;min-width:0;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rk-pl.empty .t{color:#555;font-weight:400}
+.rk-pl button{padding:10px 0;width:76px;background:#0b0b0d;border:1px solid #6b7078;flex:none}
+.rk-pl button.byp.sel{background:#102a3a;border-color:var(--accent);color:var(--accent)}
+.rk-pl button.aj{color:var(--accent);border-color:var(--accent);width:96px;white-space:nowrap}
+.rk-sec{font-size:11px;color:var(--dim);font-weight:700;margin-top:4px}
+#rkParams{flex:1;min-height:0;flex-direction:column;gap:6px}
+#pmName{flex:1;min-width:0;font-size:15px;font-weight:700;color:var(--accent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pmBox{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px}
+body.land #rkMain{display:grid;grid-template-columns:minmax(240px,1fr) 1.4fr;align-content:start;gap:6px}
+body.land #rkMain .rk-col{display:flex;flex-direction:column;gap:6px;min-width:0}
+.hint{color:var(--dim);text-align:center;padding:16px}
+/* ---- ajustes do plugin ---- */
+.pm-q{width:100%;padding:9px 10px;background:#000;border:1px solid #3a3d44;color:var(--txt);border-radius:3px;font-size:15px;flex:none}
+.pm-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:4px;align-content:start;overflow-y:auto;flex:1;min-height:0;-webkit-overflow-scrolling:touch}
+.pm{background:#1b1c20;border:1px solid #26282d;border-radius:2px;padding:6px 8px;display:flex;flex-direction:column;gap:5px}
+.pm-h{display:flex;justify-content:space-between;gap:8px;font-size:13px}
+.pm-n{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pm-t{color:var(--accent);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pm-s{position:relative;height:30px;background:#0b0b0d;border:1px solid #2c2e34;border-radius:3px;touch-action:none;cursor:ew-resize}
+.pm-s i{position:absolute;left:0;top:0;bottom:0;background:#1e5f80;border-radius:2px 0 0 2px}
+.pm-s b{position:absolute;top:2px;bottom:2px;width:8px;background:linear-gradient(#e9ebef,#9ea3ab);border-radius:2px}
+.pm-s.drag b{background:#fff}
+.locked .pm-s{pointer-events:none;opacity:.6}
+
 /* ---- celular deitado: mesa com 8 canais por vez e as camadas do lado ---- */
 #rotate{display:none;margin:0 6px 6px;padding:8px 10px;background:#102a3a;border:1px solid var(--accent);color:var(--accent);border-radius:3px;font-weight:700;font-size:13px;text-align:center}
 .rowsmode #rotate{display:block}
@@ -232,6 +273,11 @@ body.land #side{display:flex;flex-direction:column;gap:4px;width:104px;flex:none
     </div>
     <div id="snaps"></div>
   </section>
+  <section id="prk" class="page">
+    <div class="rk-top"><button id="rkBack">&#8249; VOLTAR</button><div id="rkName"><i></i><span></span></div><button id="pmBack" style="display:none">&#8249; PLUGINS</button></div>
+    <div id="rkMain"></div>
+    <div id="rkParams" style="display:none"><div class="rk-top"><div id="pmName"></div><button id="pmByp" class="onb">IN</button></div><div id="pmBox"></div></div>
+  </section>
   <section id="pband" class="page">
     <div class="bandtop">
       <button id="bandOn">AUTO</button>
@@ -267,6 +313,7 @@ function cmd(p){
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
   document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("sel",x===b));
   document.querySelectorAll(".page").forEach(p=>p.classList.toggle("sel",p.id===b.dataset.p));
+  rk=-1; closeParams();
   if (b.dataset.p==="pmix") { layout=""; render(); }
 });
 $("fOut").onclick=()=>setMode("out");
@@ -285,22 +332,23 @@ $("learn").onclick=()=>{
 };
 
 /* ---- fader de toque: arrasto relativo (tocar sem arrastar não muda nada) ---- */
-function makeFader(el, rack){
+function makeFader(el, rack, act){
+  const key = act ? act+rack : rack;
   el.innerHTML='<div class="tr"></div><div class="fl"></div><div class="zero"></div><div class="th"></div>';
   let startPos=0, startCoord=0, cur=0, lastSend=0, sendTimer=null, lastTap=0;
   const vert=()=>el.classList.contains("v");
   const len=()=>{ const r=el.getBoundingClientRect(); return (vert()?r.height:r.width)-28; };
   const send=(force)=>{
     const now=Date.now(); clearTimeout(sendTimer);
-    const go=()=>{ lastSend=Date.now(); cmd({a:faderMode,r:rack,v:pos2db(cur).toFixed(1)}); };
+    const go=()=>{ lastSend=Date.now(); cmd({a:act||faderMode,r:rack,v:pos2db(cur).toFixed(1)}); };
     if(force||now-lastSend>70) go(); else sendTimer=setTimeout(go,70-(now-lastSend));
   };
   el.addEventListener("pointerdown",e=>{
     const now=Date.now();
-    if(now-lastTap<300){ cur=db2pos(0); setFader(el,0); send(true); dragging[rack]=now+800; lastTap=0; return; } // toque duplo = 0 dB
+    if(now-lastTap<300){ cur=db2pos(0); setFader(el,0); send(true); dragging[key]=now+800; lastTap=0; return; } // toque duplo = 0 dB
     lastTap=now;
     el.setPointerCapture(e.pointerId); el.classList.add("drag");
-    startPos=el._pos||0; cur=startPos; startCoord=vert()?e.clientY:e.clientX; dragging[rack]=Infinity;
+    startPos=el._pos||0; cur=startPos; startCoord=vert()?e.clientY:e.clientX; dragging[key]=Infinity;
   });
   el.addEventListener("pointermove",e=>{
     if(!el.classList.contains("drag")) return;
@@ -309,7 +357,7 @@ function makeFader(el, rack){
     setFader(el,pos2db(cur),cur);
     if(Math.abs(d)>0.002) send(false);
   });
-  const end=e=>{ if(!el.classList.contains("drag")) return; el.classList.remove("drag"); if(cur!==startPos) send(true); dragging[rack]=Date.now()+800; };
+  const end=e=>{ if(!el.classList.contains("drag")) return; el.classList.remove("drag"); if(cur!==startPos) send(true); dragging[key]=Date.now()+800; };
   el.addEventListener("pointerup",end); el.addEventListener("pointercancel",end);
 }
 function setFader(el, db, p){
@@ -344,6 +392,8 @@ function buildMix(){
       d.querySelector(".onb").onclick=()=>{ const x=rackById(r.i); if(x) cmd({a:"on",r:r.i,v:x.on?0:1}); };
     }
     d.querySelector(".nm").textContent=r.n;
+    d.querySelector(".nm").onclick=()=>openRackPage(r.i);
+    d.querySelector(".nm").style.cursor="pointer";
     if(rows) d.querySelector(".cl").style.background=r.c; else d.querySelector(".nm").style.borderBottomColor=r.c;
     d.querySelector(".mute").onclick=()=>{ const x=rackById(r.i); if(x) cmd({a:"mute",r:r.i,v:x.m?0:1}); };
     d.querySelector(".solo").onclick=()=>cmd({a:"solo",r:r.i,add:soloAdd?1:0});
@@ -352,6 +402,106 @@ function buildMix(){
   }
 }
 function rackById(i){ return S && S.racks.find(x=>x.i===i); }
+/* ---- ajustes do plugin (parâmetros): o PC manda a lista, o aparelho mexe como se fosse a janela do plugin ---- */
+const PR = {r:-1, s:-1, data:null, drag:{}, timer:null, filter:"", sig:"", box:null};
+function openParams(r, s, box){
+  PR.r=r; PR.s=s; PR.box=box; PR.data=null; PR.filter=""; PR.sig="";
+  box.innerHTML='<input class="pm-q" type="search" placeholder="Procurar parâmetro (ex.: gain, freq, threshold)"><div class="pm-list"><div class="hint">Carregando os parâmetros...</div></div>';
+  box.querySelector(".pm-q").oninput=e=>{ PR.filter=e.target.value.toLowerCase().trim(); PR.sig=""; drawParams(); };
+  clearTimeout(PR.timer); pollParams();
+}
+function closeParams(){ PR.r=-1; clearTimeout(PR.timer); }
+async function pollParams(){
+  if(PR.r<0) return;
+  const r=PR.r, s=PR.s;
+  try{
+    const res=await fetch("/api/params?k="+encodeURIComponent(K)+"&r="+r+"&s="+s,{cache:"no-store"});
+    if(PR.r!==r||PR.s!==s) return;
+    if(res.ok){ PR.data=await res.json(); drawParams(); }
+    else if(res.status===404){ PR.data={p:[],gone:true}; drawParams(); }
+  }catch(e){}
+  if(PR.r===r && PR.s===s) PR.timer=setTimeout(pollParams, 400);
+}
+function drawParams(){
+  if(!PR.box || !PR.data) return;
+  const list=PR.box.querySelector(".pm-list"), d=PR.data;
+  if(d.gone){ list.innerHTML='<div class="hint">Não há plugin neste slot agora.</div>'; PR.sig=""; return; }
+  const items=d.p.filter(p=>!PR.filter||p.n.toLowerCase().indexOf(PR.filter)>=0);
+  const sg=items.map(p=>p.i).join(",");
+  if(PR.sig!==sg){ PR.sig=sg; list.innerHTML = items.length ? "" : '<div class="hint">Nenhum parâmetro'+(PR.filter?' com esse nome':'')+'.</div>';
+    for(const p of items){ const row=document.createElement("div"); row.className="pm"; row.dataset.i=p.i;
+      row.innerHTML='<div class="pm-h"><span class="pm-n"></span><span class="pm-t"></span></div><div class="pm-s"><i></i><b></b></div>';
+      row.querySelector(".pm-n").textContent=p.n; makeParamSlider(row.querySelector(".pm-s"), p); list.appendChild(row); } }
+  const now=Date.now();
+  for(const p of items){ const row=list.querySelector('[data-i="'+p.i+'"]'); if(!row) continue;
+    if(!(PR.drag[p.i]>now)){ setParam(row.querySelector(".pm-s"), p.v); row.querySelector(".pm-t").textContent=p.t; } }
+  if(PR.onInfo) PR.onInfo(d);
+}
+function setParam(el,v){ el._v=v; el.querySelector("i").style.width=(v*100).toFixed(2)+"%"; el.querySelector("b").style.left="calc("+(v*100).toFixed(2)+"% - "+(v*8).toFixed(1)+"px)"; }
+function makeParamSlider(el,p){
+  let sv=0,sx=0,cur=0,last=0,t=null,active=false; const steps=p.st||0;
+  const snap=v=>steps>1?Math.round(v*(steps-1))/(steps-1):v;
+  const send=(force)=>{ clearTimeout(t); const go=()=>{ last=Date.now(); cmd({a:"param",r:PR.r,s:PR.s,p:p.i,v:cur.toFixed(4)}); };
+    if(force||Date.now()-last>70) go(); else t=setTimeout(go,70); };
+  el.addEventListener("pointerdown",e=>{ if(e.button>0) return; active=true; el.setPointerCapture(e.pointerId); el.classList.add("drag"); sv=el._v||0; cur=sv; sx=e.clientX; PR.drag[p.i]=Infinity; });
+  el.addEventListener("pointermove",e=>{ if(!active) return; const w=el.getBoundingClientRect().width; const n=snap(Math.min(1,Math.max(0,sv+(e.clientX-sx)/(w*(e.shiftKey?4:1))))); if(n===cur) return; cur=n; setParam(el,cur); send(false); });
+  const end=()=>{ if(!active) return; active=false; el.classList.remove("drag"); if(cur!==sv) send(true); PR.drag[p.i]=Date.now()+900; };
+  el.addEventListener("pointerup",end); el.addEventListener("pointercancel",end);
+}
+
+/* ---- tela RACK do celular: toque no nome do canal ---- */
+let rk=-1, lastPage="pmix";
+function showPage(id){ document.querySelectorAll(".page").forEach(p=>p.classList.toggle("sel",p.id===id)); }
+function openRackPage(i){
+  rk=i; lastPage=document.querySelector(".page.sel").id; closeParams();
+  $("rkParams").style.display="none"; $("rkMain").style.display=""; $("pmBack").style.display="none"; $("rkBack").style.display="";
+  const m=$("rkMain");
+  m.innerHTML='<div class="rk-col"><div class="rk-btns"><button class="onb" id="rkOn">ON</button><button class="mute" id="rkMute">MUTE</button><button class="solo" id="rkSolo">SOLO</button></div>'+
+    '<div class="rk-gg" data-r="'+i+'" id="rkIn"><div class="rk-g"><span>ENTRADA (IN)</span><b class="db"></b></div><div class="fader h"></div></div>'+
+    '<div class="rk-gg" data-r="'+i+'" id="rkOut"><div class="rk-g"><span>SAÍDA (OUT)</span><b class="db"></b></div><div class="fader h"></div></div></div>'+
+    '<div class="rk-col"><div class="rk-sec">PLUGINS</div><div id="rkPl"></div></div>';
+  makeFader($("rkIn").querySelector(".fader"), i, "in");
+  makeFader($("rkOut").querySelector(".fader"), i, "out");
+  $("rkOn").onclick=()=>{ const x=rackById(rk); if(x) cmd({a:"on",r:rk,v:x.on?0:1}); };
+  $("rkMute").onclick=()=>{ const x=rackById(rk); if(x) cmd({a:"mute",r:rk,v:x.m?0:1}); };
+  $("rkSolo").onclick=()=>cmd({a:"solo",r:rk,add:soloAdd?1:0});
+  rkSig=""; showPage("prk"); renderRack();
+}
+let rkSig="";
+function renderRack(){
+  const r=rackById(rk); if(!r){ if(rk>=0){ rk=-1; closeParams(); showPage(lastPage); } return; }
+  $("rkName").querySelector("span").textContent=(r.i+1)+"  "+r.n; $("rkName").querySelector("i").style.background=r.c;
+  if($("rkMain").style.display==="none"){ return; }
+  $("rkOn").classList.toggle("sel",r.on); $("rkMute").classList.toggle("sel",r.m); $("rkSolo").classList.toggle("sel",r.s);
+  const now=Date.now();
+  const fi=$("rkIn").querySelector(".fader"), fo=$("rkOut").querySelector(".fader");
+  if(!(dragging["in"+rk]>now)) setFader(fi, r.in); else $("rkIn").querySelector(".db").textContent=fmt(pos2db(fi._pos||0));
+  if(!(dragging["out"+rk]>now)) setFader(fo, r.out);
+  const box=$("rkPl"), p=r.p||[], sg=p.join("|");
+  if(!S.full){ box.innerHTML='<div class="hint">Carregando...</div>'; return; }
+  if(rkSig!==sg){ rkSig=sg; box.innerHTML="";
+    for(let k=0;k<8;k++){ const d=document.createElement("div"); d.className="rk-pl"+(p[k]?"":" empty"); d.dataset.s=k;
+      d.innerHTML='<span class="n">'+(k+1)+'</span><span class="t"></span>'+(p[k]?'<button class="byp">IN</button><button class="aj">AJUSTES &#8250;</button>':'');
+      d.querySelector(".t").textContent=p[k]||"vazio";
+      if(p[k]){ d.querySelector(".byp").onclick=()=>{ const x=rackById(rk); if(x) cmd({a:"bypass",r:rk,s:k,v:x.pb[k]?0:1}); };
+                d.querySelector(".aj").onclick=()=>openPlugin(k); }
+      box.appendChild(d); } }
+  box.querySelectorAll(".rk-pl:not(.empty)").forEach(d=>{ const k=+d.dataset.s, b=d.querySelector(".byp"); const by=!!(r.pb||[])[k];
+    b.classList.toggle("sel",!by); b.textContent=by?"BYPASS":"IN"; b.disabled=S.locked; });
+  ["rkOn","rkMute"].forEach(id=>$(id).disabled=S.locked);
+  $("prk").classList.toggle("locked", !!S.locked);
+}
+function openPlugin(k){
+  const r=rackById(rk); if(!r) return;
+  $("rkMain").style.display="none"; $("rkParams").style.display="flex"; $("pmBack").style.display=""; $("rkBack").style.display="none";
+  $("pmName").textContent=(k+1)+". "+r.p[k];
+  PR.onInfo=d=>{ const b=$("pmByp"); b.classList.toggle("sel",!d.b); b.textContent=d.b?"BYPASS":"IN"; b.disabled=S&&S.locked; };
+  $("pmByp").onclick=()=>{ if(PR.data) cmd({a:"bypass",r:rk,s:k,v:PR.data.b?0:1}); };
+  openParams(rk, k, $("pmBox"));
+}
+$("rkBack").onclick=()=>{ rk=-1; closeParams(); showPage(lastPage); if(lastPage==="pmix"){ layout=""; render(); } };
+$("pmBack").onclick=()=>{ closeParams(); $("rkParams").style.display="none"; $("rkMain").style.display=""; $("pmBack").style.display="none"; $("rkBack").style.display=""; rkSig=""; renderRack(); };
+
 function buildBanks(){
   const box=$("banks"); box.innerHTML="";
   const pages=Math.max(1,Math.ceil(S.racks.length/8));
@@ -444,7 +594,7 @@ function render(){
   const s2 = want+"|"+S.racks.map(r=>r.i+r.n+r.c).join("|");
   if (s2!==sig || want!==layout){ layout=want; sig=s2; buildMix(); }
   $("empty").style.display = S.racks.length ? "none" : "block";
-  updateMix(); renderSnaps(); renderBand();
+  updateMix(); renderSnaps(); renderBand(); if(rk>=0) renderRack();
   document.querySelectorAll("#pmix .fader").forEach(f=>f.style.pointerEvents = S.locked ? "none" : "");
   document.querySelectorAll("#pmix .mute,#pmix .onb").forEach(b=>b.disabled=S.locked);
 }
@@ -453,7 +603,7 @@ window.addEventListener("resize", ()=>{ render(); });
 /* ---- pergunta o estado ao PC ---- */
 async function poll(){
   try{
-    const r = await fetch("/api/state?k="+encodeURIComponent(K), {cache:"no-store"});
+    const r = await fetch("/api/state?k="+encodeURIComponent(K)+(rk>=0?"&full=1":""), {cache:"no-store"});
     if(r.status===403){ $("dot").classList.remove("ok"); msg("Código antigo: escaneie o QR code de novo no PC (MENU > Controle pelo celular)", 4000); setTimeout(poll, 3000); return; }
     S = await r.json(); if(!S.racks){ S=null; setTimeout(poll,200); return; } failCount=0; $("dot").classList.add("ok"); render();
   }catch(e){ if(++failCount>2){ $("dot").classList.remove("ok"); } }

@@ -91,6 +91,8 @@ Na `remote.html`, celular deitado (altura <= 520) = layout "land": 8 canais por 
 A `/` passa sozinha para a completa se a tela tiver 600 px ou mais no lado menor (escolha guardada no aparelho, `mavTela`).
 `/api/state?full=1` devolve o estado completo (plugins `p`/`pb`, entradas, automix, ducker, anti-mic), montado só enquanto
 alguém usa a tela completa. Comandos novos em `PhoneRemote::command` (bypass, rename, colour, paste, store, undo...).
+Ajustes de plugin: `/api/params?k&r&s` (lista de parâmetros, `PhoneRemote::buildParams`, montada na thread de mensagens) e
+o comando `param` (r, s, p = índice, v = 0..1). No celular, tocar no nome abre a tela RACK (`#prk`); na completa, botão AJUSTES.
 Para testar a página sem o app: um servidor falso que devolve o JSON do estado basta.
 
 ## Publicar uma versão nova (atualização para os usuários)

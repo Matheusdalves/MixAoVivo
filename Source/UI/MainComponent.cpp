@@ -2031,11 +2031,25 @@ void MainComponent::runSelfTest()
                                 pr.command (q4);
                                 bypassOk = sl->bypassed.load() != b0;
                                 show.setBypass (usedRack, k, b0);
+                                // ajuste de parâmetro pela tela RACK do aparelho
+                                const auto& prm = sl->instance->getParameters();
+                                for (int pi = 0; pi < prm.size(); ++pi)
+                                    if (prm[pi]->isAutomatable() && ! prm[pi]->isBoolean())
+                                    {
+                                        const float old = prm[pi]->getValue();
+                                        const float want = old > 0.5f ? 0.25f : 0.75f;
+                                        juce::StringPairArray q5; q5.set ("a", "param"); q5.set ("r", juce::String (usedRack)); q5.set ("s", juce::String (k));
+                                        q5.set ("p", juce::String (pi)); q5.set ("v", juce::String (want));
+                                        pr.command (q5);
+                                        bypassOk = bypassOk && std::abs (prm[pi]->getValue() - old) > 0.01f && pr.buildParams (usedRack, k).contains ("\"p\"");
+                                        prm[pi]->setValueNotifyingHost (old);
+                                        break;
+                                    }
                                 break;
                             }
                         ok (fullPage.startsWith ("HTTP/1.1 200") && fullPage.contains ("OVERVIEW") && firstRack["p"].size() == slotsPerRack
                                 && fullState["full"] == juce::var (true) && rr.name == "Teste remoto" && bypassOk,
-                            "Controle remoto: tela completa (plugins, nome e bypass pelo aparelho)");
+                            "Controle remoto: tela completa (plugins, nome, bypass e ajuste de parâmetro pelo aparelho)"_t);
                         show.setRackName (usedRack, oldName);
                     }
                     pr.stop();
