@@ -10,8 +10,8 @@ static constexpr int leftW = 150;
 
 namespace SP
 {
-    const juce::Colour panel { 0xff19191b }, label { 0xffe8e8ec };
-    const juce::Colour offBorder { 0xffc7c7cb }, offText { 0xffd8d8dc };
+    const juce::Colour panel { 0xff0f0f12 }, label { 0xffe8e8ec };
+    const juce::Colour offBorder { 0xff34343c }, offText { 0xffd8d8dc };
     const juce::Colour disBg { 0xff1b1b1d }, disBorder { 0xff2a2a2c };
 }
 
@@ -47,12 +47,12 @@ static void styleLeft (Btn& b)
 {
     b.offColour = juce::Colour (0xff0b0b0d);
     b.onColour = juce::Colour (0xff1a2350);
-    b.border = juce::Colour (0xff85858a);
+    b.border = juce::Colour (0xff2c2c34);
     b.onBorder = Colours::accent;
     b.onText = Colours::accent;
     b.textColour = juce::Colour (0xffd8d8dc);
     b.fontSize = 15.0f;
-    b.corner = 1.0f;
+    b.corner = 7.0f;
 }
 
 /** Botão pequeno preto com borda clara (SAVE, STORE, itens do scope...). */
@@ -66,7 +66,7 @@ static void styleSmall (Btn& b, float font = 11.0f)
     b.textColour = SP::offText;
     b.bold = false;
     b.fontSize = font;
-    b.corner = 1.0f;
+    b.corner = 7.0f;
 }
 
 static void setAvailable (Btn& b, bool available)

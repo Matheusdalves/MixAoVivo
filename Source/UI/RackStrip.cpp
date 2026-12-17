@@ -119,19 +119,20 @@ RackStrip::RackStrip (UIHost& h, Style s) : host (h), style (s), bandView (h.eng
 
     addAndMakeVisible (onBtn);
     addAndMakeVisible (muteBtn);
-    onBtn.offColour = juce::Colour (0xff09090b);
+    onBtn.offColour = juce::Colour (0xff0e0e11);
     onBtn.onColour = juce::Colour (0xff0c2016);
-    onBtn.border = juce::Colour (0xff313136);
+    onBtn.border = juce::Colour (0xff26262d);
     onBtn.onBorder = OV::green;
     onBtn.textColour = juce::Colour (0xff626267);
     onBtn.onText = OV::green;
     onBtn.bold = false;
-    onBtn.corner = 1.0f;
-    muteBtn.offColour = juce::Colour (0xff09090b);
-    muteBtn.border = juce::Colour (0xffd0d0d4);
+    onBtn.corner = 7.0f;
+    muteBtn.offColour = juce::Colour (0xff140c0e);
+    muteBtn.border = juce::Colour (0xff4a2028);
+    muteBtn.textColour = juce::Colour (0xffff6b7a);
     muteBtn.onBorder = Colours::mute;
     muteBtn.bold = false;
-    muteBtn.corner = 1.0f;
+    muteBtn.corner = 7.0f;
     onBtn.fontSize = muteBtn.fontSize = style == Style::Compact ? 11.0f : 14.0f;
     onBtn.onClick = [this] { if (! host.isLocked()) host.show.setOn (rack, ! host.engine.getRack (rack).on.load()); };
     muteBtn.onClick = [this] { if (! host.isLocked()) host.show.setMute (rack, ! host.engine.getRack (rack).mute.load()); };
@@ -150,6 +151,12 @@ RackStrip::RackStrip (UIHost& h, Style s) : host (h), style (s), bandView (h.eng
     if (style == Style::Compact)
     {
         addAndMakeVisible (miniMeter);
+        // visual novo: knob de entrada e de saída também em cada rack da OVERVIEW 2
+        addAndMakeVisible (inKnob);
+        addAndMakeVisible (outKnob);
+        for (auto* k : { &inKnob, &outKnob }) { k->minV = -24.0f; k->maxV = 24.0f; }
+        inKnob.onChange = [this] (float v) { if (! host.isLocked()) host.show.setInGain (rack, v); };
+        outKnob.onChange = [this] (float v) { if (! host.isLocked()) host.show.setOutGain (rack, v); };
     }
     else
     {
@@ -181,7 +188,7 @@ RackStrip::RackStrip (UIHost& h, Style s) : host (h), style (s), bandView (h.eng
         amBox.onText = juce::Colour (0xffd8c4f2);
         amBox.bold = false;
         amBox.fontSize = 10.0f;
-        amBox.corner = 1.0f;
+        amBox.corner = 7.0f;
         amBox.setButtonText ("AUTOMIX");
         amBox.setTooltip ("Liga/desliga o automix deste rack (clique direito: modo e peso)");
         amBox.onClick = [this]
@@ -479,6 +486,12 @@ void RackStrip::refresh()
         }
         bt.setOn (false);
         bt.repaint();
+    }
+
+    if (style == Style::Compact)
+    {
+        inKnob.setValue (r.inGainDb.load());
+        outKnob.setValue (r.outGainDb.load());
     }
 
     if (style == Style::Vertical)
@@ -828,11 +841,17 @@ void RackStrip::layoutCompact()
 {
     const int w = getWidth(), h = getHeight();
     nameBtn.setBounds (2, 2, w - 4, 26);
-    const int slotHc = juce::jmax (12, (h - 30 - 32) / slotsPerRack);
+    const int knobH = juce::jlimit (0, 34, (h - 30 - 32 - slotsPerRack * 12) );   // linha dos knobs ENT / SAÍ
+    const int slotHc = juce::jmax (12, (h - 30 - 32 - knobH) / slotsPerRack);
     for (int i = 0; i < slotsPerRack; ++i)
         slots[i].setBounds (2, 30 + i * slotHc, w - 12, slotHc);
     miniMeter.setBounds (w - 8, 30, 6, slotHc * slotsPerRack);
-    const int by = 30 + slotHc * slotsPerRack + 2;
+    const int ky = 30 + slotHc * slotsPerRack + 2;
+    inKnob.setVisible (knobH >= 20);
+    outKnob.setVisible (knobH >= 20);
+    inKnob.setBounds (w / 4 - knobH / 2, ky, knobH, knobH);
+    outKnob.setBounds (3 * w / 4 - knobH / 2, ky, knobH, knobH);
+    const int by = ky + knobH;
     onBtn.setBounds (2, by, (w - 4) / 2, h - by - 2);
     muteBtn.setBounds (2 + (w - 4) / 2, by, (w - 4) / 2, h - by - 2);
 }

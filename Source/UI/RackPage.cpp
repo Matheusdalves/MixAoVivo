@@ -308,6 +308,8 @@ public:
 
         if (s == nullptr)
         {
+            g.setColour (juce::Colour (0xff0c0c0e));
+            g.fillRoundedRectangle (b.reduced (2.0f), 14.0f);
             juce::Path dash, outline;
             outline.addRoundedRectangle (b.reduced (2.0f), 14.0f);
             const float pattern[] = { 6.0f, 5.0f };

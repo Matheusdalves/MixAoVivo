@@ -3,6 +3,7 @@
 
 #include "Panels.h"
 #include "RackPage.h"
+#include "PluginLook.h"
 
 namespace mav
 {
@@ -496,13 +497,13 @@ void SidePanel::refresh()
         auto* b = keys[i];
         const auto label = userKeyLabel (host.show, k);
         b->setButtonText (label.isNotEmpty() ? label : juce::String ("None"));
-        b->textColour = label.isNotEmpty() ? juce::Colours::white : juce::Colour (0xffc8c8cc);
+        b->textColour = label.isNotEmpty() ? juce::Colours::white : juce::Colour (0xff6f6f7a);
         b->subText = k.keyPress.isNotEmpty() ? k.keyPress.toUpperCase() : juce::String();
-        b->offColour = juce::Colour (0xff08080a);
-        b->border = juce::Colour (0xff85858a);
+        b->offColour = juce::Colour (0xff131317);
+        b->border = juce::Colour (0xff26262d);
         b->bold = false;
         b->fontSize = 13.0f;
-        b->corner = 1.0f;
+        b->corner = 7.0f;
         bool on = false;
         if (k.action == KeyAction::MuteRack) on = host.engine.getRack (k.param).mute.load();
         if (k.action == KeyAction::RackOn)   on = host.engine.getRack (k.param).on.load();
@@ -519,58 +520,66 @@ static constexpr float keysPitch = 37.5f;
 
 void SidePanel::paint (juce::Graphics& g)
 {
-    g.fillAll (juce::Colour (0xff121214));
-    const juce::Colour lineCol (0xff85858a), label (0xffc8c8cc);
+    // visual novo: dois cartões arredondados (HOT PLUGINS e USER KEYS)
+    g.fillAll (Colours::background);
+    const juce::Colour label (0xff8b8b96);
+    {
+        auto top = juce::Rectangle<int> (0, 0, getWidth(), keysHeaderY - 4);
+        auto bottom = juce::Rectangle<int> (0, keysHeaderY, getWidth(), getHeight() - keysHeaderY);
+        for (auto r : { top, bottom })
+        {
+            g.setColour (Colours::panel);
+            fillCard (g, r);
+            g.setColour (Colours::stripEdge);
+            drawCard (g, r);
+        }
+    }
 
     auto header = [&] (int y, const juce::String& text)
     {
-        g.setColour (juce::Colour (0xff19191b));
-        g.fillRect (0, y, getWidth(), 24);
         g.setColour (label);
-        g.drawRect (6, y + 6, 18, 12, 1);   // ícone de "editar"
-        g.drawLine (12.0f, (float) y + 14, 22.0f, (float) y + 4, 1.2f);
-        g.setFont (uiFont (14.0f));
-        g.drawText (text, 0, y, getWidth(), 24, juce::Justification::centred);
+        g.setFont (uiFont (12.0f, true));
+        g.drawText (text, 14, y, getWidth() - 28, 24, juce::Justification::centredLeft);
     };
-    header (2, "HOT PLUGINS");
-    header (keysHeaderY, "USER KEYS");
+    header (4, "HOT PLUGINS");
+    header (keysHeaderY + 4, "USER KEYS");
 
-    // Hot plugins: número | plugin / rack nº | nome do rack
+    // Hot plugins: número + caixinha da cor do plugin + nome / rack
     for (int i = 0; i < 12; ++i)
     {
-        auto r = hot[i]->getBounds();
+        auto r = hot[i]->getBounds().toFloat().reduced (2.0f);
         auto& hp = host.show.hotPlugins[(size_t) i];
         auto* s = hp.isSet() ? host.engine.getSlot (hp.rack, hp.slot) : nullptr;
-        g.setColour (juce::Colour (0xff08080a));
-        g.fillRect (r);
-        g.setColour (lineCol);
-        g.drawRect (r, 1);
-        const int topH = 32, numW = 24, splitX = r.getX() + 40;
-        g.drawRect (r.getX(), r.getY(), numW, topH, 1);
-        g.drawHorizontalLine (r.getY() + topH, (float) r.getX(), (float) r.getRight());
-        g.drawVerticalLine (splitX, (float) r.getY() + topH, (float) r.getBottom());
-        g.setColour (label);
-        g.setFont (uiFont (15.0f));
-        g.drawText (juce::String (i + 1), r.getX(), r.getY(), numW, topH, juce::Justification::centred);
-        if (s != nullptr)
+        g.setColour (juce::Colour (0xff131317));
+        g.fillRoundedRectangle (r, 10.0f);
+        g.setColour (juce::Colour (0xff24242b));
+        g.drawRoundedRectangle (r.reduced (0.5f), 10.0f, 1.0f);
+        g.setColour (juce::Colour (0xff6f6f7a));
+        g.setFont (uiFont (11.0f, true));
+        g.drawText (juce::String (i + 1), r.withWidth (20.0f).withHeight (24.0f).translated (4.0f, 4.0f), juce::Justification::centredLeft);
+        auto box = juce::Rectangle<float> (r.getX() + 24.0f, r.getY() + 8.0f, 16.0f, 16.0f);
+        if (s == nullptr)
         {
-            auto& rk = host.engine.getRack (hp.rack);
-            g.setColour (Colours::accent);
-            g.fillRect (r.getX() + numW + 3, r.getY() + 4, r.getWidth() - numW - 7, topH - 7);
-            g.setColour (juce::Colours::black);
-            g.setFont (uiFont (13.0f, true));
-            g.drawFittedText (s->getName(), juce::Rectangle<int> (r.getX() + numW + 6, r.getY() + 4, r.getWidth() - numW - 12, topH - 7),
-                              juce::Justification::centredLeft, 1, 0.7f);
-            g.setColour (label);
-            g.setFont (uiFont (13.0f));
-            g.drawText (juce::String (hp.rack + 1), r.getX(), r.getY() + topH, splitX - r.getX(), r.getHeight() - topH, juce::Justification::centred);
-            if (! rk.colour.isTransparent()) { g.setColour (rk.colour); g.fillRect (r.getX() + 3, r.getBottom() - 6, splitX - r.getX() - 6, 3); }
-            g.setColour (label);
+            g.setColour (juce::Colour (0xff2c2c34));
+            g.drawRoundedRectangle (box, 5.0f, 1.5f);
+            g.setColour (juce::Colour (0xff5d5d68));
             g.setFont (uiFont (11.0f));
-            g.drawFittedText (rk.name.isNotEmpty() ? rk.name : "Rack " + juce::String (hp.rack + 1),
-                              juce::Rectangle<int> (splitX + 4, r.getY() + topH, r.getRight() - splitX - 8, r.getHeight() - topH),
-                              juce::Justification::centredLeft, 3, 0.8f);
+            g.drawText ("vazio", r.withTrimmedLeft (46.0f).withHeight (32.0f), juce::Justification::centredLeft);
+            continue;
         }
+        auto& rk = host.engine.getRack (hp.rack);
+        g.setColour (PluginLook::colourOf (s->description));
+        g.drawRoundedRectangle (box, 5.0f, 2.0f);
+        g.setColour (juce::Colours::white);
+        g.setFont (uiFont (12.0f, true));
+        g.drawFittedText (s->getName(), juce::Rectangle<float> (r.getX() + 46.0f, r.getY() + 4.0f, r.getWidth() - 50.0f, 24.0f).toNearestInt(),
+                          juce::Justification::centredLeft, 1, 0.7f);
+        if (! rk.colour.isTransparent()) { g.setColour (rk.colour); g.fillRoundedRectangle (r.getX() + 8.0f, r.getBottom() - 9.0f, 26.0f, 3.0f, 1.5f); }
+        g.setColour (Colours::textDim);
+        g.setFont (uiFont (11.0f));
+        g.drawFittedText (juce::String (hp.rack + 1) + "  " + (rk.name.isNotEmpty() ? rk.name : "Rack " + juce::String (hp.rack + 1)),
+                          juce::Rectangle<float> (r.getX() + 8.0f, r.getY() + 32.0f, r.getWidth() - 14.0f, r.getHeight() - 44.0f).toNearestInt(),
+                          juce::Justification::centredLeft, 2, 0.8f);
     }
 
     // User keys: número + botão

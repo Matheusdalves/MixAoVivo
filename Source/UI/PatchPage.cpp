@@ -364,12 +364,12 @@ PatchPage::PatchPage (UIHost& h) : host (h)
     {
         b.offColour = juce::Colour (0xff0b0b0d);
         b.onColour = juce::Colour (0xff1a2350);
-        b.border = juce::Colour (0xff85858a);
+        b.border = juce::Colour (0xff2c2c34);
         b.onBorder = Colours::accent;
         b.onText = Colours::accent;
         b.textColour = juce::Colour (0xffd8d8dc);
         b.fontSize = 14.0f;
-        b.corner = 1.0f;
+        b.corner = 7.0f;
     };
     for (auto* b : { &latencyBtn, &linkBtn }) { styleLeft (*b); addAndMakeVisible (b); }
     latencyBtn.onClick = [this] { setMode (0); };
@@ -379,11 +379,11 @@ PatchPage::PatchPage (UIHost& h) : host (h)
     auto styleSmall = [] (Btn& b)
     {
         b.offColour = juce::Colours::black;
-        b.border = juce::Colour (0xff97979c);
+        b.border = juce::Colour (0xff2c2c34);
         b.textColour = juce::Colour (0xffd8d8dc);
         b.bold = false;
         b.fontSize = 14.0f;
-        b.corner = 1.0f;
+        b.corner = 7.0f;
     };
     for (auto* b : { &clearAllGroups, &plusBtn, &minusBtn }) { styleSmall (*b); addChildComponent (b); }
     plusBtn.fontSize = minusBtn.fontSize = 20.0f;
@@ -587,7 +587,7 @@ void PatchPage::paint (juce::Graphics& g)
 
     if (mode != 2)
     {
-        const juce::Colour panel (0xff19191b), label (0xffe8e8ec);
+        const juce::Colour panel (0xff0f0f12), label (0xffe8e8ec);
         g.setColour (panel);
         fillCard (g, topLeftPanel);
         fillCard (g, racksPanel);

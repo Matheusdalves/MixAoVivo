@@ -11,31 +11,31 @@ static constexpr int leftW = 150;
 
 namespace SU
 {
-    const juce::Colour panel { 0xff19191b }, label { 0xffe8e8ec }, dim { 0xff85858a };
-    const juce::Colour field { 0xff151517 }, fieldBorder { 0xff85858a }, darkBorder { 0xff38383d };
+    const juce::Colour panel { 0xff0f0f12 }, label { 0xffe8e8ec }, dim { 0xff85858a };
+    const juce::Colour field { 0xff151517 }, fieldBorder { 0xff2c2c34 }, darkBorder { 0xff38383d };
 }
 
 static void styleLeft (Btn& b)
 {
     b.offColour = juce::Colour (0xff0b0b0d);
     b.onColour = juce::Colour (0xff1a2350);
-    b.border = juce::Colour (0xff85858a);
+    b.border = juce::Colour (0xff2c2c34);
     b.onBorder = Colours::accent;
     b.onText = Colours::accent;
     b.textColour = juce::Colour (0xffd8d8dc);
     b.fontSize = 15.0f;
-    b.corner = 1.0f;
+    b.corner = 7.0f;
 }
 
 /** Botão preto com borda clara (SCAN, LOGS, IMPORT...). */
 static void styleSmall (Btn& b, float font = 14.0f)
 {
     b.offColour = juce::Colours::black;
-    b.border = juce::Colour (0xffc7c7cb);
+    b.border = juce::Colour (0xff34343c);
     b.textColour = juce::Colour (0xffe0e0e4);
     b.bold = false;
     b.fontSize = font;
-    b.corner = 1.0f;
+    b.corner = 7.0f;
 }
 
 /** Caixa de escolha (texto + setinha). */
@@ -46,7 +46,7 @@ static void styleField (Btn& b, bool light, float font = 14.0f, bool arrow = tru
     b.textColour = juce::Colour (0xffd8d8dc);
     b.bold = false;
     b.fontSize = font;
-    b.corner = 1.0f;
+    b.corner = 7.0f;
     b.chevron = arrow;
     b.just = juce::Justification::centredLeft;
 }
