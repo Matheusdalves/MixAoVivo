@@ -80,6 +80,10 @@ info.txt com sistema e versão). Assim o Claude de qualquer computador lê os er
 timbre (6 faixas) de cada rack; com o AUTO ligado a thread de análise (100 ms, fora do áudio) corrige volume (-9/+3 dB) e EQ
 largo (+-4 dB) devagar. Mede antes da correção (sem laço). No áudio: 6 biquads + ganho por rack, sem latência.
 
+**COPIAR / COLAR RACK** (0.3.15, `UI/RackCopy.h` + `Show::pasteRack`/`pastePlugin`): área de transferência no Show
+(`rackClipboard`, `pluginClipboard`); itens em `CopyItem` (plugins 1-8, ganhos, automix, mute, ON, nome, cor, entradas,
+saídas, grupos). Menus do rack (MainComponent::rackMenu e RackPage PRESET) e do slot. Colar faz `pushUndo`.
+
 ## Publicar uma versão nova (atualização para os usuários)
 O app procura versões em `Matheusdalves/MixAoVivo-atualizacoes`, um repositório **público** só com os instaladores.
 Isso acontece sozinho 8 s depois de abrir e também em MENU > Procurar atualizações (`Source/Common/Updater.h`).

@@ -3,6 +3,7 @@
 
 #include "RackPage.h"
 #include "PluginThumbs.h"
+#include "RackCopy.h"
 
 namespace mav
 {
@@ -50,11 +51,13 @@ void showRackPresetMenu (UIHost& host, juce::Component* anchor)
     for (int i = 0; i < maxRacks; ++i)
         if (i != rack) copy.addItem (200 + i, juce::String (i + 1) + "  " + host.engine.getRack (i).name);
     m.addSubMenu ("Copiar este rack para", copy, ! host.isLocked());
+    RackCopy::addMenuItems (m, host, rack, 900);
     m.addItem (4, "Limpar rack", ! host.isLocked());
 
     m.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (anchor), [&host, rack, files] (int res)
     {
         auto& R = host.engine.getRack (rack);
+        if (RackCopy::handleMenuResult (host, rack, res, 900)) return;
         if (res == 1)
         {
             chooser = std::make_unique<juce::FileChooser> ("Carregar preset de rack", presetFolder(), "*.mavrack");

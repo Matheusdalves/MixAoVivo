@@ -24,6 +24,19 @@ namespace ScopeItem
     }
 }
 
+/** O que dá para colar de um rack copiado (bits de um uint32). */
+namespace CopyItem
+{
+    enum : int { Plugin1 = 0, // Plugin1..Plugin8 = 0..7
+                 InGain = slotsPerRack, OutGain, Automix, Mute, On, Name, Colour, Inputs, Outputs, Groups,
+                 NumItems };
+    constexpr juce::uint32 allPlugins = (1u << slotsPerRack) - 1u;
+    /** "Colar tudo": plugins com ajustes, ganhos, automix, mute, ON e grupos (sem nome, cor e patch). */
+    constexpr juce::uint32 everything = allPlugins | (1u << InGain) | (1u << OutGain) | (1u << Automix)
+                                      | (1u << Mute) | (1u << On) | (1u << Groups);
+    constexpr juce::uint32 all = (1u << NumItems) - 1u;
+}
+
 struct HotPlugin { int rack = -1, slot = -1; bool isSet() const { return rack >= 0 && slot >= 0; } };
 
 struct Snapshot
@@ -123,6 +136,21 @@ public:
     bool saveRackPreset (int rack, const juce::File&) const;
     bool loadRackPreset (int rack, const juce::File&);
     void copyRack (int from, int to);
+
+    //== Copiar / colar (área de transferência do app) =========================
+    juce::ValueTree rackClipboard;    // RACK copiado (com o estado dos plugins no momento da cópia)
+    juce::ValueTree pluginClipboard;  // SLOT copiado
+    void copyRackToClipboard (int rack);
+    bool hasRackClipboard() const { return rackClipboard.isValid(); }
+    int rackClipboardSource() const { return (int) rackClipboard.getProperty ("index", -1); }
+    /** Nome do plugin copiado num slot do rack da área de transferência (vazio = slot vazio). */
+    juce::String clipboardPluginName (int slot) const;
+    /** Cola os itens escolhidos (CopyItem) no rack. Dá para desfazer com UNDO. */
+    void pasteRack (int to, juce::uint32 items);
+    void copyPluginToClipboard (int rack, int slot);
+    bool hasPluginClipboard() const { return pluginClipboard.isValid(); }
+    juce::String pluginClipboardName() const;
+    void pastePlugin (int rack, int slot);
 
     //== Hot plugins / user keys / páginas =====================================
     std::array<HotPlugin, 12> hotPlugins;
