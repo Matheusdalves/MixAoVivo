@@ -40,7 +40,7 @@ public:
     std::function<void()> onStateChanged;   // para a janela do QR atualizar
 
     /** Thread de mensagens: aplica um comando do aparelho (a=out/in/mute/on/solo/soloclear/recall/next/prev/block/band/learn,
-        e da tela completa: bypass/automix/ammode/duck/afb/store/storenew/undo/tap/bpm/param). */
+        e da tela completa: plugopen/plugclose/pmouse (espelho do plugin)/bypass/automix/ammode/duck/afb/store/storenew/undo/tap/bpm/param). */
     void command (const juce::StringPairArray& q);
     void refreshStateNow();                  // monta o estado já (autoteste)
     juce::String buildParams (int rack, int slot) const;   // thread de mensagens: parâmetros de um plugin (JSON)

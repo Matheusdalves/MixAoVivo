@@ -12,3 +12,12 @@ bool mavGrabScreenARGB (int x, int y, int w, int h, std::vector<uint32_t>& out);
 
 // Mac: desenha um pedaco da NSView (coordenadas em pontos, origem no topo). Saida ARGB e o tamanho em pixels.
 bool mavGrabViewARGB (void* nsView, int x, int y, int w, int h, std::vector<uint32_t>& out, int& outW, int& outH);
+
+// Espelho do plugin no controle remoto (celular / iPad).
+// Windows: desenha a janela (PrintWindow, funciona mesmo coberta) e recorta o retangulo da tela (pixels fisicos).
+bool mavGrabWindowARGB (void* hwnd, int x, int y, int w, int h, std::vector<uint32_t>& out, int& outW, int& outH);
+// Mouse vindo do aparelho. kind: 0 apertou, 1 arrastou, 2 soltou, 3 rodinha (wheel = passos, + para cima).
+// Windows: x, y em pixels fisicos da tela; vai para a janela filha que estiver no ponto (o plugin).
+void mavMouseWindow (void* hwnd, int kind, int x, int y, int wheel);
+// Mac: x, y em pontos dentro da NSView (origem no topo). Eventos entregues so a janela do app (sem pedir permissao).
+void mavMouseView (void* nsView, int kind, float x, float y, int wheel);

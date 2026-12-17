@@ -2,6 +2,7 @@
 // Código proprietário: proibido copiar, modificar ou distribuir sem autorização. Veja o arquivo LICENSE.
 
 #include "MainComponent.h"
+#include "Remote/PluginMirror.h"
 #include "../Engine/Vst3QuickList.h"
 #include "Profiles/AutoRouter.h"
 #include "Engine/LiveTools.h"
@@ -460,6 +461,37 @@ void MainComponent::openPlugin (int rack, int slot)
 void MainComponent::closePluginWindow (int rack, int slot)
 {
     pluginWindows.erase (windowKey (rack, slot));
+    remoteOpened.erase (windowKey (rack, slot));
+}
+
+juce::Component* MainComponent::remotePluginEditor (int rack, int slot, bool open)
+{
+    auto* s = engine.getSlot (rack, slot);
+    if (s == nullptr || s->instance == nullptr) return nullptr;
+    const int key = windowKey (rack, slot);
+    auto it = pluginWindows.find (key);
+    if (it == pluginWindows.end())
+    {
+        // embutido na página RACK e visível: usa esse mesmo
+        if (embedded.processor == s->instance.get() && embedded.getEditor() != nullptr && embedded.getEditor()->isShowing())
+            return embedded.getEditor();
+        if (! open) return nullptr;
+        openPlugin (rack, slot);
+        it = pluginWindows.find (key);
+        if (it == pluginWindows.end()) return nullptr;
+        remoteOpened.insert (key);
+        juce::Logger::writeToLog ("Controle remoto: abriu o plugin " + s->getName() + " (rack " + juce::String (rack + 1) + ", slot " + juce::String (slot + 1) + ")");
+    }
+    auto& w = *it->second;
+    if (w.isMinimised()) w.setMinimised (false);
+    return w.getContentComponent();
+}
+
+void MainComponent::remotePluginClose (int rack, int slot)
+{
+    if (remoteOpened.count (windowKey (rack, slot)) == 0) return;
+    closePluginWindow (rack, slot);
+    refreshAll();
 }
 
 void MainComponent::showPlugin (int rack, int slot)
@@ -490,6 +522,7 @@ bool MainComponent::isPluginOpen (int rack, int slot) const
 void MainComponent::closeAllPlugins()
 {
     pluginWindows.clear();
+    remoteOpened.clear();
     embedded.clear();
     embeddedRack = embeddedSlot = -1;
     refreshAll();
@@ -2050,6 +2083,23 @@ void MainComponent::runSelfTest()
                         ok (fullPage.startsWith ("HTTP/1.1 200") && fullPage.contains ("OVERVIEW") && firstRack["p"].size() == slotsPerRack
                                 && fullState["full"] == juce::var (true) && rr.name == "Teste remoto" && bypassOk,
                             "Controle remoto: tela completa (plugins, nome, bypass e ajuste de parâmetro pelo aparelho)"_t);
+
+                        // PLUGIN no aparelho: abre a janela do plugin no PC, tira a foto e fecha
+                        for (int k = 0; k < slotsPerRack; ++k)
+                            if (auto* sl = rr.owned[k].get(); sl != nullptr && sl->instance != nullptr)
+                            {
+                                const bool wasOpen = isPluginOpen (usedRack, k);
+                                auto* ed = remotePluginEditor (usedRack, k, true);
+                                const auto shot = ed != nullptr ? PluginMirror::grab (*ed) : juce::Image();
+                                const auto jpgSize = shot.isValid() ? PluginMirror::toJpeg (shot).getSize() : (size_t) 0;
+                                const bool opened = ed != nullptr && isPluginOpen (usedRack, k);
+                                remotePluginClose (usedRack, k);
+                                ok (opened && isPluginOpen (usedRack, k) == wasOpen,
+                                    "Controle remoto: plugin no aparelho (janela " + sl->getName() + ", foto "
+                                        + (shot.isValid() ? juce::String (shot.getWidth()) + "x" + juce::String (shot.getHeight()) + ", "
+                                                              + juce::String ((int) (jpgSize / 1024)) + " KB" : juce::String ("ainda sem imagem")) + ")");
+                                break;
+                            }
                         show.setRackName (usedRack, oldName);
                     }
                     pr.stop();

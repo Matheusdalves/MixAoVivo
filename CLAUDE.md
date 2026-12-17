@@ -92,7 +92,11 @@ A `/` passa sozinha para a completa se a tela tiver 600 px ou mais no lado menor
 `/api/state?full=1` devolve o estado completo (plugins `p`/`pb`, entradas, automix, ducker, anti-mic), montado só enquanto
 alguém usa a tela completa. Comandos novos em `PhoneRemote::command` (bypass, rename, colour, paste, store, undo...).
 Ajustes de plugin: `/api/params?k&r&s` (lista de parâmetros, `PhoneRemote::buildParams`, montada na thread de mensagens) e
-o comando `param` (r, s, p = índice, v = 0..1). No celular, tocar no nome abre a tela RACK (`#prk`); na completa, botão AJUSTES.
+o comando `param` (r, s, p = índice, v = 0..1). No celular, tocar no nome abre a tela RACK (`#prk`); na completa, botão PLUGIN.
+Espelho do plugin (aba PLUGIN, padrão; LISTA = parâmetros): `/api/plugview?k&r&s&h` devolve o JPEG da janela do plugin
+(`Remote/PluginMirror.h`; 204 se a assinatura `X-Frame` = h) e abre a janela no PC (`UIHost::remotePluginEditor`);
+`pmouse` (t = d/m/u/w, x, y de 0 a 1) vira mouse: Windows `PostMessage` na janela filha + `SetCursorPos`, Mac `NSWindow sendEvent`
+(`Common/ScreenGrab.cpp/.mm`). `plugclose` fecha só a janela que o remoto abriu (`remoteOpened`). Ainda sem teste real.
 Para testar a página sem o app: um servidor falso que devolve o JSON do estado basta.
 
 ## Publicar uma versão nova (atualização para os usuários)

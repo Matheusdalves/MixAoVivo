@@ -120,6 +120,11 @@ public:
     /** Mostra o plugin embutido na página RACK (padrão). Se já estiver numa janela solta, traz a janela para frente. */
     virtual void showPlugin (int rack, int slot) = 0;
     virtual bool isPluginOpen (int rack, int slot) const = 0;
+    /** Controle remoto (espelho do plugin): o editor do plugin que está na tela do PC, numa janela ou embutido
+        na página RACK. Com open = true abre a janela do plugin se ele não estiver na tela. */
+    virtual juce::Component* remotePluginEditor (int, int, bool) { return nullptr; }
+    /** Fecha a janela que o controle remoto abriu (a que o usuário abriu no PC fica). */
+    virtual void remotePluginClose (int, int) {}
     virtual void closeAllPlugins() = 0;
     virtual void pluginMenu (int rack, int slot, juce::Component* anchor) = 0;
     virtual void rackMenu (int rack, juce::Component* anchor) = 0;

@@ -10,6 +10,7 @@
 #include "PatchPage.h"
 #include "SetupPage.h"
 #include <map>
+#include <set>
 
 namespace mav
 {
@@ -73,6 +74,8 @@ public:
     void togglePlugin (int rack, int slot) override;
     void showPlugin (int rack, int slot) override;
     bool isPluginOpen (int rack, int slot) const override;
+    juce::Component* remotePluginEditor (int rack, int slot, bool open) override;
+    void remotePluginClose (int rack, int slot) override;
     void closeAllPlugins() override;
     void pluginMenu (int rack, int slot, juce::Component* anchor) override;
     void rackMenu (int rack, juce::Component* anchor) override;
@@ -114,6 +117,7 @@ private:
     void timerCallback() override;
     void handleMidi (const juce::MidiMessage&);
     void closePluginWindow (int rack, int slot);
+    std::set<int> remoteOpened;   // janelas de plugin abertas pelo controle remoto
     void updateEmbeddedEditor();
     void captureThumb (juce::AudioProcessor*, int rack, int slot);
     void layoutCanvas (int height);

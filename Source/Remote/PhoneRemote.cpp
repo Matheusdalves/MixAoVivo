@@ -2,6 +2,7 @@
 // Código proprietário: proibido copiar, modificar ou distribuir sem autorização. Veja o arquivo LICENSE.
 
 #include "PhoneRemote.h"
+#include "PluginMirror.h"
 #include <BinaryData.h>
 
 namespace mav
@@ -127,11 +128,14 @@ void PhoneRemote::run()
 }
 
 //==============================================================================
-static void sendResponse (juce::StreamingSocket& s, int code, const char* type, const void* body, size_t size)
+static void sendResponse (juce::StreamingSocket& s, int code, const char* type, const void* body, size_t size,
+                          const juce::String& extraHeaders = {})
 {
-    const char* status = code == 200 ? "200 OK" : code == 403 ? "403 Forbidden" : "404 Not Found";
+    const char* status = code == 200 ? "200 OK" : code == 204 ? "204 No Content" : code == 403 ? "403 Forbidden"
+                       : code == 503 ? "503 Service Unavailable" : "404 Not Found";
     juce::String head;
     head << "HTTP/1.1 " << status << "\r\n"
+         << extraHeaders
          << "Content-Type: " << type << "\r\n"
          << "Content-Length: " << (juce::int64) size << "\r\n"
          << "Cache-Control: no-store\r\n"
@@ -219,6 +223,31 @@ void PhoneRemote::handle (juce::StreamingSocket& s)
         });
         if (! done->wait (1500) || result->isEmpty()) { sendText (s, 404, "application/json", "{\"erro\":\"plugin\"}"); return; }
         sendText (s, 200, "application/json; charset=utf-8", *result);
+        return;
+    }
+    if (path == "/api/plugview")   // espelho do plugin: foto da janela do plugin no PC (JPEG)
+    {
+        const int r = q["r"].getIntValue(), sl = q["s"].getIntValue();
+        auto done = std::make_shared<juce::WaitableEvent>();
+        auto img = std::make_shared<juce::Image>();
+        auto state = std::make_shared<int> (0);   // 0 sem plugin, 1 abrindo / sem imagem, 2 ok
+        juce::MessageManager::callAsync ([w = self, r, sl, done, img, state]
+        {
+            if (auto* rem = w.get())
+                if (auto* ed = rem->host.remotePluginEditor (r, sl, true))
+                {
+                    *img = PluginMirror::grab (*ed);
+                    *state = img->isValid() ? 2 : 1;
+                }
+            done->signal();
+        });
+        if (! done->wait (2000) || *state == 1) { sendText (s, 503, "application/json", "{\"erro\":\"imagem\"}"); return; }
+        if (*state == 0) { sendText (s, 404, "application/json", "{\"erro\":\"plugin\"}"); return; }
+        const auto sig = PluginMirror::signature (*img);   // aqui, fora da thread de mensagens
+        const auto extra = "X-Frame: " + sig + "\r\nAccess-Control-Expose-Headers: X-Frame\r\n";
+        if (sig == q["h"]) { sendResponse (s, 204, "image/jpeg", nullptr, 0, extra); return; }
+        const auto jpg = PluginMirror::toJpeg (*img);
+        sendResponse (s, 200, "image/jpeg", jpg.getData(), jpg.getSize(), extra);
         return;
     }
     if (path == "/api/cmd")
@@ -404,6 +433,8 @@ void PhoneRemote::command (const juce::StringPairArray& q)
         r.solo = on;
     }
     else if (a == "soloclear")          e.clearSolo();
+    else if (a == "plugopen")           host.remotePluginEditor (rack, q["s"].getIntValue(), true);   // espelho: abre no PC
+    else if (a == "plugclose")          host.remotePluginClose (rack, q["s"].getIntValue());
     else if (a == "recall" || a == "next" || a == "prev")
     {
         if (locked || show.recallLocked) return;
@@ -484,6 +515,16 @@ void PhoneRemote::command (const juce::StringPairArray& q)
         p->setValueNotifyingHost (juce::jlimit (0.0f, 1.0f, v.getFloatValue()));
         p->endChangeGesture();
         return;   // o Show marca "editado" e copia para os racks do Link Group sozinho
+    }
+    else if (a == "pmouse")   // espelho do plugin: toque no aparelho vira mouse na janela do plugin
+    {
+        auto* ed = host.remotePluginEditor (rack, q["s"].getIntValue(), false);
+        if (ed == nullptr) return;
+        const auto t = q["t"];
+        const int kind = t == "d" ? 0 : t == "m" ? 1 : t == "u" ? 2 : t == "w" ? 3 : -1;
+        if (kind < 0) return;
+        PluginMirror::mouse (*ed, kind, q["x"].getFloatValue(), q["y"].getFloatValue(), q["z"].getIntValue());
+        return;
     }
     else if (a == "tap")                { show.tapTempo(); show.markDirty(); }
     else if (a == "bpm")                { e.setBpm (v.getDoubleValue()); show.markDirty(); }
