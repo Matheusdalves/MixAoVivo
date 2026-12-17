@@ -10,6 +10,7 @@
 #include "Common/Updater.h"
 #include "PluginThumbs.h"
 #include "RackCopy.h"
+#include "Remote/PhoneRemoteWindow.h"
 #include <juce_dsp/juce_dsp.h>
 
 namespace mav
@@ -187,6 +188,14 @@ MainComponent::MainComponent (RackEngine& e, Show& s, juce::ApplicationPropertie
 
     setSize (juce::jmin (1600, settings->getIntValue ("windowW", 1600)), juce::jmin (900, settings->getIntValue ("windowH", 875)));
     applySettings();
+
+    // Controle pelo celular: volta ligado se estava ligado (o mesmo QR code continua valendo)
+    phoneRemote = std::make_unique<PhoneRemote> (*this);
+    if (settings->getValue ("remoteToken").length() >= 8) phoneRemote->setToken (settings->getValue ("remoteToken"));
+    else settings->setValue ("remoteToken", phoneRemote->getToken());
+    if (settings->getBoolValue ("remoteOn", false) && ! juce::JUCEApplication::getCommandLineParameters().contains ("--autotest"))
+        phoneRemote->start();
+
     startTimerHz (30);
 }
 
@@ -201,6 +210,8 @@ MainComponent::~MainComponent()
     if (embedded.isOnDesktop()) embedded.removeFromDesktop();
     pluginWindows.clear();
     pluginManagerWindow.reset();
+    phoneRemoteWindow.reset();
+    phoneRemote.reset();   // para o servidor antes das páginas sumirem
     show.removeChangeListener (this);
     engine.getKnownPlugins().removeChangeListener (this);
     engine.getDeviceManager().removeChangeListener (this);
@@ -507,6 +518,33 @@ void MainComponent::showPluginManager()
     }
     pluginManagerWindow->setVisible (true);
     pluginManagerWindow->toFront (true);
+}
+
+void MainComponent::showPhoneRemote()
+{
+    if (phoneRemoteWindow == nullptr)
+    {
+        struct Win : public juce::DocumentWindow
+        {
+            Win (PhoneRemote& r, juce::PropertiesFile& p)
+                : DocumentWindow ("Controle pelo celular / tablet"_t, Colours::panel, DocumentWindow::closeButton)
+            {
+                auto* panel = new PhoneRemotePanel (r, p);
+                r.onStateChanged = [sp = juce::Component::SafePointer<PhoneRemotePanel> (panel)]
+                {
+                    juce::MessageManager::callAsync ([sp] { if (sp != nullptr) sp->refresh(); });
+                };
+                setContentOwned (panel, false);
+                setUsingNativeTitleBar (true);
+                setResizable (false, false);
+                centreWithSize (560, 640);
+            }
+            void closeButtonPressed() override { setVisible (false); }
+        };
+        phoneRemoteWindow = std::make_unique<Win> (*phoneRemote, *props.getUserSettings());
+    }
+    phoneRemoteWindow->setVisible (true);
+    phoneRemoteWindow->toFront (true);
 }
 
 void MainComponent::insertFromMenu (int rack, int slot, const juce::PluginDescription& desc)
@@ -870,6 +908,7 @@ void MainComponent::fileMenu (juce::Component* anchor)
     m.addItem (6, "Fechar todas as janelas de plugin");
     m.addItem (7, "Tela cheia", true, getPeer() != nullptr && getPeer()->isFullScreen());
     m.addSeparator();
+    m.addItem (11, "Controle pelo celular / tablet..."_t, true, phoneRemote != nullptr && phoneRemote->isRunning());
     m.addItem (10, "Procurar atualizações (versão "_t + Updater::currentVersion() + ")...");
     m.addItem (8, "Sair");
 
@@ -888,6 +927,7 @@ void MainComponent::fileMenu (juce::Component* anchor)
         }
         else if (r == 8) juce::JUCEApplication::getInstance()->systemRequestedQuit();
         else if (r == 10) checkForUpdates (true);
+        else if (r == 11) showPhoneRemote();
         else if (r == 9)
             confirm ("AUTO-ROUTE", "Criar um rack por entrada da interface (entrada N -> saída N)? Os plugins já carregados são mantidos."_t,
                      [this] { autoRoute(); });
@@ -1908,6 +1948,44 @@ void MainComponent::runSelfTest()
                 ok (engine.anySolo(), "SOLO ligado");
                 engine.clearSolo();
                 ok (! engine.anySolo(), "CLEAR SOLO");
+
+                {   // CONTROLE PELO CELULAR: servidor local, página, estado, código e comando
+                    PhoneRemote pr (*this);
+                    const bool started = pr.start();
+                    auto get = [&pr] (const juce::String& path) -> juce::String
+                    {
+                        juce::StreamingSocket cli;
+                        if (! cli.connect ("127.0.0.1", pr.getPort(), 2000)) return {};
+                        const juce::String req = "GET " + path + " HTTP/1.1\r\nHost: x\r\n\r\n";
+                        cli.write (req.toRawUTF8(), (int) req.getNumBytesAsUTF8());
+                        juce::MemoryBlock all; char chunk[4096];
+                        while (cli.waitUntilReady (true, 2000) == 1) { const int n = cli.read (chunk, (int) sizeof (chunk), false); if (n <= 0) break; all.append (chunk, (size_t) n); }
+                        return all.toString();
+                    };
+                    int usedRack = -1;
+                    for (int i = 0; i < rackCount() && usedRack < 0; ++i) if (engine.getRack (i).used.load()) usedRack = i;
+                    pr.refreshStateNow();
+                    const auto pageResp = get ("/");
+                    const auto state = get ("/api/state?k=" + pr.getToken());
+                    const auto denied = get ("/api/state?k=errado");
+                    const auto json = juce::JSON::parse (state.fromFirstOccurrenceOf ("\r\n\r\n", false, false));
+                    ok (started && pageResp.startsWith ("HTTP/1.1 200") && pageResp.contains ("<html") && state.startsWith ("HTTP/1.1 200")
+                            && json["racks"].isArray() && denied.startsWith ("HTTP/1.1 403"),
+                        "Controle pelo celular: porta " + juce::String (pr.getPort()) + ", " + juce::String (json["racks"].size()) + " racks no estado, "
+                            + pr.getUrls().joinIntoString (" "));
+                    if (usedRack >= 0)
+                    {
+                        auto& rr = engine.getRack (usedRack);
+                        const float g0 = rr.outGainDb.load(); const bool m0 = rr.mute.load();
+                        juce::StringPairArray q; q.set ("a", "out"); q.set ("r", juce::String (usedRack)); q.set ("v", "-7.5");
+                        pr.command (q);
+                        juce::StringPairArray q2; q2.set ("a", "mute"); q2.set ("r", juce::String (usedRack)); q2.set ("v", m0 ? "0" : "1");
+                        pr.command (q2);
+                        ok (std::abs (rr.outGainDb.load() + 7.5f) < 0.01f && rr.mute.load() != m0, "Controle pelo celular: fader e MUTE no rack " + juce::String (usedRack + 1));
+                        show.setOutGain (usedRack, g0); show.setMute (usedRack, m0);
+                    }
+                    pr.stop();
+                }
 
                 {   // SOLO no fone do computador (segunda saída, Windows Audio)
                     const auto pcOuts = SoloMonitor::deviceNames();

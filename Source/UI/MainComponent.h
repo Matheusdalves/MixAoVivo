@@ -14,6 +14,8 @@
 namespace mav
 {
 
+class PhoneRemote;
+
 class PluginWindow;
 
 /** Plugin embutido no meio da página RACK.
@@ -95,6 +97,7 @@ public:
     void openShow() override;
     void importSuperRack() override;
     void checkForUpdates (bool manual);
+    void showPhoneRemote();   // MENU > Controle pelo celular / tablet
     juce::String runSuperRackImport (const juce::File&, bool background);   // devolve o relatório
     void loadShow (const juce::File&) override;
     void newShowAsk() override;
@@ -141,7 +144,8 @@ private:
     std::map<int, std::unique_ptr<PluginWindow>> pluginWindows;
     EmbeddedEditor embedded;
     int embeddedRack = -1, embeddedSlot = -1;
-    std::unique_ptr<juce::DocumentWindow> pluginManagerWindow;
+    std::unique_ptr<juce::DocumentWindow> pluginManagerWindow, phoneRemoteWindow;
+    std::unique_ptr<PhoneRemote> phoneRemote;
     std::unique_ptr<juce::FileChooser> chooser;
     std::unique_ptr<PluginCatalog> catalog;
 
