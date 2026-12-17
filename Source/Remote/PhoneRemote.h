@@ -12,6 +12,8 @@ namespace mav
 
     O app abre uma página web pequena na rede local (porta 8090). O aparelho abre o endereço (QR code),
     desenha a tela de toque e pergunta o estado algumas vezes por segundo. O PC só manda números (JSON).
+    Duas telas: "/" (celular: só os volumes, cenas e BANDA AUTO) e "/completo" (iPad e navegador de computador:
+    OVERVIEW com os plugins, RACK, SHOW e BANDA AUTO). A página "/" passa sozinha para a completa em tela grande.
 
     Peso no áudio: nenhum. Nada roda no callback de áudio:
      - o servidor é uma thread própria que fica parada esperando conexão;
@@ -37,7 +39,8 @@ public:
 
     std::function<void()> onStateChanged;   // para a janela do QR atualizar
 
-    /** Thread de mensagens: aplica um comando do aparelho (a=out/in/mute/on/solo/soloclear/recall/next/prev/block/band/learn). */
+    /** Thread de mensagens: aplica um comando do aparelho (a=out/in/mute/on/solo/soloclear/recall/next/prev/block/band/learn,
+        e da tela completa: bypass/automix/ammode/duck/afb/store/storenew/undo/tap/bpm). */
     void command (const juce::StringPairArray& q);
     void refreshStateNow();                  // monta o estado já (autoteste)
 
@@ -45,7 +48,8 @@ private:
     void run() override;
     void timerCallback() override;
     void handle (juce::StreamingSocket&);
-    juce::String buildState() const;                 // thread de mensagens
+    juce::String buildState (bool full) const;       // thread de mensagens (full = tela completa: plugins, entradas etc.)
+    bool fullActive() const;
 
     UIHost& host;
     std::unique_ptr<juce::StreamingSocket> listener;
@@ -55,8 +59,8 @@ private:
 
     juce::CriticalSection lock;    // nunca usado pelo áudio
     juce::String token;
-    juce::String stateJson { "{}" };
-    std::atomic<juce::uint32> lastRequestMs { 0 };
+    juce::String stateJson { "{}" }, stateFullJson { "{}" };
+    std::atomic<juce::uint32> lastRequestMs { 0 }, lastFullRequestMs { 0 };
     bool pendingRefresh = false;   // thread de mensagens
     int wasActive = 0;
 

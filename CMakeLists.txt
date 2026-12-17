@@ -9,7 +9,7 @@ endif()
 # Windows: runtime do C++ embutido no .exe (não precisa instalar o "Visual C++ Redistributable")
 set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 
-project(MixAoVivo VERSION 0.3.16 LANGUAGES C CXX)
+project(MixAoVivo VERSION 0.3.17 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -46,7 +46,7 @@ juce_add_gui_app(MixAoVivo
     MICROPHONE_PERMISSION_ENABLED TRUE
     MICROPHONE_PERMISSION_TEXT "O Mix Ao Vivo precisa acessar as entradas de áudio da sua interface/mesa para processar os racks de plugins.")
 
-juce_add_binary_data(MixAoVivoData SOURCES Resources/profiles.json Resources/remote.html)
+juce_add_binary_data(MixAoVivoData SOURCES Resources/profiles.json Resources/remote.html Resources/remote_full.html)
 
 target_sources(MixAoVivo PRIVATE
     Source/Main.cpp

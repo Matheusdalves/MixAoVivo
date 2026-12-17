@@ -537,7 +537,7 @@ void MainComponent::showPhoneRemote()
                 setContentOwned (panel, false);
                 setUsingNativeTitleBar (true);
                 setResizable (false, false);
-                centreWithSize (560, 640);
+                centreWithSize (580, 760);
             }
             void closeButtonPressed() override { setVisible (false); }
         };
@@ -2014,6 +2014,29 @@ void MainComponent::runSelfTest()
                         pr.command (q2);
                         ok (std::abs (rr.outGainDb.load() + 7.5f) < 0.01f && rr.mute.load() != m0, "Controle pelo celular: fader e MUTE no rack " + juce::String (usedRack + 1));
                         show.setOutGain (usedRack, g0); show.setMute (usedRack, m0);
+
+                        // TELA COMPLETA (iPad / computador): página, estado com plugins, nome do rack e bypass
+                        const auto fullPage = get ("/completo");
+                        const auto fullState = juce::JSON::parse (get ("/api/state?full=1&k=" + pr.getToken()).fromFirstOccurrenceOf ("\r\n\r\n", false, false));
+                        const auto firstRack = fullState["racks"][0];
+                        const auto oldName = rr.name;
+                        juce::StringPairArray q3; q3.set ("a", "rename"); q3.set ("r", juce::String (usedRack)); q3.set ("n", "Teste remoto");
+                        pr.command (q3);
+                        bool bypassOk = true;
+                        for (int k = 0; k < slotsPerRack; ++k)
+                            if (auto* sl = rr.owned[k].get())
+                            {
+                                const bool b0 = sl->bypassed.load();
+                                juce::StringPairArray q4; q4.set ("a", "bypass"); q4.set ("r", juce::String (usedRack)); q4.set ("s", juce::String (k)); q4.set ("v", b0 ? "0" : "1");
+                                pr.command (q4);
+                                bypassOk = sl->bypassed.load() != b0;
+                                show.setBypass (usedRack, k, b0);
+                                break;
+                            }
+                        ok (fullPage.startsWith ("HTTP/1.1 200") && fullPage.contains ("OVERVIEW") && firstRack["p"].size() == slotsPerRack
+                                && fullState["full"] == juce::var (true) && rr.name == "Teste remoto" && bypassOk,
+                            "Controle remoto: tela completa (plugins, nome e bypass pelo aparelho)");
+                        show.setRackName (usedRack, oldName);
                     }
                     pr.stop();
                 }

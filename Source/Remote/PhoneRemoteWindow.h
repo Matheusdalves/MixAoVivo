@@ -9,13 +9,14 @@
 namespace mav
 {
 
-/** Janela MENU > Controle pelo celular: liga/desliga, QR code e endereço. */
+/** Janela MENU > Controle pelo celular: liga/desliga, QR code e endereço (em letras grandes, para digitar
+    num notebook sem câmera, clique abre no navegador, e botão COPIAR ao lado). */
 class PhoneRemotePanel : public juce::Component, private juce::Timer
 {
 public:
     PhoneRemotePanel (PhoneRemote& r, juce::PropertiesFile& p) : remote (r), props (p)
     {
-        for (auto* b : { &onBtn, &tokenBtn, &nextUrlBtn })
+        for (auto* b : { &onBtn, &tokenBtn, &nextUrlBtn, &copyBtn })
         {
             b->fontSize = 15.0f;
             addAndMakeVisible (b);
@@ -37,6 +38,17 @@ public:
         };
         nextUrlBtn.setTooltip ("O computador tem mais de uma rede (Wi-Fi e cabo, por exemplo): mostra o próximo endereço."_t);
         nextUrlBtn.onClick = [this] { ++urlIndex; refresh(); };
+        copyBtn.onColour = Colours::on;
+        copyBtn.onText = juce::Colours::black;
+        copyBtn.setTooltip ("Copia o endereço. Cole no navegador do outro computador, ou mande para ele por mensagem."_t);
+        copyBtn.onClick = [this]
+        {
+            if (url.isEmpty()) return;
+            juce::SystemClipboard::copyTextToClipboard (url);
+            copyBtn.setButtonText ("COPIADO!");
+            copyBtn.setOn (true);
+            copiedTicks = 3;
+        };
         refresh();
         startTimer (1000);
     }
@@ -51,6 +63,7 @@ public:
         nextUrlBtn.setVisible (urls.size() > 1);
         tokenBtn.setEnabled (on);
         url = urls.isEmpty() ? juce::String() : urls[urlIndex];
+        copyBtn.setVisible (url.isNotEmpty());
         makeQr();
         repaint();
     }
@@ -64,7 +77,7 @@ public:
         g.drawText ("CONTROLE PELO CELULAR / TABLET", r.removeFromTop (30), juce::Justification::centredLeft);
         r.removeFromTop (60);   // botões
 
-        auto qrArea = r.removeFromTop (300).withSizeKeepingCentre (300, 300);
+        auto qrArea = r.removeFromTop (260).withSizeKeepingCentre (260, 260);
         if (! remote.isRunning())
         {
             g.setColour (Colours::textDim);
@@ -90,12 +103,29 @@ public:
         }
 
         r.removeFromTop (12);
-        g.setFont (uiFont (16.0f, true));
-        g.setColour (Colours::accent);
+        {   // endereço em letras grandes: clique abre no navegador; ao lado, o botão COPIAR
+            auto box = r.removeFromTop (54);
+            if (url.isNotEmpty())
+            {
+                const auto ub = urlBounds();
+                g.setColour (juce::Colours::black);
+                g.fillRoundedRectangle (ub.toFloat(), 6.0f);
+                g.setColour (Colours::accent);
+                g.setFont (uiFont (22.0f, true));
+                g.drawFittedText (url.fromFirstOccurrenceOf ("http://", false, false), ub.reduced (10, 4),
+                                  juce::Justification::centred, 1, 0.55f);
+                g.drawHorizontalLine (ub.getBottom() - 9, (float) ub.getX() + 14.0f, (float) ub.getRight() - 14.0f);   // sublinhado: é um link
+            }
+            juce::ignoreUnused (box);
+        }
+        r.removeFromTop (8);
+        g.setFont (uiFont (12.5f));
+        g.setColour (Colours::textDim);
         if (url.isNotEmpty())
-            g.drawFittedText (url, r.removeFromTop (26), juce::Justification::centred, 1);
+            g.drawFittedText ("Clique no endereço para abrir aqui no navegador. No notebook, digite este endereço no navegador."_t,
+                              r.removeFromTop (18), juce::Justification::centred, 1);
         else
-            r.removeFromTop (26);
+            r.removeFromTop (18);
 
         r.removeFromTop (6);
         g.setFont (uiFont (14.0f));
@@ -114,10 +144,12 @@ public:
         g.setFont (uiFont (13.5f));
         const auto nl = juce::String::charToString (10);
         g.drawFittedText ("1. O celular, iPad ou notebook precisa estar na mesma rede Wi-Fi do computador."_t + nl
-                          + "2. Aponte a câmera para o QR code e abra o endereço (não precisa instalar nada)."_t + nl
-                          + "3. Se o Windows perguntar sobre o Firewall, clique em Permitir (rede privada)."_t + nl
+                          + "2. Celular ou iPad: aponte a câmera para o QR code (não precisa instalar nada)."_t + nl
+                          + "3. Notebook ou outro computador: digite o endereço acima no navegador, ou use COPIAR e mande para ele."_t + nl
+                          + "4. O celular abre só os volumes. iPad e computador abrem a tela completa (dá para trocar no aparelho)."_t + nl
+                          + "5. Se o Windows perguntar sobre o Firewall, clique em Permitir (rede privada)."_t + nl
                           + "O LOCK do computador também vale no aparelho (só o SOLO continua liberado)."_t,
-                          r, juce::Justification::topLeft, 8);
+                          r, juce::Justification::topLeft, 12);
     }
 
     void resized() override
@@ -130,15 +162,33 @@ public:
         tokenBtn.setBounds (row.removeFromLeft (150));
         row.removeFromLeft (8);
         nextUrlBtn.setBounds (row.removeFromLeft (150));
+        copyBtn.setBounds (urlRow().removeFromRight (130));
+    }
+
+    void mouseMove (const juce::MouseEvent& e) override
+    {
+        setMouseCursor (url.isNotEmpty() && urlBounds().contains (e.getPosition()) ? juce::MouseCursor::PointingHandCursor
+                                                                                   : juce::MouseCursor::NormalCursor);
+    }
+
+    void mouseUp (const juce::MouseEvent& e) override
+    {
+        if (url.isNotEmpty() && urlBounds().contains (e.getPosition()) && ! e.mouseWasDraggedSinceMouseDown())
+            juce::URL (url).launchInDefaultBrowser();
     }
 
 private:
     void timerCallback() override
     {
         // a rede pode mudar (Wi-Fi conectou) e o aparelho pode conectar/desconectar
+        if (copiedTicks > 0 && --copiedTicks == 0) { copyBtn.setButtonText ("COPIAR"); copyBtn.setOn (false); }
         const auto now = remote.isRunning() ? remote.getUrls() : juce::StringArray();
         if (now != urls) refresh(); else repaint();
     }
+
+    // linha do endereço (mesmas medidas do paint: 20 + título 30 + botões 60 + QR 260 + 12)
+    juce::Rectangle<int> urlRow() const  { return getLocalBounds().reduced (20).withTop (20 + 30 + 60 + 260 + 12).withHeight (54); }
+    juce::Rectangle<int> urlBounds() const { auto r = urlRow(); r.removeFromRight (138); return r; }
 
     void makeQr()
     {
@@ -162,7 +212,8 @@ private:
 
     PhoneRemote& remote;
     juce::PropertiesFile& props;
-    Btn onBtn { "DESLIGADO" }, tokenBtn { "TROCAR CÓDIGO"_t }, nextUrlBtn { "OUTRA REDE" };
+    Btn onBtn { "DESLIGADO" }, tokenBtn { "TROCAR CÓDIGO"_t }, nextUrlBtn { "OUTRA REDE" }, copyBtn { "COPIAR" };
+    int copiedTicks = 0;
     juce::StringArray urls;
     juce::String url;
     int urlIndex = 0;

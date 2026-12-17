@@ -107,6 +107,12 @@ int PhoneRemote::clientsActive() const
     return (last != 0 && juce::Time::getMillisecondCounter() - last < 3000) ? 1 : 0;
 }
 
+bool PhoneRemote::fullActive() const
+{
+    const auto last = lastFullRequestMs.load();
+    return last != 0 && juce::Time::getMillisecondCounter() - last < 3000;
+}
+
 //==============================================================================
 void PhoneRemote::run()
 {
@@ -169,6 +175,11 @@ void PhoneRemote::handle (juce::StreamingSocket& s)
         sendResponse (s, 200, "text/html; charset=utf-8", BinaryData::remote_html, (size_t) BinaryData::remote_htmlSize);
         return;
     }
+    if (path == "/completo" || path == "/completo/")
+    {
+        sendResponse (s, 200, "text/html; charset=utf-8", BinaryData::remote_full_html, (size_t) BinaryData::remote_full_htmlSize);
+        return;
+    }
     if (! path.startsWith ("/api/")) { sendText (s, 404, "text/plain", "?"); return; }
 
     if (q["k"] != getToken())
@@ -183,8 +194,16 @@ void PhoneRemote::handle (juce::StreamingSocket& s)
 
     if (path == "/api/state")
     {
+        const bool full = q["full"] == "1";
+        if (full)
+        {
+            const bool firstFull = ! fullActive();
+            lastFullRequestMs = juce::Time::getMillisecondCounter();
+            if (firstFull)   // o estado completo só é montado enquanto alguém usa a tela completa
+                juce::MessageManager::callAsync ([w = self] { if (auto* r = w.get()) r->timerCallback(); });
+        }
         juce::String json;
-        { const juce::ScopedLock sl (lock); json = stateJson; }
+        { const juce::ScopedLock sl (lock); json = full ? stateFullJson : stateJson; }
         sendText (s, 200, "application/json; charset=utf-8", json);
         return;
     }
@@ -204,21 +223,31 @@ void PhoneRemote::timerCallback()
     if (active != wasActive) { wasActive = active; if (onStateChanged) onStateChanged(); }
     if (pendingRefresh) { pendingRefresh = false; host.refreshAll(); }
     if (active == 0) return;   // ninguém olhando: não gasta nada
-    auto json = buildState();
+    const bool full = fullActive();
+    auto json = buildState (false);
+    auto fullJson = full ? buildState (true) : juce::String ("{}");
     const juce::ScopedLock sl (lock);
     stateJson = std::move (json);
+    if (full) stateFullJson = std::move (fullJson);
 }
 
 void PhoneRemote::refreshStateNow()
 {
-    auto json = buildState();
+    auto json = buildState (false);
+    auto fullJson = buildState (true);
     const juce::ScopedLock sl (lock);
     stateJson = std::move (json);
+    stateFullJson = std::move (fullJson);
 }
 
 static double r1 (float v) { return std::round ((double) v * 10.0) / 10.0; }
 
-juce::String PhoneRemote::buildState() const
+static juce::String ioLabel (IOSel s, bool input)
+{
+    return s.isValid() ? juce::String (input ? "In " : "Out ") + s.toString() : juce::String ("---");
+}
+
+juce::String PhoneRemote::buildState (bool full) const
 {
     auto& e = host.engine;
     auto& show = host.show;
@@ -239,6 +268,17 @@ juce::String PhoneRemote::buildState() const
     root->setProperty ("learnSec", (int) e.bandLearnSeconds.load());
     root->setProperty ("bandRefs", e.countBandRefs());
     root->setProperty ("soloAny", e.anySolo());
+    if (full)
+    {
+        root->setProperty ("full", true);
+        root->setProperty ("bpm", std::round (e.getBpm() * 10.0) / 10.0);
+        root->setProperty ("canUndo", show.canUndo());
+        root->setProperty ("sel", host.selectedRack);
+        root->setProperty ("clip", show.hasRackClipboard() ? show.rackClipboardSource() : -1);
+        root->setProperty ("clipName", show.hasRackClipboard() ? show.rackClipboard["name"].toString() : juce::String());
+        root->setProperty ("notes", juce::isPositiveAndBelow (show.current, (int) show.snapshots.size())
+                                        ? show.snapshots[(size_t) show.current].notes : juce::String());
+    }
 
     // medidores: as páginas OVERVIEW/RACK zeram o pico quando desenham; nas outras páginas quem zera é o remoto
     const auto page = host.getPage();
@@ -266,6 +306,33 @@ juce::String PhoneRemote::buildState() const
         for (int c = 0; c < 2; ++c)
             pk = juce::jmax (pk, uiReadsMeters ? r.outPeak[c].load() : r.outPeak[c].exchange (0.0f));
         o->setProperty ("pk", r1 (juce::Decibels::gainToDecibels (pk, -90.0f)));
+        if (full)
+        {
+            float ipk = 0.0f;
+            for (int c = 0; c < 2; ++c)
+                ipk = juce::jmax (ipk, uiReadsMeters ? r.inPeak[c].load() : r.inPeak[c].exchange (0.0f));
+            o->setProperty ("ipk", r1 (juce::Decibels::gainToDecibels (ipk, -90.0f)));
+            const bool b = r.useInB.load();
+            o->setProperty ("ib", b);
+            o->setProperty ("il", ioLabel (b ? r.getInB() : r.getInA(), true));
+            o->setProperty ("ol", ioLabel (r.getOutA(), false) + (r.outBOn.load() ? " + " + ioLabel (r.getOutB(), false) : juce::String()));
+            o->setProperty ("am", r.automixOn.load());
+            o->setProperty ("amm", r.automixMode.load());
+            o->setProperty ("dk", r.duckRole.load());
+            o->setProperty ("af", r.afbMode.load());
+            o->setProperty ("lg", r.latencyGroup);
+            o->setProperty ("kg", r.linkGroup);
+            juce::Array<juce::var> plugs;   // 8 slots: "" = vazio; byp: 1 = em bypass
+            juce::Array<juce::var> byp;
+            for (int k = 0; k < slotsPerRack; ++k)
+            {
+                auto* sl = r.owned[k].get();
+                plugs.add (sl != nullptr ? sl->getName() : juce::String());
+                byp.add (sl != nullptr && sl->bypassed.load() ? 1 : 0);
+            }
+            o->setProperty ("p", plugs);
+            o->setProperty ("pb", byp);
+        }
         racks.add (juce::var (o));
     }
     root->setProperty ("racks", racks);
@@ -315,6 +382,67 @@ void PhoneRemote::command (const juce::StringPairArray& q)
     {
         if (e.bandLearn.load() != 0) e.bandLearn = 2;                    // CONCLUIR
         else { e.bandLearnSeconds = 0.0f; e.bandLearn = 1; }
+    }
+    // ---- tela completa (iPad / computador) ----
+    else if (a == "bypass" && validRack)
+    {
+        const int slot = q["s"].getIntValue();
+        if (! juce::isPositiveAndBelow (slot, slotsPerRack) || e.getRack (rack).owned[slot] == nullptr) return;
+        show.setBypass (rack, slot, v == "1");
+    }
+    else if (a == "automix" && validRack)
+    {
+        auto& r = e.getRack (rack);
+        show.setAutomix (rack, v == "1", r.automixMode.load(), r.automixWeightDb.load());
+    }
+    else if (a == "ammode" && validRack)
+    {
+        auto& r = e.getRack (rack);
+        show.setAutomix (rack, r.automixOn.load(), juce::jlimit (0, 2, v.getIntValue()), r.automixWeightDb.load());
+    }
+    else if (a == "duck" && validRack)  { e.getRack (rack).duckRole = juce::jlimit (0, 2, v.getIntValue()); show.markDirty(); }
+    else if (a == "afb" && validRack)   { e.getRack (rack).afbMode = juce::jlimit (0, 2, v.getIntValue()); show.markDirty(); }
+    else if (a == "rename" && validRack)
+    {
+        const auto n = q["n"].trim().substring (0, 40);
+        if (n.isEmpty()) return;
+        show.setRackName (rack, n);
+    }
+    else if (a == "colour" && validRack) show.setRackColour (rack, rackPalette (v.getIntValue()));
+    else if ((a == "latgroup" || a == "linkgroup") && validRack)
+    {
+        auto& r = e.getRack (rack);
+        const int g = juce::jlimit (0, 16, v.getIntValue());
+        if (a == "latgroup") { r.latencyGroup = g; e.updateDelays(); }
+        else r.linkGroup = g;
+        show.markDirty();
+    }
+    else if (a == "copy" && validRack)  show.copyRackToClipboard (rack);
+    else if (a == "paste" && validRack)
+    {
+        const auto items = (juce::uint32) v.getLargeIntValue() & CopyItem::all;
+        if (! show.hasRackClipboard() || items == 0) return;
+        show.pasteRack (rack, items);
+    }
+    else if (a == "clear" && validRack) { e.clearRack (rack); e.clearLiveTools (rack); show.touch(); }
+    else if (a == "tap")                { show.tapTempo(); show.markDirty(); }
+    else if (a == "bpm")                { e.setBpm (v.getDoubleValue()); show.markDirty(); }
+    else if (a == "store" || a == "storenew" || a == "undo")
+    {
+        if (show.recallLocked) return;   // LOCK com SNAPSHOTS
+        if (a == "undo") { if (! show.canUndo()) return; show.undo(); }
+        else if (a == "store")
+        {
+            const int i = q.containsKey ("v") ? v.getIntValue() : show.current;
+            if (! juce::isPositiveAndBelow (i, (int) show.snapshots.size())) return;
+            show.store (i);
+        }
+        else
+        {
+            const auto n = q["n"].trim().substring (0, 60);
+            show.storeNew (n.isNotEmpty() ? n : "Snapshot " + juce::String (show.snapshots.size() + 1));
+        }
+        host.selectedSnapshot = show.current;
     }
     else return;
 

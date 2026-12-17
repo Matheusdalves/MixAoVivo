@@ -9,6 +9,16 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="theme-color" content="#0e0f11">
 <title>Mix Ao Vivo - Controle</title>
+<script>
+/* tela grande (iPad, notebook, computador) abre a tela completa; o celular fica nesta (só os volumes).
+   A escolha feita no aparelho (botões TELA COMPLETA / SIMPLES) fica guardada nele. */
+(function(){
+  var q=new URLSearchParams(location.search), k=q.get("k")||"", pref=null;
+  try{ if(q.get("tela")==="celular") localStorage.setItem("mavTela","celular"); pref=localStorage.getItem("mavTela"); }catch(e){}
+  var big=Math.min(screen.width,screen.height)>=600;
+  if(pref==="completa" || (pref!=="celular" && big)) location.replace("/completo?k="+encodeURIComponent(k));
+})();
+</script>
 <style>
 :root{--bg:#0e0f11;--panel:#17181b;--panel2:#1f2125;--edge:#2a2c31;--ctl:#2a2c31;--ctlhi:#36393f;--txt:#e4e6ea;--dim:#8b9099;
 --accent:#1ea7e1;--on:#35c759;--mute:#e0393e;--solo:#e6c229;--band:#2fb5a5;--warn:#e8a33d}
@@ -121,6 +131,7 @@ button.lockb.sel{background:var(--warn);border-color:var(--warn);color:#000}
   <div id="title">Mix Ao Vivo</div>
   <span id="solob" class="badge">SOLO</span>
   <span id="lockb" class="badge">PC TRAVADO</span>
+  <button id="fullb" class="badge" style="background:var(--ctl);border:1px solid var(--edge)">TELA COMPLETA</button>
 </header>
 <nav>
   <button data-p="pmix" class="sel">MIX</button>
@@ -188,6 +199,7 @@ $("fOut").onclick=()=>{ faderMode="out"; $("fOut").classList.add("sel"); $("fIn"
 $("fIn").onclick=()=>{ faderMode="in"; $("fIn").classList.add("sel"); $("fOut").classList.remove("sel"); sig=""; render(); };
 $("soloAdd").onclick=()=>{ soloAdd=!soloAdd; $("soloAdd").classList.toggle("sel",soloAdd); };
 $("soloClr").onclick=()=>cmd({a:"soloclear"});
+$("fullb").onclick=()=>{ try{ localStorage.setItem("mavTela","completa"); }catch(e){} location.href="/completo?k="+encodeURIComponent(K); };
 $("prev").onclick=()=>{ pick=-1; cmd({a:"prev"}); };
 $("next").onclick=()=>{ pick=-1; cmd({a:"next"}); };
 $("recall").onclick=()=>{ if(pick>=0){ cmd({a:"recall",v:pick}); pick=-1; renderSnaps(); } };

@@ -82,7 +82,15 @@ largo (+-4 dB) devagar. Mede antes da correção (sem laço). No áudio: 6 biqua
 
 **COPIAR / COLAR PRESET** (0.3.16, `UI/RackCopy.h` + `Show::pasteRack`/`pastePlugin`): menu do rack "Copiar preset" /
 "Colar preset..." abre a janela PRESET SCOPE (opções = bits de `CopyItem`). Colar faz `pushUndo`. Plugin sozinho: menu do slot.
-**Nomear na Overview** (0.3.16): duplo clique no nome (`RackStrip::startRename`), TAB/Shift+TAB vai para a faixa irmã visível.
+**Nomear na Overview** (0.3.17): clicar e segurar no nome (`Btn::onLongPress` -> `RackStrip::startRename`), TAB/Shift+TAB vai
+para a faixa irmã visível. Duplo clique no nome abre a página RACK.
+
+**CONTROLE REMOTO** (`Source/Remote/PhoneRemote*`, páginas em `Resources/`): `/` = `remote.html` (celular: volumes, cenas,
+BANDA AUTO) e `/completo` = `remote_full.html` (iPad/computador: OVERVIEW com plugins, RACK, SHOW, BANDA AUTO, menu do rack).
+A `/` passa sozinha para a completa se a tela tiver 600 px ou mais no lado menor (escolha guardada no aparelho, `mavTela`).
+`/api/state?full=1` devolve o estado completo (plugins `p`/`pb`, entradas, automix, ducker, anti-mic), montado só enquanto
+alguém usa a tela completa. Comandos novos em `PhoneRemote::command` (bypass, rename, colour, paste, store, undo...).
+Para testar a página sem o app: um servidor falso que devolve o JSON do estado basta.
 
 ## Publicar uma versão nova (atualização para os usuários)
 O app procura versões em `Matheusdalves/MixAoVivo-atualizacoes`, um repositório **público** só com os instaladores.

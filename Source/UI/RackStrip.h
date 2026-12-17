@@ -73,7 +73,7 @@ public:
     void paint (juce::Graphics&) override;
     void resized() override;
     void mouseDown (const juce::MouseEvent&) override;
-    /** Abre a caixa de nome em cima do nome do rack (duplo clique). ENTER salva, ESC cancela,
+    /** Abre a caixa de nome em cima do nome do rack (clicar e segurar). ENTER salva, ESC cancela,
         TAB salva e já abre o próximo rack, Shift+TAB o anterior. */
     void startRename();
 

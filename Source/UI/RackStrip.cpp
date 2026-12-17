@@ -79,13 +79,14 @@ RackStrip::RackStrip (UIHost& h, Style s) : host (h), style (s), bandView (h.eng
     nameBtn.fontSize = style == Style::Compact ? 12.0f : 16.0f;
     nameBtn.onClick = [this]
     {
-        if (renaming) return;   // segundo clique do duplo clique: já está nomeando
+        if (renaming) return;   // soltou o botão depois de segurar: já está nomeando
         if (host.selectedRack == rack && style != Style::Compact) host.goToPage (Page::Rack);
         else host.selectRack (rack);
     };
     nameBtn.onRightClick = [this] (const juce::MouseEvent&) { if (! host.isLocked()) host.rackMenu (rack, &nameBtn); };
-    nameBtn.onDoubleClick = [this] { if (! host.isLocked()) startRename(); };
-    nameBtn.setTooltip ("Clique: seleciona o rack (2o clique abre a página RACK). Duplo clique: muda o nome (TAB vai para o próximo). Clique direito: menu do rack."_t);
+    nameBtn.onLongPress = [this] { if (! host.isLocked()) startRename(); };
+    nameBtn.onDoubleClick = [this] { if (renaming) return; host.selectRack (rack); host.goToPage (Page::Rack); };
+    nameBtn.setTooltip ("Clique: seleciona o rack. Duplo clique: abre a página RACK. Clicar e segurar: muda o nome (TAB vai para o próximo). Clique direito: menu do rack."_t);
 
     addChildComponent (nameEdit);
     nameEdit.setJustification (juce::Justification::centred);

@@ -89,10 +89,25 @@ public:
         }
     }
 
+    std::function<void()> onLongPress;  // clicar e segurar (0,6 s sem arrastar)
+
     void mouseDown (const juce::MouseEvent& e) override
     {
         if (e.mods.isPopupMenu() && onRightClick) { onRightClick (e); return; }
+        if (onLongPress && ! e.mods.isPopupMenu()) longPress.startTimer (600);
         Button::mouseDown (e);
+    }
+
+    void mouseDrag (const juce::MouseEvent& e) override
+    {
+        if (e.getDistanceFromDragStart() > 6) longPress.stopTimer();
+        Button::mouseDrag (e);
+    }
+
+    void mouseUp (const juce::MouseEvent& e) override
+    {
+        longPress.stopTimer();
+        Button::mouseUp (e);
     }
 
     void mouseDoubleClick (const juce::MouseEvent& e) override
@@ -100,6 +115,15 @@ public:
         if (onDoubleClick && ! e.mods.isPopupMenu()) onDoubleClick();
         else Button::mouseDoubleClick (e);
     }
+
+private:
+    struct LongPress : juce::Timer
+    {
+        explicit LongPress (Btn& b) : owner (b) {}
+        void timerCallback() override { stopTimer(); if (owner.onLongPress) owner.onLongPress(); }
+        Btn& owner;
+    };
+    LongPress longPress { *this };
 };
 
 //==============================================================================
