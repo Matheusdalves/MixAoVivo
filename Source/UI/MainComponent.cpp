@@ -21,19 +21,53 @@ namespace mav
 class PluginWindow : public juce::DocumentWindow
 {
 public:
-    PluginWindow (juce::AudioProcessor& processor, const juce::String& title, std::function<void()> closed)
+    /** background = aberta pelo controle remoto: fica escondida no PC (atrás de tudo no Windows, fora da tela no Mac),
+        sem barra de tarefas. O aparelho recebe a imagem dela e manda os toques. */
+    PluginWindow (juce::AudioProcessor& processor, const juce::String& title, std::function<void()> closed, bool background = false)
         : DocumentWindow (title, Colours::panel, DocumentWindow::closeButton | DocumentWindow::minimiseButton),
-          onClosed (std::move (closed))
+          onClosed (std::move (closed)), hidden (background)
     {
+        if (hidden) addToDesktop (getDesktopWindowStyleFlags());   // de novo, sem a barra de tarefas
         setUsingNativeTitleBar (true);
         juce::AudioProcessorEditor* editor = processor.hasEditor() ? processor.createEditorIfNeeded() : nullptr;
         if (editor == nullptr)
             editor = new juce::GenericAudioProcessorEditor (processor);
         setContentOwned (editor, true);
         setResizable (editor->isResizable(), false);
+        setAlwaysOnTop (! hidden);
+        centreWithSize (getWidth(), getHeight());
+       #if JUCE_MAC
+        if (hidden)
+        {
+            const auto all = juce::Desktop::getInstance().getDisplays().getTotalBounds (true);
+            setTopLeftPosition (all.getRight() + 400, all.getY() + 40);
+        }
+       #endif
+        setVisible (true);
+       #if JUCE_WINDOWS
+        if (hidden)
+            if (auto* peer = getPeer()) mavWindowToBack (peer->getNativeHandle());
+       #endif
+    }
+
+    bool isHiddenForRemote() const { return hidden; }
+
+    /** O usuário abriu este plugin no PC: a janela escondida aparece normal. */
+    void showForUser()
+    {
+        if (! hidden) { toFront (true); return; }
+        hidden = false;
+        addToDesktop (getDesktopWindowStyleFlags());
         setAlwaysOnTop (true);
         centreWithSize (getWidth(), getHeight());
         setVisible (true);
+        toFront (true);
+    }
+
+    int getDesktopWindowStyleFlags() const override
+    {
+        auto f = DocumentWindow::getDesktopWindowStyleFlags();
+        return hidden ? (f & ~juce::ComponentPeer::windowAppearsOnTaskbar) : f;
     }
 
     void closeButtonPressed() override
@@ -43,6 +77,7 @@ public:
 
 private:
     std::function<void()> onClosed;
+    bool hidden = false;
 };
 
 //==============================================================================
@@ -446,7 +481,8 @@ void MainComponent::openPlugin (int rack, int slot)
     const int key = windowKey (rack, slot);
     if (auto it = pluginWindows.find (key); it != pluginWindows.end())
     {
-        it->second->toFront (true);
+        remoteOpened.erase (key);   // estava escondida para o controle remoto: agora é do usuário
+        it->second->showForUser();
         return;
     }
 
@@ -476,9 +512,10 @@ juce::Component* MainComponent::remotePluginEditor (int rack, int slot, bool ope
         if (embedded.processor == s->instance.get() && embedded.getEditor() != nullptr && embedded.getEditor()->isShowing())
             return embedded.getEditor();
         if (! open) return nullptr;
-        openPlugin (rack, slot);
-        it = pluginWindows.find (key);
-        if (it == pluginWindows.end()) return nullptr;
+        if (embedded.processor == s->instance.get()) { embedded.clear(); embeddedRack = embeddedSlot = -1; }
+        const auto title = juce::String (rack + 1) + " " + engine.getRack (rack).name + "  -  " + juce::String (slot + 1) + ": " + s->getName();
+        it = pluginWindows.emplace (key, std::make_unique<PluginWindow> (*s->instance, title,
+                                     [this, rack, slot] { closePluginWindow (rack, slot); refreshAll(); }, true)).first;
         remoteOpened.insert (key);
         juce::Logger::writeToLog ("Controle remoto: abriu o plugin " + s->getName() + " (rack " + juce::String (rack + 1) + ", slot " + juce::String (slot + 1) + ")");
     }

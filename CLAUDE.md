@@ -96,7 +96,8 @@ o comando `param` (r, s, p = índice, v = 0..1). No celular, tocar no nome abre 
 Espelho do plugin (aba PLUGIN, padrão; LISTA = parâmetros): `/api/plugview?k&r&s&h` devolve o JPEG da janela do plugin
 (`Remote/PluginMirror.h`; 204 se a assinatura `X-Frame` = h) e abre a janela no PC (`UIHost::remotePluginEditor`);
 `pmouse` (t = d/m/u/w, x, y de 0 a 1) vira mouse: Windows `PostMessage` na janela filha + `SetCursorPos`, Mac `NSWindow sendEvent`
-(`Common/ScreenGrab.cpp/.mm`). `plugclose` fecha só a janela que o remoto abriu (`remoteOpened`). Ainda sem teste real.
+(`Common/ScreenGrab.cpp/.mm`). `plugclose` fecha só a janela que o remoto abriu (`remoteOpened`). Desde a 0.3.18 essa janela fica escondida
+(`PluginWindow` com background: Windows `mavWindowToBack`, Mac fora da tela, sem barra de tarefas); `openPlugin` no PC mostra ela (`showForUser`).
 Para testar a página sem o app: um servidor falso que devolve o JSON do estado basta.
 
 ## Publicar uma versão nova (atualização para os usuários)

@@ -136,6 +136,12 @@ namespace
     }
 }
 
+void mavWindowToBack (void* hwnd)
+{
+    if (hwnd != nullptr)
+        SetWindowPos ((HWND) hwnd, HWND_BOTTOM, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+}
+
 void mavMouseWindow (void* hwnd, int kind, int x, int y, int wheel)
 {
     HWND top = (HWND) hwnd;
@@ -191,6 +197,7 @@ void mavMouseWindow (void* hwnd, int kind, int x, int y, int wheel)
 bool mavGrabScreenARGB (int, int, int, int, std::vector<uint32_t>&) { return false; }
 bool mavGrabWindowARGB (void*, int, int, int, int, std::vector<uint32_t>&, int&, int&) { return false; }
 void mavMouseWindow (void*, int, int, int, int) {}
+void mavWindowToBack (void*) {}
 #endif
 
 #ifndef __APPLE__

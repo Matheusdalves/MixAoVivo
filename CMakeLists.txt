@@ -9,7 +9,7 @@ endif()
 # Windows: runtime do C++ embutido no .exe (não precisa instalar o "Visual C++ Redistributable")
 set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 
-project(MixAoVivo VERSION 0.3.17 LANGUAGES C CXX)
+project(MixAoVivo VERSION 0.3.18 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)

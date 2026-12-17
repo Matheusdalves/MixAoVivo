@@ -21,3 +21,5 @@ bool mavGrabWindowARGB (void* hwnd, int x, int y, int w, int h, std::vector<uint
 void mavMouseWindow (void* hwnd, int kind, int x, int y, int wheel);
 // Mac: x, y em pontos dentro da NSView (origem no topo). Eventos entregues so a janela do app (sem pedir permissao).
 void mavMouseView (void* nsView, int kind, float x, float y, int wheel);
+// Windows: manda a janela para tras de todas, sem ativar (janela do plugin aberta pelo controle remoto).
+void mavWindowToBack (void* hwnd);
