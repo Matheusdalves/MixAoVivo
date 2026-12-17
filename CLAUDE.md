@@ -87,6 +87,7 @@ para a faixa irmã visível. Duplo clique no nome abre a página RACK.
 
 **CONTROLE REMOTO** (`Source/Remote/PhoneRemote*`, páginas em `Resources/`): `/` = `remote.html` (celular: volumes, cenas,
 BANDA AUTO) e `/completo` = `remote_full.html` (iPad/computador: OVERVIEW com plugins, RACK, SHOW, BANDA AUTO, menu do rack).
+Na `remote.html`, celular deitado (altura <= 520) = layout "land": 8 canais por página (`bankP`) e camadas em `#side`.
 A `/` passa sozinha para a completa se a tela tiver 600 px ou mais no lado menor (escolha guardada no aparelho, `mavTela`).
 `/api/state?full=1` devolve o estado completo (plugins `p`/`pb`, entradas, automix, ducker, anti-mic), montado só enquanto
 alguém usa a tela completa. Comandos novos em `PhoneRemote::command` (bypass, rename, colour, paste, store, undo...).

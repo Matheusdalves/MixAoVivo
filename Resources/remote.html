@@ -159,6 +159,36 @@ button.lockb.sel{background:#3a2512;border-color:var(--warn);color:var(--warn)}
 #learn.sel{background:#3a2512;border-color:var(--warn);color:var(--warn)}
 .brow .cl{border-radius:0}
 #fullb{border-radius:3px}
+/* ---- celular deitado: mesa com 8 canais por vez e as camadas do lado ---- */
+#rotate{display:none;margin:0 6px 6px;padding:8px 10px;background:#102a3a;border:1px solid var(--accent);color:var(--accent);border-radius:3px;font-weight:700;font-size:13px;text-align:center}
+.rowsmode #rotate{display:block}
+#side{display:none}
+body.land header{padding:4px 8px;gap:8px}
+body.land header nav{display:flex;padding:0;background:none;flex:none;gap:4px}
+body.land header nav button{padding:6px 10px;font-size:12px;flex:none}
+body.land #title{font-size:13px}
+body.land #pmix{flex-direction:row}
+body.land #pmix .tools{display:none}
+body.land #mix{padding:4px 2px 4px 4px;gap:3px;overflow:hidden}
+body.land .strip{flex:1 1 0;width:auto;min-width:0;padding:3px;gap:3px}
+body.land .strip .nm{height:24px;margin:-3px -3px 0;font-size:11.5px}
+body.land .strip .db{font-size:11px}
+body.land .strip button{padding:0;height:26px;font-size:11.5px;flex:none}
+body.land .strip .body{gap:3px}
+body.land .strip .meter{width:6px}
+body.land .v .th{height:24px;margin-bottom:-12px}
+body.land .v .th:after{top:11px}
+body.land #side{display:flex;flex-direction:column;gap:4px;width:104px;flex:none;padding:4px 4px 4px 2px;overflow-y:auto}
+#side button{background:#0b0b0d;border:1px solid #4a4e56;padding:9px 2px;font-size:12px;border-radius:3px}
+#side button.sel{background:#102a3a;border-color:var(--accent);color:var(--accent)}
+#side button.yel.sel{background:var(--solo);border-color:var(--solo);color:#000}
+#side .seg{display:flex;gap:3px}
+#side .seg button{flex:1}
+#banks{display:flex;flex-direction:column;gap:4px;flex:1}
+#banks button{flex:1;max-height:58px;font-size:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;position:relative;padding-left:6px}
+#banks button:before{content:"";position:absolute;left:3px;top:6px;bottom:6px;width:3px;border-radius:2px;background:#3a3d44}
+#banks button.sel:before{background:var(--accent)}
+#banks button small{font-size:9px;color:var(--dim);font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:90px}
 </style>
 </head>
 <body>
@@ -183,7 +213,14 @@ button.lockb.sel{background:#3a2512;border-color:var(--warn);color:var(--warn)}
       <button id="soloAdd" class="yel" title="Ligado: o SOLO soma vários racks">SOLO +</button>
       <button id="soloClr">LIMPAR SOLO</button>
     </div>
+    <div id="rotate">&#8635; Vire o celular de lado para ver como uma mesa (8 canais por vez).</div>
     <div id="mix"></div>
+    <aside id="side">
+      <div class="seg"><button id="sOut" class="sel">OUT</button><button id="sIn">IN</button></div>
+      <div id="banks"></div>
+      <button id="sSoloAdd" class="yel">SOLO +</button>
+      <button id="sSoloClr">LIMPAR SOLO</button>
+    </aside>
     <div id="empty" style="display:none">Nenhum rack em uso no show.</div>
   </section>
   <section id="pcenas" class="page">
@@ -209,6 +246,7 @@ button.lockb.sel{background:#3a2512;border-color:var(--warn);color:var(--warn)}
 "use strict";
 const K = new URLSearchParams(location.search).get("k") || "";
 const $ = id => document.getElementById(id);
+let bankP = 0;
 let S = null, layout = "", sig = "", faderMode = "out", soloAdd = false, pick = -1, failCount = 0;
 const dragging = {};   // rack -> até quando ignorar o valor do PC (ms)
 
@@ -231,9 +269,9 @@ document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
   document.querySelectorAll(".page").forEach(p=>p.classList.toggle("sel",p.id===b.dataset.p));
   if (b.dataset.p==="pmix") { layout=""; render(); }
 });
-$("fOut").onclick=()=>{ faderMode="out"; $("fOut").classList.add("sel"); $("fIn").classList.remove("sel"); sig=""; render(); };
-$("fIn").onclick=()=>{ faderMode="in"; $("fIn").classList.add("sel"); $("fOut").classList.remove("sel"); sig=""; render(); };
-$("soloAdd").onclick=()=>{ soloAdd=!soloAdd; $("soloAdd").classList.toggle("sel",soloAdd); };
+$("fOut").onclick=()=>setMode("out");
+$("fIn").onclick=()=>setMode("in");
+$("soloAdd").onclick=()=>{ soloAdd=!soloAdd; $("soloAdd").classList.toggle("sel",soloAdd); $("sSoloAdd").classList.toggle("sel",soloAdd); };
 $("soloClr").onclick=()=>cmd({a:"soloclear"});
 $("fullb").onclick=()=>{ try{ localStorage.setItem("mavTela","completa"); }catch(e){} location.href="/completo?k="+encodeURIComponent(K); };
 $("prev").onclick=()=>{ pick=-1; cmd({a:"prev"}); };
@@ -289,7 +327,10 @@ function buildMix(){
   const mix=$("mix"); mix.innerHTML="";
   const rows = layout==="rows";
   mix.classList.toggle("rows", rows);
-  for(const r of S.racks){
+  $("pmix").classList.toggle("rowsmode", rows);
+  const list = layout==="land" ? S.racks.slice(bankP*8, bankP*8+8) : S.racks;
+  if(layout==="land") buildBanks();
+  for(const r of list){
     const d=document.createElement("div"); d.dataset.r=r.i;
     if(rows){
       d.className="row";
@@ -311,6 +352,24 @@ function buildMix(){
   }
 }
 function rackById(i){ return S && S.racks.find(x=>x.i===i); }
+function buildBanks(){
+  const box=$("banks"); box.innerHTML="";
+  const pages=Math.max(1,Math.ceil(S.racks.length/8));
+  for(let k=0;k<pages;k++){
+    const part=S.racks.slice(k*8,k*8+8); if(!part.length) break;
+    const b=document.createElement("button"); b.classList.toggle("sel",k===bankP);
+    b.innerHTML='<span></span><small></small>';
+    b.querySelector("span").textContent=(part[0].i+1)+"-"+(part[part.length-1].i+1);
+    b.querySelector("small").textContent=part.map(r=>r.n).slice(0,2).join(", ");
+    b.onclick=()=>{ bankP=k; sig=""; render(); };
+    box.appendChild(b);
+  }
+}
+function setMode(m){ faderMode=m; ["fOut","sOut"].forEach(id=>$(id).classList.toggle("sel",m==="out")); ["fIn","sIn"].forEach(id=>$(id).classList.toggle("sel",m==="in")); sig=""; render(); }
+$("sOut").onclick=()=>setMode("out");
+$("sIn").onclick=()=>setMode("in");
+$("sSoloAdd").onclick=()=>{ soloAdd=!soloAdd; $("soloAdd").classList.toggle("sel",soloAdd); $("sSoloAdd").classList.toggle("sel",soloAdd); };
+$("sSoloClr").onclick=()=>cmd({a:"soloclear"});
 function updateMix(){
   const now=Date.now();
   for(const r of S.racks){
@@ -375,7 +434,13 @@ function render(){
   if(S.snap>=0 && S.snap<S.snaps.length){ const sm=document.createElement("small"); sm.textContent=S.snaps[S.snap]; $("title").appendChild(sm); }
   $("lockb").style.display = S.locked ? "inline-block" : "none";
   $("solob").style.display = S.soloAny ? "inline-block" : "none";
-  const want = (window.innerWidth < 640 && window.innerHeight > window.innerWidth) || window.innerWidth < 480 ? "rows" : "strips";
+  const W=window.innerWidth, H=window.innerHeight;
+  const want = H<=520 && W>H ? "land" : ((W < 640 && H > W) || W < 480 ? "rows" : "strips");
+  document.body.classList.toggle("land", want==="land");
+  const nav=document.querySelector("nav"), hdr=document.querySelector("header");
+  if(want==="land" && nav.parentNode!==hdr) hdr.insertBefore(nav, $("solob"));
+  else if(want!=="land" && nav.parentNode===hdr) hdr.after(nav);
+  if(bankP*8>=S.racks.length) bankP=0;
   const s2 = want+"|"+S.racks.map(r=>r.i+r.n+r.c).join("|");
   if (s2!==sig || want!==layout){ layout=want; sig=s2; buildMix(); }
   $("empty").style.display = S.racks.length ? "none" : "block";
