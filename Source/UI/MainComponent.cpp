@@ -10,6 +10,7 @@
 #include "Common/Updater.h"
 #include "PluginThumbs.h"
 #include "Remote/PhoneRemoteWindow.h"
+#include "RackCopy.h"
 #include <juce_dsp/juce_dsp.h>
 
 namespace mav
@@ -692,12 +693,20 @@ void MainComponent::pluginMenu (int rack, int slot, juce::Component* anchor)
         for (int t = 0; t < slotsPerRack; ++t)
             if (t != slot) move.addItem (200 + t, "Slot " + juce::String (t + 1));
         m.addSubMenu ("Mover para", move);
+        m.addItem (8, "Copiar plugin (com os ajustes)");
+        if (show.hasPluginClipboard())
+            m.addItem (9, "Colar plugin copiado: " + show.pluginClipboardName() + " (troca este)");
         m.addSeparator();
         m.addSubMenu ("Substituir por", list, list.getNumItems() > 0);
         m.addItem (3, "Remover plugin");
     }
     else
     {
+        if (show.hasPluginClipboard())
+        {
+            m.addItem (9, "Colar plugin copiado: " + show.pluginClipboardName());
+            m.addSeparator();
+        }
         if (list.getNumItems() == 0)
             m.addItem (-1, "Nenhum plugin encontrado nas pastas", false);
         else
@@ -728,6 +737,8 @@ void MainComponent::pluginMenu (int rack, int slot, juce::Component* anchor)
         if (r == 1) { togglePlugin (rack, slot); return; }
         if (r == 2) { if (auto* sl = engine.getSlot (rack, slot)) show.setBypass (rack, slot, ! sl->bypassed.load()); return; }
         if (r == 3) { engine.removePlugin (rack, slot); show.touch(); return; }
+        if (r == 8) { show.copyPluginToClipboard (rack, slot); return; }
+        if (r == 9) { show.pastePlugin (rack, slot); refreshAll(); return; }
         if (r == 4) { showPluginManager(); return; }
         if (r == 5) { catalog->refresh(); refreshAll(); return; }
         if (r >= 100 && r < 112) { show.hotPlugins[(size_t) (r - 100)] = { rack, slot }; show.markDirty(); return; }
@@ -757,11 +768,14 @@ void MainComponent::rackMenu (int rack, juce::Component* anchor)
     m.addItem (3, r.on.load() ? "Rack OFF (bypass de todos os plugins)" : "Rack ON");
     m.addItem (4, r.mute.load() ? "Tirar mute" : "Mute");
     m.addSeparator();
+    RackCopy::addMenuItems (m, *this, rack, 900);
+    m.addSeparator();
     m.addItem (5, "Limpar rack");
 
     m.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (anchor), [this, rack] (int res)
     {
         auto& R = engine.getRack (rack);
+        if (RackCopy::handleMenuResult (*this, rack, res, 900)) return;
         if (res == 1) { selectRack (rack); goToPage (Page::Rack); }
         else if (res == 2) askText ("Rack " + juce::String (rack + 1), "Nome do rack:", R.name,
                                     [this, rack] (const juce::String& n) { if (n.isNotEmpty()) show.setRackName (rack, n); });
@@ -1721,6 +1735,34 @@ void MainComponent::runSelfTest()
             const int before = (int) show.snapshots.size();
             show.loadFrom (f);
             ok ((int) show.snapshots.size() == before && engine.getRack (1).used.load(), "Salvar/abrir show (" + juce::String (before) + " snapshots)");
+
+            // Copiar / colar rack (tudo e item por item) e plugin
+            {
+                const int dst = 6;
+                show.copyRackToClipboard (0);
+                show.pasteRack (dst, (1u << CopyItem::InGain));
+                auto& rd = engine.getRack (dst);
+                ok (std::abs (rd.inGainDb.load() + 6.0f) < 0.01f && rd.countPlugins() == 0 && rd.name != engine.getRack (0).name,
+                    "Colar só o ganho de entrada (rack 1 -> 7)"_t);
+                show.pasteRack (dst, CopyItem::everything);
+                ok (rd.countPlugins() == engine.getRack (0).countPlugins() && rd.latencyGroup == engine.getRack (0).latencyGroup,
+                    "Colar tudo (rack 1 -> 7): " + juce::String (rd.countPlugins()) + " plugins");
+                if (hasPlugin)
+                {
+                    auto* prm = testParam (engine.getSlot (dst, 0)->instance.get());
+                    auto* src = testParam (engine.getSlot (0, 0)->instance.get());
+                    ok (prm == nullptr || src == nullptr || std::abs (prm->getValue() - src->getValue()) < 0.02f, "Colar tudo leva os ajustes do plugin");
+                    show.copyPluginToClipboard (0, 0);
+                    show.pastePlugin (dst, 3);
+                    ok (engine.getSlot (dst, 3) != nullptr && show.pluginClipboardName().isNotEmpty(), "Copiar/colar um plugin (slot 1 -> slot 4)");
+                }
+                show.undo();
+                ok (hasPlugin ? engine.getSlot (dst, 3) == nullptr : true, "Undo do colar");
+                engine.clearRack (dst);
+                engine.clearLiveTools (dst);
+                show.rackClipboard = {};
+                show.pluginClipboard = {};
+            }
             show.tapTempo();
             selectedSnapshot = show.current;
         }

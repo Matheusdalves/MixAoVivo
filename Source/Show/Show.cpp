@@ -517,6 +517,108 @@ void Show::copyRack (int from, int to)
 }
 
 //==============================================================================
+void Show::copyRackToClipboard (int rack)
+{
+    rackClipboard = captureRack (rack);
+}
+
+static juce::String slotNameFromTree (const juce::ValueTree& st)
+{
+    if (! st.isValid()) return {};
+    juce::PluginDescription d;
+    if (auto xml = juce::parseXML (st["desc"].toString()))
+        d.loadFromXml (*xml);
+    return d.name;
+}
+
+juce::String Show::clipboardPluginName (int slot) const
+{
+    for (auto c : rackClipboard)
+        if (c.hasType ("SLOT") && (int) c["index"] == slot)
+            return slotNameFromTree (c);
+    return {};
+}
+
+void Show::pasteRack (int to, juce::uint32 items)
+{
+    if (! rackClipboard.isValid() || ! juce::isPositiveAndBelow (to, maxRacks) || items == 0)
+        return;
+    pushUndo();
+    const auto t = rackClipboard;
+    auto& r = engine.getRack (to);
+    auto has = [items] (int item) { return (items & (1u << item)) != 0; };
+
+    // Patch primeiro: os plugins colados já entram com o número de canais certo
+    const int before = r.numChannels();
+    if (has (CopyItem::Inputs))
+    {
+        r.inA = (int) t.getProperty ("inA", -1);
+        r.inB = (int) t.getProperty ("inB", -1);
+        r.useInB = (bool) t.getProperty ("useInB", false);
+    }
+    if (has (CopyItem::Outputs))
+    {
+        r.outA = (int) t.getProperty ("outA", -1);
+        r.outB = (int) t.getProperty ("outB", -1);
+        r.outBOn = (bool) t.getProperty ("outBOn", false);
+    }
+    if (r.numChannels() != before)
+        engine.refreshRackChannels (to);
+    if (has (CopyItem::Groups))
+    {
+        r.latencyGroup = (int) t.getProperty ("latGroup", 0);
+        r.linkGroup = (int) t.getProperty ("linkGroup", 0);
+    }
+
+    juce::uint16 scope = 0;
+    auto map = [&] (int copyItem, int scopeItem) { if (has (copyItem)) scope |= (juce::uint16) (1u << scopeItem); };
+    map (CopyItem::InGain, ScopeItem::InputGain);
+    map (CopyItem::OutGain, ScopeItem::OutputGain);
+    map (CopyItem::Mute, ScopeItem::Mute);
+    map (CopyItem::On, ScopeItem::On);
+    map (CopyItem::Automix, ScopeItem::Automix);
+    for (int s = 0; s < slotsPerRack; ++s)
+        map (CopyItem::Plugin1 + s, ScopeItem::Plugin1 + s);
+    lastError.clear();
+    applyRack (to, t, scope, false);
+
+    if (has (CopyItem::Name) && t.hasProperty ("name"))     r.name = t["name"].toString();
+    if (has (CopyItem::Colour) && t.hasProperty ("colour")) r.colour = juce::Colour::fromString (t["colour"].toString());
+    r.used = true;
+    engine.updateDelays();
+    juce::Logger::writeToLog ("Colar rack " + juce::String (rackClipboardSource() + 1) + " -> " + juce::String (to + 1)
+                              + " (itens " + juce::String::toHexString ((int) items) + ")"
+                              + (lastError.isNotEmpty() ? " | erro: " + lastError : juce::String()));
+    touch();
+}
+
+void Show::copyPluginToClipboard (int rack, int slot)
+{
+    pluginClipboard = {};
+    for (auto c : captureRack (rack))
+        if (c.hasType ("SLOT") && (int) c["index"] == slot)
+            pluginClipboard = c.createCopy();
+}
+
+juce::String Show::pluginClipboardName() const { return slotNameFromTree (pluginClipboard); }
+
+void Show::pastePlugin (int rack, int slot)
+{
+    if (! pluginClipboard.isValid() || ! juce::isPositiveAndBelow (rack, maxRacks) || ! juce::isPositiveAndBelow (slot, slotsPerRack))
+        return;
+    pushUndo();
+    auto st = pluginClipboard.createCopy();
+    st.setProperty ("index", slot, nullptr);
+    lastError.clear();
+    applyPlugin (rack, slot, st);
+    engine.getRack (rack).used = true;
+    engine.updateDelays();
+    if (lastError.isNotEmpty())
+        juce::Logger::writeToLog ("Colar plugin: erro: " + lastError);
+    touch();
+}
+
+//==============================================================================
 void Show::tapTempo()
 {
     const double now = juce::Time::getMillisecondCounterHiRes();
