@@ -123,6 +123,42 @@ button.lockb.sel{background:var(--warn);border-color:var(--warn);color:#000}
 .brow button{padding:10px 12px}
 #msg{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--mute);color:#fff;padding:10px 16px;border-radius:6px;font-weight:700;display:none;z-index:9;max-width:90%;text-align:center}
 @media (min-width:900px){ .strip{width:96px} }
+/* ---- visual do app (mesmas cores, fontes e botões contornados da tela do PC) ---- */
+html,body{font-family:"Segoe UI",Tahoma,-apple-system,Roboto,Arial,sans-serif}
+button{border-radius:3px;letter-spacing:.3px}
+header{background:#121316;border-bottom:1px solid #000}
+#title b{letter-spacing:.3px}
+nav{background:#121316;padding:0 6px 6px}
+nav button{background:#24262b;border:none;border-radius:2px;font-size:14px}
+nav button.sel{background:var(--accent);color:#fff}
+main{background:#0a0a0c}
+.tools button{background:#0b0b0d;border:1px solid #6b7078}
+.tools button.sel.blu{background:#102a3a;border-color:var(--accent);color:var(--accent)}
+.tools button.yel.sel{background:var(--solo);border-color:var(--solo);color:#000}
+.strip,.row,.brow{background:#1b1c20;border:1px solid #26282d;border-radius:2px}
+.strip .nm{background:#141518;border-bottom:3px solid #555;border-radius:0;margin:-4px -4px 0;height:32px;text-transform:uppercase;font-size:12.5px;text-shadow:none}
+.row .top .nm,.brow .nm{text-transform:uppercase;letter-spacing:.3px}
+.fader{background:#0b0b0d;border-color:#2c2e34;border-radius:3px}
+.meter i{background:linear-gradient(to top,#2fb84f 0%,#39c95a 62%,#e8c547 80%,#e8893d 90%,var(--mute) 100%)}
+.row .meter i{background:linear-gradient(to right,#2fb84f 0%,#39c95a 62%,#e8c547 80%,#e8893d 90%,var(--mute) 100%);background-size:70px 100%}
+button.mute,button.solo,button.onb,.brow button,.snapnav button,.bandtop button{background:#0b0b0d;border:1px solid #6b7078}
+button.onb{border-color:#3a3d44;color:var(--dim)}
+button.onb.sel{background:#0f2615;border-color:var(--on);color:var(--on)}
+button.mute.sel{background:var(--mute);border-color:var(--mute);color:#fff}
+button.solo.sel{background:var(--solo);border-color:var(--solo);color:#000}
+button.lockb.sel{background:#3a2512;border-color:var(--warn);color:var(--warn)}
+#recall{background:#102a3a;border-color:var(--accent);color:var(--accent)}
+#cur .nm{color:var(--txt)}
+#snaps{gap:0;background:#0b0b0d;margin:0 6px 6px;padding:0;border:6px solid #050506}
+#snaps button{background:none;border:none;border-bottom:1px solid #1d1e22;border-left:3px solid transparent;border-radius:0;font-weight:400}
+#snaps button .n{color:var(--txt);font-weight:700}
+#snaps button.cur{border-left-color:var(--on);background:#183b4d;color:var(--txt)}
+#snaps button.cur .n{color:var(--on)}
+#snaps button.pick{background:#102a3a;outline:1px solid var(--accent);outline-offset:-1px;color:var(--accent)}
+#bandOn.sel{background:#0f2f2c;border-color:var(--band);color:var(--band)}
+#learn.sel{background:#3a2512;border-color:var(--warn);color:var(--warn)}
+.brow .cl{border-radius:0}
+#fullb{border-radius:3px}
 </style>
 </head>
 <body>
@@ -267,7 +303,7 @@ function buildMix(){
       d.querySelector(".onb").onclick=()=>{ const x=rackById(r.i); if(x) cmd({a:"on",r:r.i,v:x.on?0:1}); };
     }
     d.querySelector(".nm").textContent=r.n;
-    (rows?d.querySelector(".cl"):d.querySelector(".nm")).style.background=r.c;
+    if(rows) d.querySelector(".cl").style.background=r.c; else d.querySelector(".nm").style.borderBottomColor=r.c;
     d.querySelector(".mute").onclick=()=>{ const x=rackById(r.i); if(x) cmd({a:"mute",r:r.i,v:x.m?0:1}); };
     d.querySelector(".solo").onclick=()=>cmd({a:"solo",r:r.i,add:soloAdd?1:0});
     makeFader(d.querySelector(".fader"), r.i);
