@@ -79,11 +79,41 @@ RackStrip::RackStrip (UIHost& h, Style s) : host (h), style (s), bandView (h.eng
     nameBtn.fontSize = style == Style::Compact ? 12.0f : 16.0f;
     nameBtn.onClick = [this]
     {
+        if (renaming) return;   // segundo clique do duplo clique: já está nomeando
         if (host.selectedRack == rack && style != Style::Compact) host.goToPage (Page::Rack);
         else host.selectRack (rack);
     };
     nameBtn.onRightClick = [this] (const juce::MouseEvent&) { if (! host.isLocked()) host.rackMenu (rack, &nameBtn); };
-    nameBtn.setTooltip ("Clique: seleciona o rack (2o clique abre a página RACK). Clique direito: menu do rack."_t);
+    nameBtn.onDoubleClick = [this] { if (! host.isLocked()) startRename(); };
+    nameBtn.setTooltip ("Clique: seleciona o rack (2o clique abre a página RACK). Duplo clique: muda o nome (TAB vai para o próximo). Clique direito: menu do rack."_t);
+
+    addChildComponent (nameEdit);
+    nameEdit.setJustification (juce::Justification::centred);
+    nameEdit.setColour (juce::TextEditor::backgroundColourId, juce::Colour (0xff08090a));
+    nameEdit.setColour (juce::TextEditor::textColourId, juce::Colours::white);
+    nameEdit.setColour (juce::TextEditor::outlineColourId, Colours::accent);
+    nameEdit.setColour (juce::TextEditor::focusedOutlineColourId, Colours::accent);
+    nameEdit.setColour (juce::TextEditor::highlightColourId, Colours::accent);
+    nameEdit.setColour (juce::TextEditor::highlightedTextColourId, juce::Colours::white);
+    nameEdit.setSelectAllWhenFocused (true);
+    nameEdit.onReturnKey = [this] { finishRename (true); };
+    nameEdit.onEscapeKey = [this] { finishRename (false); };
+    nameEdit.onFocusLost = [this] { finishRename (true); };
+    nameEdit.onTab = [this] (int dir)
+    {
+        finishRename (true);
+        // próxima faixa visível da mesma tela (as faixas são irmãs, na ordem em que aparecem)
+        if (auto* parent = getParentComponent())
+        {
+            juce::Array<RackStrip*> shown;
+            for (auto* c : parent->getChildren())
+                if (auto* st = dynamic_cast<RackStrip*> (c); st != nullptr && st->isVisible() && st->style == style)
+                    shown.add (st);
+            const int i = shown.indexOf (this) + dir;
+            if (juce::isPositiveAndBelow (i, shown.size()))
+                shown[i]->startRename();
+        }
+    };
 
     addAndMakeVisible (onBtn);
     addAndMakeVisible (muteBtn);
@@ -570,6 +600,33 @@ void RackStrip::paint (juce::Graphics& g)
         g.setColour (juce::Colours::white);
         g.drawRect (b, 2.0f);
     }
+}
+
+void RackStrip::startRename()
+{
+    if (renaming) return;
+    host.selectRack (rack);
+    renaming = true;
+    auto& r = host.engine.getRack (rack);
+    nameEdit.setFont (uiFont (style == Style::Compact ? 13.0f : 16.0f, true));
+    nameEdit.setIndents (4, juce::jmax (0, (nameBtn.getHeight() - 20) / 2));
+    nameEdit.setBounds (nameBtn.getBounds());
+    nameEdit.setText (r.used.load() || r.name.isNotEmpty() ? r.name : juce::String(), false);
+    nameEdit.setVisible (true);
+    nameEdit.toFront (false);
+    nameEdit.grabKeyboardFocus();
+    nameEdit.selectAll();
+}
+
+void RackStrip::finishRename (bool save)
+{
+    if (! renaming) return;
+    renaming = false;   // antes de esconder: esconder tira o foco e chamaria de novo
+    const auto text = nameEdit.getText().trim();
+    nameEdit.setVisible (false);
+    if (save && text.isNotEmpty() && text != host.engine.getRack (rack).name)
+        host.show.setRackName (rack, text);
+    refresh();
 }
 
 void RackStrip::mouseDown (const juce::MouseEvent& e)

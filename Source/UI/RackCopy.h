@@ -9,139 +9,190 @@
 namespace mav
 {
 
-/** Copiar / colar racks (igual ao rack performer): COPIAR guarda o rack inteiro na memória do app;
-    COLAR TUDO cola plugins + ajustes; COLAR SÓ cola um item; COLAR ESCOLHENDO abre a janela para marcar
-    vários itens e vários racks de destino. Tudo na thread de mensagens (não pesa no áudio). */
+/** Copiar / colar preset de rack (estilo rack performer): COPIAR PRESET guarda o rack inteiro na memória do app;
+    COLAR PRESET abre a janela PRESET SCOPE, onde se marca o que colar. Tudo na thread de mensagens (não pesa no áudio). */
 namespace RackCopy
 {
 
-inline juce::String itemName (const Show& show, int item)
+/** As opções da janela PRESET SCOPE, cada uma com os bits de CopyItem que cola (textos em UTF-8). */
+struct ScopeOption { const char* label; const char* hint; juce::uint32 bits; };
+
+inline const std::array<ScopeOption, 10>& scopeOptions()
 {
-    if (item < slotsPerRack)
-    {
-        const auto n = show.clipboardPluginName (item);
-        return "Plugin " + juce::String (item + 1) + ":  " + (n.isNotEmpty() ? n : juce::String ("(vazio - apaga o slot)"));
-    }
-    switch (item)
-    {
-        case CopyItem::InGain:  return "Ganho de entrada (IN)";
-        case CopyItem::OutGain: return "Ganho de saída (OUT)"_t;
-        case CopyItem::Automix: return "AUTOMIX (liga, modo e peso)";
-        case CopyItem::Mute:    return "MUTE";
-        case CopyItem::On:      return "Rack ON / OFF";
-        case CopyItem::Name:    return "Nome do rack";
-        case CopyItem::Colour:  return "Cor do rack";
-        case CopyItem::Inputs:  return "Entradas (patch IN A / B)";
-        case CopyItem::Outputs: return "Saídas (patch OUT A / B)"_t;
-        case CopyItem::Groups:  return "Latency Group e Link Group";
-        default: return {};
-    }
+    static const std::array<ScopeOption, 10> o {{
+        { "Plug-ins",       "Os 8 plugins com os ajustes",       CopyItem::allPlugins },
+        { "Input Gain",     "Ganho de entrada",                  1u << CopyItem::InGain },
+        { "Output Gain",    "Ganho de sa\xc3\xad" "da",          1u << CopyItem::OutGain },
+        { "Mute",           "MUTE do rack",                      1u << CopyItem::Mute },
+        { "Rack ON",        "ON / OFF do rack",                  1u << CopyItem::On },
+        { "Automix",        "Liga, modo e peso",                 1u << CopyItem::Automix },
+        { "Name / Color",   "Nome e cor do rack",                (1u << CopyItem::Name) | (1u << CopyItem::Colour) },
+        { "Input A/B",      "Patch de entrada",                  1u << CopyItem::Inputs },
+        { "Output A/B",     "Patch de sa\xc3\xad" "da",          1u << CopyItem::Outputs },
+        { "LTN/Link Group", "Latency Group e Link Group",        1u << CopyItem::Groups },
+    }};
+    return o;
 }
 
-/** Lê "3, 5-8" -> racks 2, 4, 5, 6, 7 (base 0). */
-inline juce::Array<int> parseRacks (const juce::String& text, int count)
-{
-    juce::Array<int> out;
-    for (auto part : juce::StringArray::fromTokens (text.replaceCharacter (';', ','), ",", ""))
-    {
-        part = part.trim();
-        if (part.isEmpty()) continue;
-        int a = part.upToFirstOccurrenceOf ("-", false, false).trim().getIntValue();
-        int b = part.contains ("-") ? part.fromFirstOccurrenceOf ("-", false, false).trim().getIntValue() : a;
-        if (b < a) std::swap (a, b);
-        for (int i = juce::jmax (1, a); i <= juce::jmin (count, b); ++i)
-            out.addIfNotAlreadyThere (i - 1);
-    }
-    return out;
-}
-
-/** Janela COLAR ESCOLHENDO: marca o que colar e em quais racks. */
-class PasteDialog : public juce::Component
+/** Opção grande de marcar, no visual escuro do app (quadrado com check azul + texto de ajuda). */
+class ScopeCheck : public juce::Button
 {
 public:
-    PasteDialog (UIHost& h, int targetRack) : host (h)
+    ScopeCheck (const juce::String& text, const juce::String& hintText) : juce::Button (text), hint (hintText)
     {
-        const int src = host.show.rackClipboardSource();
-        title.setText ("Copiado do rack " + juce::String (src + 1) + "  " + host.show.rackClipboard["name"].toString()
-                       + ".  Marque o que colar:", juce::dontSendNotification);
-        title.setFont (uiFont (15.0f, true));
-        addAndMakeVisible (title);
+        setClickingTogglesState (true);
+        setMouseCursor (juce::MouseCursor::PointingHandCursor);
+    }
 
-        for (int i = 0; i < CopyItem::NumItems; ++i)
+    void paintButton (juce::Graphics& g, bool over, bool) override
+    {
+        auto r = getLocalBounds().toFloat().reduced (1.0f);
+        const bool on = getToggleState();
+        g.setColour (on ? Colours::accent.withAlpha (0.16f) : (over ? Colours::controlHi : Colours::control).withAlpha (0.6f));
+        g.fillRoundedRectangle (r, 5.0f);
+        g.setColour (on ? Colours::accent : Colours::stripEdge.brighter (0.2f));
+        g.drawRoundedRectangle (r, 5.0f, 1.2f);
+
+        auto box = r.removeFromLeft (r.getHeight()).reduced (r.getHeight() * 0.26f);
+        g.setColour (juce::Colour (0xff08090a));
+        g.fillRoundedRectangle (box, 3.0f);
+        g.setColour (on ? Colours::accent : Colours::textDim);
+        g.drawRoundedRectangle (box, 3.0f, 1.4f);
+        if (on)
         {
-            auto* t = toggles.add (new juce::ToggleButton (itemName (host.show, i)));
-            t->setToggleState ((lastItems & (1u << i)) != 0, juce::dontSendNotification);
-            addAndMakeVisible (t);
+            juce::Path p;
+            p.startNewSubPath (box.getX() + box.getWidth() * 0.22f, box.getCentreY());
+            p.lineTo (box.getX() + box.getWidth() * 0.42f, box.getBottom() - box.getHeight() * 0.24f);
+            p.lineTo (box.getRight() - box.getWidth() * 0.18f, box.getY() + box.getHeight() * 0.22f);
+            g.strokePath (p, juce::PathStrokeType (2.4f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
         }
-        auto setAll = [this] (juce::uint32 mask)
+        auto tr = r.withTrimmedRight (6.0f);
+        if (hint.isEmpty())
         {
-            for (int i = 0; i < toggles.size(); ++i)
-                toggles[i]->setToggleState ((mask & (1u << i)) != 0, juce::dontSendNotification);
+            g.setColour (on ? juce::Colours::white : Colours::text);
+            g.setFont (uiFont (15.0f, true));
+            g.drawText (getButtonText(), tr, juce::Justification::centredLeft);
+            return;
+        }
+        g.setColour (on ? juce::Colours::white : Colours::text);
+        g.setFont (uiFont (15.0f, true));
+        g.drawText (getButtonText(), tr.removeFromTop (tr.getHeight() * 0.56f), juce::Justification::bottomLeft);
+        g.setColour (Colours::textDim);
+        g.setFont (uiFont (11.5f));
+        g.drawText (hint, tr, juce::Justification::topLeft);
+    }
+
+private:
+    juce::String hint;
+};
+
+/** Janela PRESET SCOPE: o que colar do preset copiado. */
+class ScopeDialog : public juce::Component
+{
+public:
+    ScopeDialog (UIHost& h, int targetRack) : host (h), rack (targetRack)
+    {
+        for (auto& o : scopeOptions())
+        {
+            auto* c = checks.add (new ScopeCheck (o.label, juce::String::fromUTF8 (o.hint)));
+            c->setToggleState ((lastItems & o.bits) == o.bits, juce::dontSendNotification);
+            c->onClick = [this] { syncAll(); };
+            addAndMakeVisible (c);
+        }
+        addAndMakeVisible (selectAll);
+        selectAll.onClick = [this]
+        {
+            for (auto* c : checks) c->setToggleState (selectAll.getToggleState(), juce::dontSendNotification);
         };
-        allBtn.onClick     = [setAll] { setAll (CopyItem::everything); };
-        pluginsBtn.onClick = [setAll] { setAll (CopyItem::allPlugins); };
-        noneBtn.onClick    = [setAll] { setAll (0); };
-        allBtn.setTooltip ("Plugins, ganhos, automix, mute, ON e grupos (sem nome, cor e patch)");
-        for (auto* b : { &allBtn, &pluginsBtn, &noneBtn, &okBtn, &cancelBtn })
-            addAndMakeVisible (b);
+        syncAll();
 
-        targetsLabel.setText ("Colar nos racks (ex.: 3, 5-8):", juce::dontSendNotification);
-        addAndMakeVisible (targetsLabel);
-        targets.setText (juce::String (targetRack + 1), false);
-        targets.setFont (uiFont (15.0f));
-        addAndMakeVisible (targets);
-
+        for (auto* b : { &okBtn, &cancelBtn }) addAndMakeVisible (b);
         okBtn.setColour (juce::TextButton::buttonColourId, Colours::accent);
         okBtn.onClick = [this] { paste(); };
         cancelBtn.onClick = [this] { close(); };
-        setSize (560, 470);
+        setWantsKeyboardFocus (true);
+        setSize (620, 370);
     }
 
-    void paint (juce::Graphics& g) override { g.fillAll (Colours::panel); }
+    void paint (juce::Graphics& g) override
+    {
+        g.fillAll (Colours::panel);
+        auto head = getLocalBounds().removeFromTop (headH);
+        g.setColour (Colours::panelLight);
+        g.fillRect (head);
+        auto hr = head.reduced (18, 0);
+        g.setColour (Colours::text);
+        g.setFont (uiFont (20.0f, true));
+        g.drawText ("PRESET SCOPE", hr.removeFromTop (34).withTrimmedTop (8), juce::Justification::centredLeft);
+        const auto& cb = host.show.rackClipboard;
+        g.setColour (Colours::textDim);
+        g.setFont (uiFont (13.0f));
+        g.drawText ("Do rack " + juce::String ((int) cb.getProperty ("index", 0) + 1) + "  " + cb["name"].toString()
+                        + juce::String::fromUTF8 ("    \xe2\x86\x92    rack ") + juce::String (rack + 1) + "  " + host.engine.getRack (rack).name,
+                    hr, juce::Justification::topLeft);
+        g.setColour (Colours::stripEdge);
+        g.drawHorizontalLine (head.getBottom(), 0.0f, (float) getWidth());
+
+        g.setColour (Colours::textDim);
+        g.setFont (uiFont (12.0f));
+        g.drawFittedText (juce::String::fromUTF8 ("Colar troca s\xc3\xb3 o que estiver marcado no rack de destino. Errou? O UNDO da p\xc3\xa1gina SHOW desfaz."),
+                          noteArea, juce::Justification::centredLeft, 2);
+    }
 
     void resized() override
     {
-        auto r = getLocalBounds().reduced (14);
-        title.setBounds (r.removeFromTop (26));
-        r.removeFromTop (6);
-        auto cols = r.removeFromTop (10 * 26);
-        auto left = cols.removeFromLeft (cols.getWidth() / 2), right = cols;
-        for (int i = 0; i < toggles.size(); ++i)   // plugins na esquerda, o resto na direita
-            toggles[i]->setBounds ((i < slotsPerRack ? left : right).removeFromTop (26));
-        r.removeFromTop (8);
-        auto quick = r.removeFromTop (28);
-        allBtn.setBounds (quick.removeFromLeft (140)); quick.removeFromLeft (8);
-        pluginsBtn.setBounds (quick.removeFromLeft (140)); quick.removeFromLeft (8);
-        noneBtn.setBounds (quick.removeFromLeft (90));
-        r.removeFromTop (12);
-        auto tr = r.removeFromTop (28);
-        targetsLabel.setBounds (tr.removeFromLeft (230));
-        targets.setBounds (tr);
-        auto bottom = getLocalBounds().reduced (14).removeFromBottom (32);
-        cancelBtn.setBounds (bottom.removeFromRight (120));
+        auto r = getLocalBounds().withTrimmedTop (headH).reduced (18, 14);
+        const int cols = 3, gap = 8, rowH = 50;
+        auto grid = r.removeFromTop (4 * rowH);
+        const int cw = (grid.getWidth() - gap * (cols - 1)) / cols;
+        for (int i = 0; i < checks.size(); ++i)
+            checks[i]->setBounds (grid.getX() + (i % cols) * (cw + gap), grid.getY() + (i / cols) * rowH, cw, rowH - 6);
+        auto bottom = r.removeFromBottom (38);
+        cancelBtn.setBounds (bottom.removeFromRight (120).reduced (0, 2));
         bottom.removeFromRight (10);
-        okBtn.setBounds (bottom.removeFromRight (120));
+        okBtn.setBounds (bottom.removeFromRight (120).reduced (0, 2));
+        bottom.removeFromRight (14);
+        selectAll.setBounds (bottom.removeFromLeft (cw));
+        noteArea = r.reduced (2, 0);
     }
 
-    static inline juce::uint32 lastItems = CopyItem::everything;
+    bool keyPressed (const juce::KeyPress& k) override
+    {
+        if (k == juce::KeyPress::returnKey) { paste(); return true; }
+        if (k == juce::KeyPress::escapeKey) { close(); return true; }
+        return false;
+    }
+
+    /** Lembra a última escolha (na primeira vez: plugins e ganhos). */
+    static inline juce::uint32 lastItems = CopyItem::allPlugins | (1u << CopyItem::InGain) | (1u << CopyItem::OutGain);
 
 private:
-    void paste()
+    static constexpr int headH = 62;
+
+    void syncAll()
+    {
+        bool all = true;
+        for (auto* c : checks) all = all && c->getToggleState();
+        selectAll.setToggleState (all, juce::dontSendNotification);
+    }
+
+    juce::uint32 chosen() const
     {
         juce::uint32 items = 0;
-        for (int i = 0; i < toggles.size(); ++i)
-            if (toggles[i]->getToggleState()) items |= 1u << i;
-        const auto racks = parseRacks (targets.getText(), maxRacks);
-        if (items == 0 || racks.isEmpty())
+        for (int i = 0; i < checks.size(); ++i)
+            if (checks[i]->getToggleState()) items |= scopeOptions()[(size_t) i].bits;
+        return items;
+    }
+
+    void paste()
+    {
+        const auto items = chosen();
+        if (items != 0)
         {
-            juce::AlertWindow::showMessageBoxAsync (juce::MessageBoxIconType::WarningIcon, "Colar",
-                                                    items == 0 ? "Marque pelo menos um item." : "Escreva o número de pelo menos um rack."_t);
-            return;
+            lastItems = items;
+            host.show.pasteRack (rack, items);
+            host.refreshAll();
         }
-        lastItems = items;
-        for (int r : racks)
-            host.show.pasteRack (r, items);
-        host.refreshAll();
         close();
     }
 
@@ -152,64 +203,45 @@ private:
     }
 
     UIHost& host;
-    juce::Label title, targetsLabel;
-    juce::OwnedArray<juce::ToggleButton> toggles;
-    juce::TextButton allBtn { "Tudo" }, pluginsBtn { "Só os plugins"_t }, noneBtn { "Nada" },
-                     okBtn { "COLAR" }, cancelBtn { "Cancelar" };
-    juce::TextEditor targets;
+    int rack;
+    juce::OwnedArray<ScopeCheck> checks;
+    ScopeCheck selectAll { "Select All", {} };
+    juce::TextButton okBtn { "OK" }, cancelBtn { "CANCELAR" };
+    juce::Rectangle<int> noteArea;
 };
 
-inline void showPasteDialog (UIHost& host, int rack)
+inline void showScopeDialog (UIHost& host, int rack)
 {
     if (! host.show.hasRackClipboard()) return;
     juce::DialogWindow::LaunchOptions o;
-    o.content.setOwned (new PasteDialog (host, rack));
-    o.dialogTitle = "Colar rack";
+    auto* d = new ScopeDialog (host, rack);
+    o.content.setOwned (d);
+    o.dialogTitle = "Colar preset";
     o.dialogBackgroundColour = Colours::panel;
     o.escapeKeyTriggersCloseButton = true;
     o.useNativeTitleBar = true;
     o.resizable = false;
     o.launchAsync();
+    d->grabKeyboardFocus();
 }
 
-/** Ids usados: base .. base + 10 + CopyItem::NumItems. */
-inline void addMenuItems (juce::PopupMenu& m, UIHost& host, int rack, int base)
+/** Ids usados: base e base + 1. */
+inline void addMenuItems (juce::PopupMenu& m, UIHost& host, int base)
 {
     auto& show = host.show;
-    const bool has = show.hasRackClipboard() && ! host.isLocked();
-    m.addItem (base, "Copiar rack");
+    m.addItem (base, "Copiar preset");
     juce::String from;
-    if (has)
-        from = "  (do rack " + juce::String (show.rackClipboardSource() + 1) + " " + show.rackClipboard["name"].toString() + ")";
-    m.addItem (base + 1, "Colar tudo" + from, has);
-    juce::PopupMenu only;
-    if (has)
-    {
-        only.addItem (base + 2, "Todos os plugins (com os ajustes)");
-        only.addSeparator();
-        for (int i = 0; i < CopyItem::NumItems; ++i)
-        {
-            if (i == CopyItem::InGain) only.addSeparator();
-            only.addItem (base + 10 + i, itemName (show, i));
-        }
-    }
-    m.addSubMenu ("Colar só..."_t, only, has);
-    m.addItem (base + 3, "Colar escolhendo (vários itens e racks)..."_t, has);
-    juce::ignoreUnused (rack);
+    if (show.hasRackClipboard())
+        from = "   (" + juce::String (show.rackClipboardSource() + 1) + " " + show.rackClipboard["name"].toString() + ")";
+    m.addItem (base + 1, "Colar preset..." + from, show.hasRackClipboard() && ! host.isLocked());
 }
 
 /** Trata o item escolhido. Devolve true se era um item de copiar/colar. */
 inline bool handleMenuResult (UIHost& host, int rack, int res, int base)
 {
-    auto& show = host.show;
-    if (res == base)                    show.copyRackToClipboard (rack);
-    else if (res == base + 1)           show.pasteRack (rack, CopyItem::everything);
-    else if (res == base + 2)           show.pasteRack (rack, CopyItem::allPlugins);
-    else if (res == base + 3)           showPasteDialog (host, rack);
-    else if (res >= base + 10 && res < base + 10 + CopyItem::NumItems)
-                                        show.pasteRack (rack, 1u << (res - base - 10));
+    if (res == base)          host.show.copyRackToClipboard (rack);
+    else if (res == base + 1) showScopeDialog (host, rack);
     else return false;
-    host.refreshAll();
     return true;
 }
 

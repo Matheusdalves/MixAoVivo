@@ -768,7 +768,7 @@ void MainComponent::rackMenu (int rack, juce::Component* anchor)
     m.addItem (3, r.on.load() ? "Rack OFF (bypass de todos os plugins)" : "Rack ON");
     m.addItem (4, r.mute.load() ? "Tirar mute" : "Mute");
     m.addSeparator();
-    RackCopy::addMenuItems (m, *this, rack, 900);
+    RackCopy::addMenuItems (m, *this, 900);
     m.addSeparator();
     m.addItem (5, "Limpar rack");
 
@@ -1773,7 +1773,38 @@ void MainComponent::runSelfTest()
             const char* names[] = { "overview1", "overview1_automix", "overview1_all", "overview2", "rack", "show", "patch", "setup", "overview1_final", "patch_links", "show_snapshots", "show_recallsafe", "setup_settings", "overview1_ducker", "overview1_solo", "overview1_antimic" };
             if (shot == 2) { overview1.mode = 1; overview1.layer = 0; overview1.updateLayout(); }
             if (shot == 3) { overview1.mode = 0; overview1.layer = 4; overview1.updateLayout(); }
-            if (shot == 9) { overview1.mode = 0; overview1.layer = 0; overview1.updateLayout(); }
+            if (shot == 9)
+            {
+                overview1.mode = 0; overview1.layer = 0; overview1.updateLayout();
+                // Nomear direto na faixa: TAB salva e já abre o nome do próximo rack
+                const auto old1 = engine.getRack (1).name;
+                // a caixa aberta (sem depender do foco do sistema, que o teste pode não ter)
+                auto openEditor = [this]() -> juce::TextEditor*
+                {
+                    std::function<juce::TextEditor* (juce::Component&)> find = [&find] (juce::Component& c) -> juce::TextEditor*
+                    {
+                        for (auto* ch : c.getChildren())
+                        {
+                            if (auto* te = dynamic_cast<juce::TextEditor*> (ch); te != nullptr && te->isVisible() && dynamic_cast<RackStrip*> (&c) != nullptr) return te;
+                            if (ch->isVisible()) if (auto* te = find (*ch)) return te;
+                        }
+                        return nullptr;
+                    };
+                    return find (overview1);
+                };
+                if (auto* first = overview1.findStripForTest (0)) first->startRename();
+                if (auto* e0 = openEditor()) { e0->setText (engine.getRack (0).name.isNotEmpty() ? engine.getRack (0).name : juce::String ("Rack 1"), false);
+                                               e0->keyPressed (juce::KeyPress (juce::KeyPress::tabKey)); }   // rack 1 -> rack 2
+                auto* ed = openEditor();
+                if (ed != nullptr) { ed->setText ("TESTE TAB", false); ed->keyPressed (juce::KeyPress (juce::KeyPress::tabKey)); }
+                auto* ed2 = openEditor();
+                juce::Logger::writeToLog ("  (nomear: caixa 1 " + juce::String (ed != nullptr ? "ok" : "nenhuma") + ", nome \"" + engine.getRack (1).name
+                                          + "\", caixa 2 " + (ed2 != nullptr ? (ed2 != ed ? "ok" : "mesma") : "nenhuma") + ")");
+                ok (ed != nullptr && engine.getRack (1).name == "TESTE TAB" && ed2 != nullptr && ed2 != ed,
+                    "Nomear rack com TAB (salva e abre o próximo)"_t);
+                if (ed2 != nullptr) ed2->keyPressed (juce::KeyPress (juce::KeyPress::escapeKey));
+                show.setRackName (1, old1.isNotEmpty() ? old1 : juce::String ("Rack 2"));
+            }
             if (shot == 10) { engine.getRack (0).linkGroup = 1; engine.getRack (1).linkGroup = 1; engine.linkGroups[0].plugins = false; patchPage.showMode (1); }
             if (shot == 11)
             {

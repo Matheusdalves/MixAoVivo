@@ -56,6 +56,9 @@ private:
     int bandLearnSeen = 0, bandTicks = 0;
     juce::OwnedArray<Btn> layerBtns;
 
+public:
+    RackStrip* findStripForTest (int rack) { for (auto* s : strips) if (s->isVisible() && s->getRack() == rack) return s; return nullptr; }
+private:
     juce::OwnedArray<RackStrip> strips;     // 16 faixas verticais
     juce::OwnedArray<RackStrip> compact;    // 64 compactos (ALL)
 

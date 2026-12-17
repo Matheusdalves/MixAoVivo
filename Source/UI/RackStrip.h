@@ -73,6 +73,9 @@ public:
     void paint (juce::Graphics&) override;
     void resized() override;
     void mouseDown (const juce::MouseEvent&) override;
+    /** Abre a caixa de nome em cima do nome do rack (duplo clique). ENTER salva, ESC cancela,
+        TAB salva e já abre o próximo rack, Shift+TAB o anterior. */
+    void startRename();
 
 private:
     void layoutVertical();
@@ -89,6 +92,20 @@ private:
     int view = 0;
     bool editingOutB = false;
     juce::String inName, latencyText;
+
+    /** Caixa de texto do nome: avisa o TAB em vez de mudar o foco. */
+    struct NameEditor : juce::TextEditor
+    {
+        std::function<void (int dir)> onTab;
+        bool keyPressed (const juce::KeyPress& k) override
+        {
+            if (k.getKeyCode() == juce::KeyPress::tabKey && onTab) { onTab (k.getModifiers().isShiftDown() ? -1 : 1); return true; }
+            return juce::TextEditor::keyPressed (k);
+        }
+    };
+    NameEditor nameEdit;
+    bool renaming = false;
+    void finishRename (bool save);
 
     Btn nameBtn, onBtn { "ON" }, muteBtn { "MUTE", Colours::mute };
     Btn slots[slotsPerRack];

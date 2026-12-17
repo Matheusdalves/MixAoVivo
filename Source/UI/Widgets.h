@@ -26,6 +26,7 @@ public:
     juce::String subText;               // segunda linha (menor)
     juce::Justification just = juce::Justification::centred;
     std::function<void (const juce::MouseEvent&)> onRightClick;
+    std::function<void()> onDoubleClick;
     juce::Colour stripe = juce::Colours::transparentBlack; // faixa de cor à esquerda
     juce::Colour border = juce::Colours::transparentBlack, onBorder = juce::Colours::transparentBlack;
     juce::Colour onText = juce::Colours::transparentBlack; // cor do texto quando ligado (transparente = automática)
@@ -92,6 +93,12 @@ public:
     {
         if (e.mods.isPopupMenu() && onRightClick) { onRightClick (e); return; }
         Button::mouseDown (e);
+    }
+
+    void mouseDoubleClick (const juce::MouseEvent& e) override
+    {
+        if (onDoubleClick && ! e.mods.isPopupMenu()) onDoubleClick();
+        else Button::mouseDoubleClick (e);
     }
 };
 

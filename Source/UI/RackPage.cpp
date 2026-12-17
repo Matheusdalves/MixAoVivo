@@ -35,7 +35,7 @@ void showRackPresetMenu (UIHost& host, juce::Component* anchor)
     const int rack = host.selectedRack;
     auto& r = host.engine.getRack (rack);
 
-    juce::PopupMenu m, colours, copy, recent;
+    juce::PopupMenu m, colours, recent;
     m.addSectionHeader ("PRESET  -  " + r.name);
     m.addItem (1, "Carregar preset...", ! host.isLocked());
     m.addItem (2, "Salvar preset...");
@@ -48,10 +48,8 @@ void showRackPresetMenu (UIHost& host, juce::Component* anchor)
     m.addItem (3, "Renomear rack...", ! host.isLocked());
     for (int i = 0; i < 12; ++i) colours.addColouredItem (100 + i, "Cor " + juce::String (i + 1), rackPalette (i), true, r.colour == rackPalette (i));
     m.addSubMenu ("Cor do rack", colours, ! host.isLocked());
-    for (int i = 0; i < maxRacks; ++i)
-        if (i != rack) copy.addItem (200 + i, juce::String (i + 1) + "  " + host.engine.getRack (i).name);
-    m.addSubMenu ("Copiar este rack para", copy, ! host.isLocked());
-    RackCopy::addMenuItems (m, host, rack, 900);
+    m.addSeparator();
+    RackCopy::addMenuItems (m, host, 900);
     m.addItem (4, "Limpar rack", ! host.isLocked());
 
     m.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (anchor), [&host, rack, files] (int res)
@@ -86,7 +84,6 @@ void showRackPresetMenu (UIHost& host, juce::Component* anchor)
             confirm ("Limpar rack", "Remover todos os plugins e a configuração do rack "_t + juce::String (rack + 1) + "?",
                      [&host, rack] { host.engine.clearRack (rack); host.engine.clearLiveTools (rack); host.show.touch(); });
         else if (res >= 100 && res < 112) host.show.setRackColour (rack, rackPalette (res - 100));
-        else if (res >= 200 && res < 200 + maxRacks) host.show.copyRack (rack, res - 200);
         else if (res >= 1000 && res - 1000 < files.size()) host.show.loadRackPreset (rack, files[res - 1000]);
     });
 }
