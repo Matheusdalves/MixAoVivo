@@ -568,7 +568,7 @@ void SidePanel::paint (juce::Graphics& g)
             continue;
         }
         auto& rk = host.engine.getRack (hp.rack);
-        g.setColour (PluginLook::colourOf (s->description));
+        g.setColour (! s->bypassed.load() && rk.on.load() ? Colours::on : juce::Colour (0xff3a3a42));
         g.drawRoundedRectangle (box, 5.0f, 2.0f);
         g.setColour (juce::Colours::white);
         g.setFont (uiFont (12.0f, true));

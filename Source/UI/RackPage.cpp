@@ -329,10 +329,10 @@ public:
         const bool rackOn = host.engine.getRack (host.selectedRack).on.load();
         const bool active = ! byp && rackOn;
         const auto kind = PluginLook::kindOf (s->description);
-        const auto kc = PluginLook::colourOf (kind);
-        const auto edge = active ? kc : kc.withMultipliedSaturation (0.25f).withMultipliedAlpha (0.5f);
+        const auto kc = Colours::on;
+        const auto edge = active ? kc : juce::Colour (0xff2c2c34);
 
-        // cartão com contorno da cor do tipo de plugin
+        // cartão com contorno verde (ligado) ou cinza (bypass / rack desligado), como no Overview
         if (sel)
         {
             g.setColour (kc.withAlpha (0.16f));
@@ -752,9 +752,11 @@ void RackPage::paint (juce::Graphics& g)
         auto hdr = editorPanel.reduced (16, 0).withHeight (36);
         auto ic = hdr.removeFromLeft (26).toFloat().withSizeKeepingCentre (24.0f, 24.0f);
         const auto kind = PluginLook::kindOf (s->description);
-        g.setColour (PluginLook::colourOf (kind));
+        const bool ligado = ! s->bypassed.load() && host.engine.getRack (host.selectedRack).on.load();
+        const auto ec = ligado ? Colours::on : juce::Colour (0xff5d5d68);
+        g.setColour (ec);
         g.drawRoundedRectangle (ic, 7.0f, 1.8f);
-        PluginLook::drawIcon (g, ic.reduced (6.0f), kind, PluginLook::colourOf (kind));
+        PluginLook::drawIcon (g, ic.reduced (6.0f), kind, ec);
         g.setColour (Colours::text);
         g.setFont (uiFont (15.0f, true));
         g.drawText (s->getName(), hdr.withTrimmedLeft (10).withTrimmedRight (60), juce::Justification::centredLeft);
