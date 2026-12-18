@@ -187,10 +187,11 @@ footer .w{display:flex;flex-wrap:wrap;gap:12px 30px;justify-content:space-betwee
     <div><b>2</b><h4>Clique em TESTAR 7 DIAS GRÁTIS</h4><p>O app abre a página do teste com o código do seu computador. Cadastre o cartão no Mercado Pago.</p></div>
     <div><b>3</b><h4>Cole a chave e use</h4><p>A chave aparece na hora. Depois dos 7 dias o plano é cobrado sozinho. Prefere o vitalício? Compre quando quiser.</p></div>
   </div>
-  <div class="dl">
-    <a class="btn" href="https://github.com/Matheusdalves/MixAoVivo-atualizacoes/releases/latest">Baixar para Windows</a>
-    <a class="btn alt" href="https://github.com/Matheusdalves/MixAoVivo-atualizacoes/releases/latest">Baixar para Mac</a>
+  <div class="dl" id="dl">
+    <a class="btn" id="dlWin" href="/api/baixar?sistema=windows">Baixar para Windows</a>
+    <a class="btn alt" id="dlMac" href="/api/baixar?sistema=mac">Baixar para Mac</a>
   </div>
+  <p class="cap" id="dlInfo"></p>
 </div></section>
 
 <section id="planos" class="buy"><div class="w">
@@ -283,6 +284,10 @@ document.addEventListener('click',e=>{const s=e.target.closest('.shot');if(s){co
 lb.addEventListener('click',()=>lb.classList.remove('on'));
 document.addEventListener('keydown',e=>{if(e.key==='Escape')lb.classList.remove('on')});
 
+// Botão principal de download conforme o sistema de quem visita
+if(/Mac OS X|Macintosh/i.test(navigator.userAgent)){$('dl').prepend($('dlMac'));$('dlMac').className='btn';$('dlWin').className='btn alt'}
+fetch('/api/baixar?info=1').then(r=>r.json()).then(d=>{if(!d.versao)return;const mb=n=>(n/1048576).toFixed(0)+' MB';const t=f=>d.arquivos.find(a=>a.nome.toLowerCase().endsWith(f));
+ const w=t('.exe'),m=t('.dmg');$('dlInfo').textContent=`Versão ${d.versao}`+(w?` · Windows ${mb(w.tamanho)}`:'')+(m?` · Mac ${mb(m.tamanho)}`:'')}).catch(()=>{});
 const faq=[["Posso testar antes de pagar?","Sim, por 7 dias. Baixe o app e clique em TESTAR 7 DIAS GRÁTIS. Você cadastra o cartão no Mercado Pago e nada é cobrado no teste. Se não cancelar até o fim dos 7 dias, o plano mensal ou anual que você escolheu começa a ser cobrado. O teste vale uma vez por computador e por pessoa."],["Qual a diferença entre os planos?","Todos liberam o app completo. No mensal você paga R$ 19,90 por mês no cartão. No anual paga uma vez e usa por 1 ano. No vitalício paga uma vez e usa para sempre."],["Preciso de internet no show?","Não. A internet só é usada para liberar a licença, renovar a chave do mensal e do anual e procurar atualizações. A chave tem folga de alguns dias e o app nunca para no meio do show: a conferência é só quando ele abre."],["O que acontece se eu cancelar o mensal?","O app continua funcionando até o fim do período já pago. Depois ele pede uma nova liberação ao abrir."],["Posso usar em mais de um computador?","Cada licença libera um computador. A partir da segunda, cada licença sai pela metade do preço, na mesma compra ou depois (é só informar o número da compra anterior)."],["E se eu trocar de computador?","Fale com a gente que transferimos a licença para o computador novo."],["Funciona com os meus plugins?","Funciona com plugins VST3 no Windows, e VST3 ou Audio Unit no Mac. Os plugins não vêm junto: você usa os que já tem."],["Já uso outro rack de plugins. Preciso refazer tudo?","Se a sua cena for .sprk, o Mix Ao Vivo importa nomes, cores, patch, plugins e os ajustes de cada plugin."],["E se eu não gostar?","Você tem 7 dias depois da compra para pedir o dinheiro de volta."]];
 $('faq').innerHTML=faq.map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('');
 

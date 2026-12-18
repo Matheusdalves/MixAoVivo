@@ -5,6 +5,7 @@
 // Planos: MENSAL (assinatura no cartão, cobra todo mês), ANUAL (paga uma vez, vale 1 ano) e VITALICIO (paga uma vez).
 // Em todos, o 1º computador sai pelo preço cheio e cada computador a mais pela metade.
 //   GET  /api/preco    -> preços (para a página mostrar)
+//   GET  /api/baixar?sistema=windows|mac -> manda direto para o instalador da versão mais nova (lê o versao.json)
 //   POST /api/comprar  -> anual ou vitalício: cria o pagamento (Pix ou cartão) e devolve o link
 //   POST /api/assinar  -> mensal: cria a assinatura no cartão e devolve o link
 //   POST /api/chave    -> confere a compra/assinatura e devolve a chave do computador
@@ -241,10 +242,35 @@ async function teste(req, env) {
   return json({ link: ass.init_point, ref });
 }
 
+// Instalador mais novo: o versao.json que sai junto com cada versão lista o .exe e o .dmg.
+const VERSAO_JSON = "https://github.com/Matheusdalves/MixAoVivo-atualizacoes/releases/latest/download/versao.json";
+let ultimaVersao = null, lidaEm = 0;
+async function versaoAtual() {
+  if (ultimaVersao && Date.now() - lidaEm < 10 * 60000) return ultimaVersao;
+  const r = await fetch(VERSAO_JSON, { headers: { "user-agent": "MixAoVivo-site" } });
+  if (!r.ok) throw new Error(`versao.json respondeu ${r.status}`);
+  ultimaVersao = await r.json(); lidaEm = Date.now();
+  return ultimaVersao;
+}
+
+async function baixar(req) {
+  const url = new URL(req.url);
+  const ua = req.headers.get("user-agent") || "";
+  const sistema = url.searchParams.get("sistema") || (/Mac OS X|Macintosh/i.test(ua) ? "mac" : "windows");
+  const info = await versaoAtual();
+  const fim = sistema === "mac" ? ".dmg" : ".exe";
+  const arq = (info.files || []).find(f => String(f.name).toLowerCase().endsWith(fim));
+  if (url.searchParams.has("info")) return json({ versao: info.version, arquivos: (info.files || []).map(f => ({ nome: f.name, tamanho: f.size })) });
+  if (!arq || !/^https:\/\/github\.com\/Matheusdalves\/MixAoVivo-atualizacoes\//.test(arq.url))
+    return json({ erro: "Instalador não encontrado." }, 404);
+  return new Response(null, { status: 302, headers: { location: arq.url, "cache-control": "no-store" } });
+}
+
 export default {
   async fetch(req, env) {
     const { pathname } = new URL(req.url);
     try {
+      if (pathname === "/api/baixar") return await baixar(req);
       if (pathname === "/api/preco")
         return json({ vitalicio: precoBase(env, "v"), anual: precoBase(env, "a"), mensal: precoBase(env, "m") });
       if (req.method === "POST") {
