@@ -1,8 +1,7 @@
 # Página de venda do Mix Ao Vivo na Netlify (plano grátis)
-# Ligado ao GitHub com "Base directory" = site. Só publica de novo quando algo dentro de site/ mudar.
+# Ligado ao GitHub com "Base directory" = site.
 [build]
   publish = "public"
-  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- ."
   functions = "netlify/functions"
 
 [functions]

@@ -25,7 +25,7 @@
      para testar antes, use `venda-planos`).
    - **Base directory:** `site` (o resto, publish `public` e functions, vem do `site/netlify.toml`).
    - **Project name:** `mixaovivo`, se estiver livre: o endereço fica `https://mixaovivo.netlify.app`.
-   Depois disso, todo `git push` que mexer em `site/` publica sozinho; mudanças só no app não disparam deploy.
+   Depois disso, todo `git push` na branch escolhida publica o site sozinho.
 3. Em **Site configuration > Environment variables**, crie (marcando "Contains secret values"):
    - `MP_ACCESS_TOKEN`: o Access Token do passo 1.
    - `DONO_CHAVE`: o conteúdo do arquivo `dono.chave` (uma linha só).
