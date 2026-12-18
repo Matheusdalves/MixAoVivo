@@ -32,7 +32,7 @@ struct License
     static constexpr const char* keyPrefix = "MAV1-";          // vitalício
     static constexpr const char* timedKeyPrefix = "MAV2-";     // mensal e anual (com data de vencimento)
     /** Site de venda (página de planos e renovação da chave). Troque pelo endereço definitivo antes de publicar. */
-    static constexpr const char* siteUrl = "https://mixaovivo.workers.dev";
+    static constexpr const char* siteUrl = "https://mixaovivo.netlify.app";
 
     //==========================================================================
     /** Código deste computador, ex.: "K7QD-2MXA-9FJT-B4WE". */
