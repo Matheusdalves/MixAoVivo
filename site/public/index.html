@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mix Ao Vivo</title>
+<meta name="claude:search" content="Página de venda do Mix Ao Vivo, um rack de plugins para som ao vivo no Windows e no Mac, com prints reais do app. Mostra AUTOMIX, ANTI-MIC, BANDA AUTO, DUCKER, snapshots, todas as funcionalidades, teste grátis de 7 dias e três planos: mensal, anual e vitalício. Visual escuro de equipamento de áudio com acento laranja.">
+<meta name="description" content="Rack de plugins para som ao vivo, em português: AUTOMIX, anti-microfonia, snapshots e 64 racks. Teste grátis por 7 dias. Windows e Mac.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0f1114;--bg2:#14171b;--panel:#181b20;--line:#2a2f37;--ink:#e8eaed;--mute:#a0a8b3;--acc:#ff7a1a;--ok:#35d07f;--blue:#2ea8e6}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0}
+a{color:inherit}
+img{display:block;max-width:100%;height:auto}
+.w{max-width:1240px;margin:0 auto;padding:0 20px}
+nav{position:sticky;top:0;z-index:5;background:rgba(15,17,20,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .w{display:flex;align-items:center;gap:20px;height:60px}
+nav b{font-family:"Barlow Condensed";font-size:24px;letter-spacing:.5px}
+nav b span{color:var(--blue)}
+nav .links{display:flex;gap:18px;margin-left:auto;font-size:15px;color:var(--mute)}
+nav .links a{text-decoration:none}
+nav .links a:hover{color:var(--ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 26px;border-radius:8px;background:var(--acc);color:#1a0d00;font-weight:600;text-decoration:none;border:0;font-size:17px;cursor:pointer;font-family:inherit}
+.btn:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.btn:disabled{opacity:.6}
+.btn.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
+nav .btn{min-height:40px;padding:0 18px;font-size:15px}
+@media(max-width:820px){nav .links{display:none}nav .btn{margin-left:auto}}
+
+.hero{padding:56px 0 0;background:radial-gradient(1000px 420px at 50% 0,#1c2430,transparent)}
+.hero .txt{text-align:center;max-width:860px;margin:0 auto}
+.hero h1{font-size:clamp(40px,6.2vw,68px)}
+.hero p{color:var(--mute);font-size:20px;margin:18px auto 26px;max-width:40em}
+.ctas{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.trust{display:flex;gap:8px 22px;flex-wrap:wrap;justify-content:center;color:var(--mute);font-size:15px;margin-top:18px}
+.trust span::before{content:"";display:inline-block;width:10px;height:6px;border-left:2px solid var(--ok);border-bottom:2px solid var(--ok);transform:rotate(-45deg);margin:0 8px 3px 0}
+.shot{border:1px solid #2c3139;border-radius:10px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.6);background:#000;cursor:zoom-in}
+.shot img{width:100%}
+.hero .shot{margin-top:40px;border-bottom:0;border-radius:10px 10px 0 0}
+.cap{color:var(--mute);font-size:14px;margin-top:10px}
+
+section{padding:80px 0;border-top:1px solid var(--line)}
+section h2{font-size:clamp(32px,4.4vw,48px);margin-bottom:12px}
+.lead{color:var(--mute);max-width:44em;margin:0 0 36px;font-size:18px}
+.ctr{text-align:center;margin-left:auto;margin-right:auto}
+
+.dores{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.dor{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:22px}
+.dor s{display:block;color:#ff8f8f;text-decoration:none;font-weight:600;margin-bottom:8px}
+.dor b{display:block;font-size:18px;margin-bottom:4px}
+.dor p{margin:0;color:var(--mute);font-size:15.5px}
+@media(max-width:960px){.dores{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.dores{grid-template-columns:minmax(0,1fr)}}
+
+.feat{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:44px;align-items:center;padding:44px 0}
+.feat+.feat{border-top:1px dashed var(--line)}
+.feat:nth-child(even) .ft{order:2}
+.feat .tag{display:inline-block;font-family:"Barlow Condensed";font-weight:700;letter-spacing:.5px;font-size:15px;padding:3px 10px;border-radius:4px;margin-bottom:12px;color:#111}
+.feat h3{font-size:clamp(28px,3.4vw,38px);margin-bottom:12px}
+.feat p{color:var(--mute);margin:0 0 12px}
+.feat ul{margin:0;padding-left:20px;color:var(--mute)}
+@media(max-width:900px){.feat{grid-template-columns:minmax(0,1fr);gap:20px}.feat:nth-child(even) .ft{order:0}}
+
+.grp{margin-top:40px}
+.grp h3{font-size:26px;margin-bottom:14px}
+.feats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.fi{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+.fi h4{margin:0 0 4px;font-size:17px;font-weight:600}
+.fi p{margin:0;color:var(--mute);font-size:15px}
+@media(max-width:900px){.feats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.feats{grid-template-columns:minmax(0,1fr)}}
+
+.gal{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:12px}
+.gal figure{flex:0 0 min(720px,86%);margin:0;scroll-snap-align:start}
+.galnav{display:flex;gap:10px;justify-content:flex-end;margin-bottom:14px}
+.galnav button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:20px;cursor:pointer}
+
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.steps div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:22px}
+.steps b{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--acc);color:#1a0d00;font-weight:700;margin-bottom:10px}
+.steps h4{margin:0 0 6px;font-size:19px}
+.steps p{margin:0;color:var(--mute);font-size:15.5px}
+@media(max-width:760px){.steps{grid-template-columns:minmax(0,1fr)}}
+.dl{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
+
+.buy{background:linear-gradient(180deg,var(--bg2),#1b1610)}
+.planos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;max-width:900px;margin:0 auto 22px}
+.plano{position:relative;display:flex;flex-direction:column;gap:4px;background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:22px 20px;cursor:pointer}
+.plano input{position:absolute;opacity:0}
+.plano b{font-family:"Barlow Condensed";font-size:26px}
+.plano .pv{font-family:"Barlow Condensed";font-size:40px;line-height:1.1;font-weight:700}
+.plano small{color:var(--mute);font-size:14.5px}
+.plano i{position:absolute;top:-12px;right:14px;background:var(--acc);color:#1a0d00;font-style:normal;font-size:13px;font-weight:600;padding:2px 10px;border-radius:20px}
+.plano:has(input:checked){border-color:var(--acc);background:linear-gradient(160deg,#2a1d10,var(--panel) 70%)}
+.plano:has(input:focus-visible){outline:3px solid #fff;outline-offset:2px}
+@media(max-width:760px){.planos{grid-template-columns:minmax(0,1fr)}}
+.card{max-width:560px;margin:0 auto;background:var(--panel);border:1px solid #4a3420;border-radius:14px;padding:28px}
+.card ul{margin:0 0 20px;padding:0;list-style:none}
+.card li{padding:8px 0 8px 28px;border-bottom:1px solid var(--line);position:relative}
+.card li::before{content:"";position:absolute;left:4px;top:15px;width:12px;height:7px;border-left:2px solid var(--ok);border-bottom:2px solid var(--ok);transform:rotate(-45deg)}
+.qtd{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;font-weight:600}
+.stp{display:flex;align-items:center;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.stp button{width:44px;height:44px;border:0;background:#20242b;color:var(--ink);font-size:22px;cursor:pointer}
+.stp output{width:52px;text-align:center;font-size:20px;font-weight:600}
+.cli{display:flex;gap:10px;align-items:center;color:var(--mute);font-size:15px;margin:6px 0;cursor:pointer}
+.cli input{width:20px;height:20px;accent-color:var(--acc)}
+.ant{width:100%;font:16px Barlow,sans-serif;padding:12px;border-radius:8px;border:1px solid var(--line);background:#0d0f12;color:var(--ink);margin:6px 0}
+.tot{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--line);padding-top:14px;margin-top:12px;font-size:18px}
+.tot b{font-family:"Barlow Condensed";font-size:34px;color:var(--acc)}
+.det{text-align:right;color:var(--mute);font-size:14px;margin-bottom:16px}
+.card .btn{width:100%}
+.pay{margin-top:12px;color:var(--mute);font-size:14px;text-align:center}
+.garantia{display:flex;gap:16px;align-items:center;max-width:900px;margin:26px auto 0;padding:20px 24px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.garantia b{font-family:"Barlow Condensed";font-size:44px;color:var(--ok);line-height:1}
+.garantia p{margin:0;color:var(--mute)}
+
+.req{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.req div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:22px}
+.req h4{margin:0 0 8px;font-size:20px}
+.req ul{margin:0;padding-left:18px;color:var(--mute);font-size:15.5px}
+@media(max-width:700px){.req{grid-template-columns:minmax(0,1fr)}}
+details{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 20px;margin-bottom:10px}
+summary{cursor:pointer;font-weight:600;font-size:17px}
+details p{color:var(--mute);margin:10px 0 0;font-size:15.5px}
+.final{text-align:center}
+.final h2{font-size:clamp(34px,5vw,56px)}
+footer{padding:36px 0 48px;color:var(--mute);font-size:13.5px;border-top:1px solid var(--line)}
+footer .w{display:flex;flex-wrap:wrap;gap:12px 30px;justify-content:space-between}
+
+#lb{position:fixed;inset:0;background:rgba(0,0,0,.92);display:none;place-items:center;z-index:20;padding:20px;cursor:zoom-out}
+#lb.on{display:grid}
+#lb img{max-height:92vh;width:auto;border-radius:6px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<nav><div class="w">
+  <b>MIX <span>AO VIVO</span></b>
+  <div class="links"><a href="#recursos">Recursos</a><a href="#funcoes">Funcionalidades</a><a href="#telas">Telas</a><a href="#planos">Planos</a><a href="#duvidas">Dúvidas</a></div>
+  <a class="btn" href="#testar">Testar grátis</a>
+</div></nav>
+
+<header class="hero"><div class="w">
+  <div class="txt">
+    <h1>Seu rack de plugins para o show, em português e sem pagar em dólar.</h1>
+    <p>64 racks com seus plugins VST3 e AU, AUTOMIX para as falas, anti-microfonia e troca de cenas com um clique. Feito por quem mixa ao vivo, para não ter susto no meio do culto ou do show.</p>
+    <div class="ctas"><a class="btn" href="#testar">Testar grátis por 7 dias</a><a class="btn alt" href="#planos">Ver planos</a></div>
+    <div class="trust"><span>Windows e Mac</span><span>Garantia de 7 dias</span><span>Pix ou cartão</span><span>Tudo em português</span></div>
+  </div>
+  <div class="shot"><img src="img/overview1.webp" width="1920" height="1050" alt="Tela OVERVIEW do Mix Ao Vivo com 16 racks coloridos, plugins carregados e medidores"></div>
+</div></header>
+
+<section><div class="w">
+  <h2 class="ctr" style="text-align:center">Problemas que todo técnico conhece</h2>
+  <p class="lead ctr" style="text-align:center">O Mix Ao Vivo foi feito para resolver o que acontece de verdade no palco.</p>
+  <div class="dores" id="dores"></div>
+</div></section>
+
+<section id="recursos"><div class="w">
+  <h2>As ferramentas que fazem a diferença</h2>
+  <p class="lead">Todas as telas abaixo são prints reais do app, com um show de culto montado.</p>
+  <div id="feats"></div>
+</div></section>
+
+<section id="funcoes"><div class="w">
+  <h2>Todas as funcionalidades</h2>
+  <p class="lead">Sem versão "pro" separada: qualquer plano libera tudo.</p>
+  <div id="grupos"></div>
+</div></section>
+
+<section id="telas"><div class="w">
+  <h2>Mais telas do app</h2>
+  <div class="galnav"><button type="button" id="gp" aria-label="Anterior">‹</button><button type="button" id="gn" aria-label="Próxima">›</button></div>
+  <div class="gal" id="gal"></div>
+</div></section>
+
+<section id="testar"><div class="w">
+  <h2>Comece com 7 dias grátis</h2>
+  <p class="lead">Teste no seu ensaio, com a sua interface e os seus plugins. Você cadastra o cartão e nada é cobrado nos 7 dias. Se não cancelar, o plano mensal ou anual começa sozinho.</p>
+  <div class="steps">
+    <div><b>1</b><h4>Baixe e instale</h4><p>Windows ou Mac. O instalador do Windows não pede senha de administrador.</p></div>
+    <div><b>2</b><h4>Clique em TESTAR 7 DIAS GRÁTIS</h4><p>O app abre a página do teste com o código do seu computador. Cadastre o cartão no Mercado Pago.</p></div>
+    <div><b>3</b><h4>Cole a chave e use</h4><p>A chave aparece na hora. Depois dos 7 dias o plano é cobrado sozinho. Prefere o vitalício? Compre quando quiser.</p></div>
+  </div>
+  <div class="dl">
+    <a class="btn" href="https://github.com/Matheusdalves/MixAoVivo-atualizacoes/releases/latest">Baixar para Windows</a>
+    <a class="btn alt" href="https://github.com/Matheusdalves/MixAoVivo-atualizacoes/releases/latest">Baixar para Mac</a>
+  </div>
+</div></section>
+
+<section id="planos" class="buy"><div class="w">
+  <h2 class="ctr" style="text-align:center">Escolha seu plano</h2>
+  <p class="lead ctr" style="text-align:center">Todos os planos liberam o app completo. O primeiro computador sai pelo preço cheio e cada computador a mais pela <b>metade</b>.</p>
+  <div class="planos" role="radiogroup" aria-label="Plano">
+    <label class="plano"><input type="radio" name="plano" value="m"><b>Mensal</b><span class="pv" data-p="m">R$&nbsp;19,90</span><small>por mês, no cartão. Cancele quando quiser.</small></label>
+    <label class="plano"><input type="radio" name="plano" value="a" checked><b>Anual</b><span class="pv" data-p="a">R$&nbsp;159,90</span><small>por 1 ano. Sai por R$&nbsp;13,33 ao mês. Pix ou cartão.</small><i>Mais escolhido</i></label>
+    <label class="plano"><input type="radio" name="plano" value="v"><b>Vitalício</b><span class="pv" data-p="v">R$&nbsp;297,00</span><small>pague uma vez e use para sempre. Pix ou cartão.</small></label>
+  </div>
+  <div class="card">
+    <ul>
+      <li>Todas as funcionalidades, sem limite de racks</li>
+      <li>Cada licença libera um computador, Windows ou Mac</li>
+      <li>Atualizações automáticas pelo próprio app</li>
+      <li>Liberação na hora, depois do pagamento</li>
+    </ul>
+    <div class="qtd"><span>Computadores</span><div class="stp"><button type="button" id="menos" aria-label="Menos um">−</button><output id="n">1</output><button type="button" id="mais" aria-label="Mais um">+</button></div></div>
+    <label class="cli"><input type="checkbox" id="cli"> Já sou cliente (todas as licenças pela metade)</label>
+    <input id="ant" class="ant" placeholder="Número do pagamento ou da assinatura anterior" hidden>
+    <input id="email" class="ant" type="email" placeholder="Seu e-mail (o mesmo do Mercado Pago)" hidden>
+    <div class="tot">Total <b id="tot">R$&nbsp;159,90</b></div>
+    <div class="det" id="det">1 licença, por 1 ano</div>
+    <button class="btn" id="comprarBtn" type="button">Comprar agora</button>
+    <div class="pay" id="compraMsg" role="status"></div>
+    <div class="pay"><span id="formas">Pix ou cartão de crédito</span> · <a href="/obrigado.html">Já comprei, quero minha chave</a></div>
+  </div>
+  <div class="garantia"><b>7 dias</b><p><strong style="color:var(--ink)">Garantia de satisfação.</strong> Se não gostar, peça o dinheiro de volta em até 7 dias depois da compra. Sem perguntas.</p></div>
+</div></section>
+
+<section id="requisitos"><div class="w">
+  <h2>Requisitos</h2>
+  <div class="req">
+    <div><h4>Windows</h4><ul><li>Windows 10 ou 11, 64 bits</li><li>Plugins VST3</li><li>Interface de áudio com ASIO ou WASAPI</li><li>Instala sem pedir senha de administrador</li></ul></div>
+    <div><h4>Mac</h4><ul><li>macOS em Mac Intel ou Apple Silicon (app universal)</li><li>Plugins VST3 e Audio Unit</li><li>Qualquer interface de áudio Core Audio</li></ul></div>
+  </div>
+</div></section>
+
+<section id="duvidas"><div class="w">
+  <h2>Dúvidas</h2>
+  <div id="faq"></div>
+</div></section>
+
+<section class="final"><div class="w">
+  <h2>Leve o Mix Ao Vivo para o próximo ensaio.</h2>
+  <p class="lead ctr" style="text-align:center">7 dias grátis para testar no seu ensaio. Depois, planos a partir de R$&nbsp;13,33 por mês.</p>
+  <div class="ctas"><a class="btn" href="#testar">Testar grátis</a><a class="btn alt" href="#planos">Ver planos</a></div>
+</div></section>
+
+<footer><div class="w">
+  <span>© 2026 Mix Ao Vivo. Todos os direitos reservados.</span>
+  <span>Os nomes de plugins nas imagens pertencem aos seus fabricantes. SuperRack é marca de seu respectivo dono; o Mix Ao Vivo não tem ligação com essa empresa e apenas lê arquivos de cena .sprk.</span>
+</div></footer>
+
+<div id="lb" role="dialog" aria-label="Imagem ampliada"><img alt=""></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const dores=[["Microfonia no meio da fala","ANTI-MIC","acha e corta a frequência que está apitando, sozinho."],["Microfone do pregador aberto à toa","AUTOMIX","abre quem está falando e baixa os outros, sem você no fader."],["Troca de música na correria","SNAPSHOTS","uma cena por música, trocada com um clique ou por MIDI."],["Plugin travou, show parou","PROTEÇÃO","plugin com problema é isolado e o app segue tocando."]];
+$('dores').innerHTML=dores.map(([d,s,t])=>`<div class="dor"><s>${d}</s><b>${s}</b><p>${t[0].toUpperCase()+t.slice(1)}</p></div>`).join('');
+
+const feats=[
+ ["automix","#b07cf0","AUTOMIX","As falas se mixam sozinhas","Liga o AUTOMIX nas vozes e ele abre quem está falando e abaixa os outros microfones, mantendo o volume total sob controle.",["Modo AUTO ou MAN por rack","Peso (WEIGHT) para dar prioridade a uma voz","Redução de ganho visível em cada canal"]],
+ ["antimic","#ff6b5b","ANTI-MIC","Anti-microfonia que trabalha por você","No modo LIVE ele detecta a frequência que começa a realimentar e aplica um corte estreito, só o necessário. No modo FIXO, guarda os cortes que você já achou no ensaio.",["Mostra cada corte com a frequência e a profundidade","Sensibilidade e corte máximo ajustáveis","CLEAR por rack ou em todos"]],
+ ["banda_auto","#2fc6a8","BANDA AUTO","Volume e timbre no lugar, a noite toda","Clique em APRENDER com a banda soando bem. Com o AUTO ligado, ele corrige devagar o volume (de -9 a +3 dB) e o timbre em 6 faixas (até 4 dB) de cada rack, sem adicionar latência.",["Trave os racks que você não quer que ele mexa","Corrige devagar, sem efeito de bomba","Roda fora do caminho do áudio"]],
+ ["ducker","#f2c94c","DUCKER","O playback abaixa quando alguém fala","Escolha quem é a voz e quem abaixa. Quando o pastor ou o apresentador fala, o playback e a ambiência descem sozinhos e voltam quando ele para.",["Profundidade, limiar e retorno ajustáveis","Funciona com qualquer rack","Ideal para avisos, ofertas e vinhetas"]],
+ ["show_snapshots","#2ea8e6","SNAPSHOTS","Uma cena por música, troca com um clique","Salve o som de cada momento do culto ou de cada música. Escolha exatamente o que cada cena muda (SCOPE) e proteja o que não pode mexer (RECALL SAFE).",["Troca por clique, atalho de teclado ou MIDI","Notas por cena","Copiar, inserir e reordenar cenas"]],
+ ["solo_pfl","#7fd0ff","SOLO / PFL","Escute qualquer canal no fone","Ouça um rack no fone, sem mexer no que sai para a igreja ou para a plateia.",["CLEAR SOLO com um clique","Sai numa saída separada, como o fone do próprio computador","Não muda o som da casa"]]
+];
+$('feats').innerHTML=feats.map(([img,cor,tag,h,p,li])=>`<div class="feat"><div class="ft"><span class="tag" style="background:${cor}">${tag}</span><h3>${h}</h3><p>${p}</p><ul>${li.map(x=>`<li>${x}</li>`).join('')}</ul></div><div class="shot"><img src="img/${img}.webp" width="1920" height="1050" loading="lazy" alt="Tela ${tag} do Mix Ao Vivo"></div></div>`).join('');
+
+const grupos=[
+ ["Rack e plugins",[["64 racks com 8 plugins cada","VST3 no Windows; VST3 e Audio Unit no Mac."],["Plugin aberto dentro da tela","Na página RACK o plugin fica no meio da tela, sem janelas soltas."],["Miniatura do plugin","Cada slot mostra a miniatura do plugin carregado."],["Comparação A/B","Dois ajustes por rack para comparar."],["Hot plugins","Atalho para os plugins que você mais mexe."],["User keys","Teclas de atalho configuráveis."]]],
+ ["Show e cenas",[["Snapshots com scope","Cada cena muda só o que você escolher."],["Recall safe","Proteja racks e parâmetros das trocas de cena."],["Link groups","Mexa em vários racks juntos."],["Latency groups","Alinha a latência entre racks do mesmo grupo."],["Salvamento automático","Se o computador desligar, você volta de onde parou."],["Importa cenas .sprk","Nomes e cores dos racks, patch, plugins e os ajustes de cada plugin."]]],
+ ["Ferramentas próprias",[["AUTOMIX","Mixagem automática das falas."],["ANTI-MIC","Anti-microfonia ao vivo e fixa."],["BANDA AUTO","Volume e timbre corrigidos devagar."],["DUCKER","Abaixa um rack quando outro toca."],["SOLO / PFL","Escuta de qualquer rack no fone."],["Medidores em todo lugar","Entrada e saída de cada rack sempre à vista."]]],
+ ["Feito para o palco",[["Latência mínima","Caminho do áudio limpo, sem pausas nem disco."],["Plugin travado não derruba o app","Leitura de plugins em processo separado e lista de bloqueados."],["Patch flexível","Qualquer entrada e saída em qualquer rack, com roteamento automático."],["Perfis de mesa e OSC","Controle remoto por OSC."],["ASIO, WASAPI e Core Audio","Funciona com as interfaces do Windows e do Mac."],["Atualiza sozinho","Avisa quando há versão nova e instala com um clique."]]]
+];
+$('grupos').innerHTML=grupos.map(([t,f])=>`<div class="grp"><h3>${t}</h3><div class="feats">${f.map(([h,p])=>`<div class="fi"><h4>${h}</h4><p>${p}</p></div>`).join('')}</div></div>`).join('');
+
+const gal=[["overview2_todos","OVERVIEW 2: os 64 racks numa tela só"],["patch_links","PATCH: link groups, aqui com os 3 backings juntos"],["show","SHOW: sessões e notas do show"],["setup_settings","SETUP: interface de áudio, pastas e preferências"],["rack","RACK: a cadeia de plugins com o plugin aberto no meio"]];
+$('gal').innerHTML=gal.map(([f,c])=>`<figure><div class="shot"><img src="img/${f}.webp" width="1920" height="1050" loading="lazy" alt="${c}"></div><figcaption class="cap">${c}</figcaption></figure>`).join('');
+const passo=d=>{const g=$('gal');g.scrollBy({left:d*g.querySelector('figure').offsetWidth,behavior:'smooth'})};
+$('gp').addEventListener('click',()=>passo(-1));$('gn').addEventListener('click',()=>passo(1));
+$('gal').addEventListener('keydown',e=>{if(e.key==='ArrowLeft')passo(-1);if(e.key==='ArrowRight')passo(1)});
+
+const lb=$('lb'),lbi=lb.querySelector('img');
+document.addEventListener('click',e=>{const s=e.target.closest('.shot');if(s){const i=s.querySelector('img');lbi.src=i.src;lbi.alt=i.alt;lb.classList.add('on')}});
+lb.addEventListener('click',()=>lb.classList.remove('on'));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')lb.classList.remove('on')});
+
+const faq=[["Posso testar antes de pagar?","Sim, por 7 dias. Baixe o app e clique em TESTAR 7 DIAS GRÁTIS. Você cadastra o cartão no Mercado Pago e nada é cobrado no teste. Se não cancelar até o fim dos 7 dias, o plano mensal ou anual que você escolheu começa a ser cobrado. O teste vale uma vez por computador e por pessoa."],["Qual a diferença entre os planos?","Todos liberam o app completo. No mensal você paga R$ 19,90 por mês no cartão. No anual paga uma vez e usa por 1 ano. No vitalício paga uma vez e usa para sempre."],["Preciso de internet no show?","Não. A internet só é usada para liberar a licença, renovar a chave do mensal e do anual e procurar atualizações. A chave tem folga de alguns dias e o app nunca para no meio do show: a conferência é só quando ele abre."],["O que acontece se eu cancelar o mensal?","O app continua funcionando até o fim do período já pago. Depois ele pede uma nova liberação ao abrir."],["Posso usar em mais de um computador?","Cada licença libera um computador. A partir da segunda, cada licença sai pela metade do preço, na mesma compra ou depois (é só informar o número da compra anterior)."],["E se eu trocar de computador?","Fale com a gente que transferimos a licença para o computador novo."],["Funciona com os meus plugins?","Funciona com plugins VST3 no Windows, e VST3 ou Audio Unit no Mac. Os plugins não vêm junto: você usa os que já tem."],["Já uso outro rack de plugins. Preciso refazer tudo?","Se a sua cena for .sprk, o Mix Ao Vivo importa nomes, cores, patch, plugins e os ajustes de cada plugin."],["E se eu não gostar?","Você tem 7 dias depois da compra para pedir o dinheiro de volta."]];
+$('faq').innerHTML=faq.map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('');
+
+const brl=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const P={m:19.9,a:159.9,v:297};let n=1;
+const plano=()=>document.querySelector('input[name=plano]:checked').value;
+const periodo={m:'por mês',a:'por 1 ano',v:'para sempre'};
+const conta=()=>{const p=plano(),b=P[p],meia=b/2,cli=$('cli').checked,t=cli?n*meia:b+(n-1)*meia;
+ $('n').textContent=n;$('tot').textContent=brl(Math.round(t*100)/100)+(p==='m'?'/mês':'');
+ $('det').textContent=(cli?`${n} × ${brl(meia)} (cliente)`:n>1?`1 × ${brl(b)} + ${n-1} × ${brl(meia)}`:'1 licença')+', '+periodo[p];
+ $('email').hidden=p!=='m';$('formas').textContent=p==='m'?'Cartão de crédito, cobrado todo mês':'Pix ou cartão de crédito';
+ $('comprarBtn').textContent=p==='m'?'Assinar agora':'Comprar agora';$('menos').disabled=n<=1;$('mais').disabled=n>=10};
+document.querySelectorAll('input[name=plano]').forEach(r=>r.addEventListener('change',conta));
+$('menos').addEventListener('click',()=>{n=Math.max(1,n-1);conta()});
+$('mais').addEventListener('click',()=>{n=Math.min(10,n+1);conta()});
+$('cli').addEventListener('change',()=>{$('ant').hidden=!$('cli').checked;conta()});
+conta();
+fetch('/api/preco').then(r=>r.json()).then(d=>{if(d.vitalicio>0){P.v=d.vitalicio;P.a=d.anual;P.m=d.mensal;document.querySelectorAll('.pv').forEach(e=>e.textContent=brl(P[e.dataset.p]));conta()}}).catch(()=>{});
+const cb=$('comprarBtn'),cm=$('compraMsg');
+cb.addEventListener('click',async()=>{
+ const p=plano(),ant=$('cli').checked?$('ant').value.trim():'',email=$('email').value.trim();
+ if($('cli').checked&&!ant){cm.textContent='Informe o número do pagamento ou da assinatura anterior.';return}
+ if(p==='m'&&!email){cm.textContent='Informe seu e-mail para a assinatura.';return}
+ cb.disabled=true;cm.textContent='Abrindo o pagamento...';
+ try{const r=await fetch(p==='m'?'/api/assinar':'/api/comprar',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({plano:p,quantidade:n,email:email||undefined,compraAnterior:ant||undefined})});
+  const d=await r.json();if(!d.link){cm.textContent=d.erro||'Não consegui abrir o pagamento.';cb.disabled=false;return}location.href=d.link}
+ catch{cm.textContent='Não consegui abrir o pagamento agora. Tente de novo em instantes.';cb.disabled=false}});
+}
+</script>
+</body>
+</html>

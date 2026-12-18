@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Liberar o Mix Ao Vivo</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0f1114;--panel:#181b20;--line:#2a2f37;--ink:#e8eaed;--mute:#9aa3ae;--acc:#ff7a1a;--ok:#35d07f;--err:#ff6b6b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Barlow,system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;padding:20px}
+main{width:100%;max-width:560px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:30px}
+h1{font-family:"Barlow Condensed";font-size:40px;line-height:1.05;margin:0 0 8px}
+p{color:var(--mute);margin:0 0 18px}
+label{display:block;font-weight:600;margin:16px 0 6px}
+input,textarea{width:100%;font:16px Barlow,sans-serif;padding:12px;border-radius:8px;border:1px solid var(--line);background:#0d0f12;color:var(--ink)}
+input:focus,textarea:focus{outline:2px solid var(--acc)}
+button{margin-top:20px;width:100%;min-height:48px;border:0;border-radius:8px;background:var(--acc);color:#1a0d00;font:600 17px Barlow,sans-serif;cursor:pointer}
+button:disabled{opacity:.6}
+#msg{margin-top:16px;min-height:1em}
+#msg.err{color:var(--err)}#msg.ok{color:var(--ok)}
+textarea{height:110px;font-family:ui-monospace,monospace;font-size:13px;word-break:break-all}
+#res{display:none}
+small{color:var(--mute)}
+</style>
+</head>
+<body>
+<main>
+  <h1>Obrigado pela compra!</h1>
+  <p>Agora libere o app no seu computador. Abra o Mix Ao Vivo: na primeira vez ele mostra o <b>código deste computador</b>. Copie e cole aqui.</p>
+  <form id="f">
+    <label for="cod">Código do computador</label>
+    <input id="cod" required placeholder="K7QD-2MXA-9FJT-B4WE" autocomplete="off">
+    <label for="nome">Seu nome</label>
+    <input id="nome" maxlength="60" placeholder="Como quer aparecer no app">
+    <div id="pagBox">
+      <label for="pag">Número do pagamento ou da assinatura</label>
+      <input id="pag" placeholder="Está no e-mail do Mercado Pago">
+    </div>
+    <button id="b">Gerar minha chave</button>
+  </form>
+  <div id="msg"></div>
+  <div id="res">
+    <label for="chave">Sua chave</label>
+    <textarea id="chave" readonly></textarea>
+    <button id="copiar" type="button">Copiar chave</button>
+    <p style="margin-top:14px">Cole essa chave na tela de liberação do Mix Ao Vivo. Guarde também este número de pagamento: com ele você gera a chave de novo se precisar.</p>
+  </div>
+  <small>Pagou com Pix e fechou a página? Use o número do pagamento que está no e-mail do Mercado Pago.</small>
+</main>
+<script>
+{
+const q=new URLSearchParams(location.search);
+const ref=q.get('ref')||q.get('external_reference')||'';
+const pagUrl=q.get('payment_id')||q.get('collection_id')||q.get('preapproval_id')||'';
+const $=id=>document.getElementById(id);
+if(pagUrl)$('pag').value=pagUrl;
+if(ref||pagUrl)$('pagBox').style.display='none';
+const ehTeste=/^MAV-[am]-1-t-/.test(ref);
+if(ehTeste){$('cod').required=false;$('cod').closest('form').querySelector('label[for=cod]').style.display='none';$('cod').style.display='none';
+  document.querySelector('h1').textContent='Teste grátis começou!';}
+const msg=(t,c)=>{$('msg').textContent=t;$('msg').className=c||''};
+let espera=null;
+async function pedir(){
+  const r=await fetch('/api/chave',{method:'POST',headers:{'content-type':'application/json'},
+    body:JSON.stringify({codigo:$('cod').value,nome:$('nome').value,pagamento:$('pag').value.trim()||undefined,ref:ref||undefined})});
+  const d=await r.json().catch(()=>({erro:'Resposta inválida do servidor.'}));
+  if(d.chave){clearTimeout(espera);$('chave').value=d.chave;$('res').style.display='block';$('f').style.display='none';msg(ehTeste?`Pronto! Teste liberado. A primeira cobrança só acontece depois dos 7 dias grátis.`:d.vence?`Pronto! Computador liberado no plano ${d.plano}. O app renova a chave sozinho enquanto o plano estiver em dia.`:'Pronto! Computador liberado para sempre.','ok');return}
+  if(d.aguardando){msg(d.erro);espera=setTimeout(pedir,8000);return}
+  msg(d.erro||'Não deu certo.','err');$('b').disabled=false;
+}
+$('f').addEventListener('submit',e=>{e.preventDefault();$('b').disabled=true;msg('Conferindo o pagamento...');pedir().catch(()=>{msg('Sem conexão. Tente de novo.','err');$('b').disabled=false})});
+$('copiar').addEventListener('click',()=>{navigator.clipboard.writeText($('chave').value).then(()=>msg('Chave copiada.','ok'),()=>{$('chave').select()})});
+}
+</script>
+</body>
+</html>

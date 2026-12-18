@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teste grátis do Mix Ao Vivo</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0f1114;--panel:#181b20;--line:#2a2f37;--ink:#e8eaed;--mute:#a0a8b3;--acc:#ff7a1a;--err:#ff6b6b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Barlow,system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;padding:20px}
+main{width:100%;max-width:580px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:30px}
+h1{font-family:"Barlow Condensed";font-size:40px;line-height:1.05;margin:0 0 8px}
+p{color:var(--mute);margin:0 0 16px}
+label{display:block;font-weight:600;margin:16px 0 6px}
+input[type=text],input[type=email]{width:100%;font:16px Barlow,sans-serif;padding:12px;border-radius:8px;border:1px solid var(--line);background:#0d0f12;color:var(--ink)}
+input:focus{outline:2px solid var(--acc)}
+.pl{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pl label{margin:0;font-weight:400;border:2px solid var(--line);border-radius:10px;padding:12px;cursor:pointer}
+.pl label:has(input:checked){border-color:var(--acc)}
+.pl b{display:block;font-size:18px}
+.pl small{color:var(--mute)}
+button{margin-top:22px;width:100%;min-height:48px;border:0;border-radius:8px;background:var(--acc);color:#1a0d00;font:600 17px Barlow,sans-serif;cursor:pointer}
+button:disabled{opacity:.6}
+#msg{margin-top:14px;min-height:1em}#msg.err{color:var(--err)}
+ul{color:var(--mute);padding-left:20px;margin:8px 0 0;font-size:15.5px}
+</style>
+</head>
+<body>
+<main>
+  <h1>7 dias grátis</h1>
+  <p>Use o Mix Ao Vivo completo por 7 dias. Você cadastra o cartão agora e <b>nada é cobrado nesses 7 dias</b>. Se não cancelar até o fim do teste, o plano escolhido começa a ser cobrado automaticamente.</p>
+  <form id="f">
+    <label for="cod">Código do computador</label>
+    <input type="text" id="cod" required placeholder="K7QD-2MXA-9FJT-B4WE" autocomplete="off">
+    <label for="em">Seu e-mail</label>
+    <input type="email" id="em" required placeholder="O mesmo da sua conta do Mercado Pago">
+    <label>Depois do teste</label>
+    <div class="pl">
+      <label><input type="radio" name="p" value="m" checked> <b>Mensal</b><small id="pm">R$ 19,90 por mês</small></label>
+      <label><input type="radio" name="p" value="a"> <b>Anual</b><small id="pa">R$ 159,90 por ano</small></label>
+    </div>
+    <button id="b">Cadastrar cartão e começar o teste</button>
+  </form>
+  <div id="msg" role="status"></div>
+  <ul>
+    <li>Um teste por computador e por pessoa.</li>
+    <li>Cancele quando quiser na sua conta do Mercado Pago.</li>
+    <li>O código do computador aparece na primeira tela do app.</li>
+  </ul>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id);
+const q=new URLSearchParams(location.search);
+if(q.get('codigo'))$('cod').value=q.get('codigo');
+const brl=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+fetch('/api/preco').then(r=>r.json()).then(d=>{if(d.mensal>0){$('pm').textContent=brl(d.mensal)+' por mês';$('pa').textContent=brl(d.anual)+' por ano'}}).catch(()=>{});
+const msg=(t,c)=>{$('msg').textContent=t;$('msg').className=c||''};
+$('f').addEventListener('submit',async e=>{
+  e.preventDefault();$('b').disabled=true;msg('Abrindo o Mercado Pago...');
+  try{
+    const r=await fetch('/api/teste',{method:'POST',headers:{'content-type':'application/json'},
+      body:JSON.stringify({codigo:$('cod').value,email:$('em').value,plano:document.querySelector('input[name=p]:checked').value})});
+    const d=await r.json();
+    if(d.link){location.href=d.link;return}
+    msg(d.erro||'Não deu certo.','err');
+  }catch{msg('Sem conexão. Tente de novo.','err')}
+  $('b').disabled=false;
+});
+}
+</script>
+</body>
+</html>
