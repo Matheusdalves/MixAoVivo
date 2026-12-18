@@ -19,13 +19,17 @@
 ## Colocar no ar (uma vez)
 1. Crie a conta de vendedor no Mercado Pago e pegue o **Access Token de produção**
    (Mercado Pago > Suas integrações > sua aplicação > Credenciais de produção).
-2. Em app.netlify.com: **Add new site > Deploy manually** e arraste esta pasta `site` inteira, ou ligue a um
-   repositório do GitHub com esta pasta (base directory `site`). Dê o nome `mixaovivo` ao site, se estiver livre:
-   o endereço fica `https://mixaovivo.netlify.app`.
+2. Em app.netlify.com: **Add new project > Import an existing project > GitHub**, escolha o repositório
+   `Matheusdalves/MixAoVivo` e preencha:
+   - **Branch to deploy:** `main` (a pasta `site/` chega na main junto com a versão do app que tem a chave;
+     para testar antes, use `venda-planos`).
+   - **Base directory:** `site` (o resto, publish `public` e functions, vem do `site/netlify.toml`).
+   - **Project name:** `mixaovivo`, se estiver livre: o endereço fica `https://mixaovivo.netlify.app`.
+   Depois disso, todo `git push` que mexer em `site/` publica sozinho; mudanças só no app não disparam deploy.
 3. Em **Site configuration > Environment variables**, crie (marcando "Contains secret values"):
    - `MP_ACCESS_TOKEN`: o Access Token do passo 1.
    - `DONO_CHAVE`: o conteúdo do arquivo `dono.chave` (uma linha só).
-4. Faça um novo deploy (Deploys > Trigger deploy) para as variáveis valerem.
+4. Faça um novo deploy (Deploys > Trigger deploy > Deploy project) para as variáveis valerem.
 5. Teste: abra `https://<seu-site>/api/preco`; tem que aparecer os três preços.
 6. Se o endereço final não for `https://mixaovivo.netlify.app`, troque `License::siteUrl` em
    `Source/Common/License.h` (branch `venda-planos`) antes de publicar a versão do app.
