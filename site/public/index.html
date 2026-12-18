@@ -192,6 +192,11 @@ footer .w{display:flex;flex-wrap:wrap;gap:12px 30px;justify-content:space-betwee
     <a class="btn alt" id="dlMac" href="/api/baixar?sistema=mac">Baixar para Mac</a>
   </div>
   <p class="cap" id="dlInfo"></p>
+  <form id="esp" hidden style="max-width:560px">
+    <p style="color:var(--ink);font-size:19px;margin:20px 0 10px"><b>Em breve.</b> Deixe seu e-mail e avisamos quando o download e o teste grátis abrirem.</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><input id="espMail" class="ant" type="email" required placeholder="Seu e-mail" style="flex:1 1 240px;margin:0"><button class="btn" id="espBtn">Quero ser avisado</button></div>
+    <p class="cap" id="espMsg" role="status"></p>
+  </form>
 </div></section>
 
 <section id="planos" class="buy"><div class="w">
@@ -299,13 +304,20 @@ const conta=()=>{const p=plano(),b=P[p],meia=b/2,cli=$('cli').checked,t=cli?n*me
  $('n').textContent=n;$('tot').textContent=brl(Math.round(t*100)/100)+(p==='m'?'/mês':'');
  $('det').textContent=(cli?`${n} × ${brl(meia)} (cliente)`:n>1?`1 × ${brl(b)} + ${n-1} × ${brl(meia)}`:'1 licença')+', '+periodo[p];
  $('email').hidden=p!=='m';$('formas').textContent=p==='m'?'Cartão de crédito, cobrado todo mês':'Pix ou cartão de crédito';
- $('comprarBtn').textContent=p==='m'?'Assinar agora':'Comprar agora';$('menos').disabled=n<=1;$('mais').disabled=n>=10};
+ if(!$('comprarBtn').dataset.fechada)$('comprarBtn').textContent=p==='m'?'Assinar agora':'Comprar agora';$('menos').disabled=n<=1;$('mais').disabled=n>=10};
 document.querySelectorAll('input[name=plano]').forEach(r=>r.addEventListener('change',conta));
 $('menos').addEventListener('click',()=>{n=Math.max(1,n-1);conta()});
 $('mais').addEventListener('click',()=>{n=Math.min(10,n+1);conta()});
 $('cli').addEventListener('change',()=>{$('ant').hidden=!$('cli').checked;conta()});
 conta();
-fetch('/api/preco').then(r=>r.json()).then(d=>{if(d.vitalicio>0){P.v=d.vitalicio;P.a=d.anual;P.m=d.mensal;document.querySelectorAll('.pv').forEach(e=>e.textContent=brl(P[e.dataset.p]));conta()}}).catch(()=>{});
+const fechar=()=>{$('dl').hidden=true;$('dlInfo').hidden=true;$('esp').hidden=false;
+ document.querySelectorAll('a[href="#testar"]').forEach(a=>{if(a.textContent.includes('grátis'))a.textContent='Entrar na lista de espera'});
+ cb.textContent='Em breve';cb.disabled=true;cb.dataset.fechada='1';$('compraMsg').textContent='As vendas abrem em breve. Entre na lista de espera.'};
+$('esp').addEventListener('submit',async e=>{e.preventDefault();$('espBtn').disabled=true;
+ try{const r=await fetch('/api/espera',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email:$('espMail').value})});const d=await r.json();
+  $('espMsg').textContent=d.ok?'Pronto! Você vai receber o aviso.':(d.erro||'Não deu certo.')}catch{$('espMsg').textContent='Sem conexão. Tente de novo.'}
+ $('espBtn').disabled=false});
+fetch('/api/preco').then(r=>r.json()).then(d=>{if(d.aberta===false)fechar();if(d.vitalicio>0){P.v=d.vitalicio;P.a=d.anual;P.m=d.mensal;document.querySelectorAll('.pv').forEach(e=>e.textContent=brl(P[e.dataset.p]));conta()}}).catch(()=>{});
 const cb=$('comprarBtn'),cm=$('compraMsg');
 cb.addEventListener('click',async()=>{
  const p=plano(),ant=$('cli').checked?$('ant').value.trim():'',email=$('email').value.trim();

@@ -253,6 +253,17 @@ async function versaoAtual() {
   return ultimaVersao;
 }
 
+const lojaAberta = env => String(env.LOJA_ABERTA ?? "1") === "1";
+
+// Lista de espera enquanto a loja está fechada: guarda o e-mail (uma entrada por e-mail).
+async function espera(req, env) {
+  const corpo = await req.json().catch(() => ({}));
+  const email = String(corpo.email || "").trim().toLowerCase();
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || email.length > 120) return json({ erro: "Informe um e-mail válido." }, 400);
+  await env.LICENCAS.put(`espera:${email}`, JSON.stringify({ quando: new Date().toISOString() }));
+  return json({ ok: true });
+}
+
 async function baixar(req) {
   const url = new URL(req.url);
   const ua = req.headers.get("user-agent") || "";
@@ -270,9 +281,12 @@ export default {
   async fetch(req, env) {
     const { pathname } = new URL(req.url);
     try {
-      if (pathname === "/api/baixar") return await baixar(req);
+      if (pathname === "/api/baixar") return lojaAberta(env) ? await baixar(req) : json({ erro: "Em breve." }, 403);
       if (pathname === "/api/preco")
-        return json({ vitalicio: precoBase(env, "v"), anual: precoBase(env, "a"), mensal: precoBase(env, "m") });
+        return json({ vitalicio: precoBase(env, "v"), anual: precoBase(env, "a"), mensal: precoBase(env, "m"), aberta: lojaAberta(env) });
+      if (req.method === "POST" && pathname === "/api/espera") return await espera(req, env);
+      if (req.method === "POST" && !lojaAberta(env) && pathname !== "/api/renovar" && pathname !== "/api/chave")
+        return json({ erro: "As vendas abrem em breve. Entre na lista de espera na página." }, 403);
       if (req.method === "POST") {
         if (pathname === "/api/comprar") return await comprar(req, env);
         if (pathname === "/api/assinar") return await assinar(req, env);

@@ -10,4 +10,5 @@ export const PRECOS = {
   DIAS_TESTE: "7",             // teste grátis com cartão: cobra sozinho depois desses dias
   LIMITE_TESTES_POR_IP: "0",   // 0 = sem trava por IP
   DIAS_BLOQUEIO_IP: "90",
+  LOJA_ABERTA: "0",            // "0" = download, teste e compra fechados (lista de espera); "1" = vendendo
 };

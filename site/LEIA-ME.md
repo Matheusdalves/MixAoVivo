@@ -37,6 +37,11 @@
 Os segredos ficam só na Netlify: nunca no código nem no GitHub. O Netlify Blobs já vem ligado em todo site, sem
 configurar nada.
 
+## Abrir as vendas
+Enquanto `LOJA_ABERTA` for "0" (em `src/config.js`), o site mostra tudo mas troca o download, o teste e a compra por
+uma lista de espera (os e-mails ficam no Netlify Blobs, com a chave `espera:<e-mail>`). Para abrir: crie na Netlify a
+variável `LOJA_ABERTA` = `1` e faça um novo deploy.
+
 ## Antes de divulgar
 A página só deve ir ao ar depois que sair a versão do app com a liberação por chave (branch `venda-planos`),
 senão quem baixar usa o app sem pagar.
