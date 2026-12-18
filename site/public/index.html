@@ -163,7 +163,7 @@ footer .w{display:flex;flex-wrap:wrap;gap:12px 30px;justify-content:space-betwee
 
 <section id="recursos"><div class="w">
   <h2>As ferramentas que fazem a diferença</h2>
-  <p class="lead">Todas as telas abaixo são prints reais do app, com um show de culto montado.</p>
+  <p class="lead">Todas as telas abaixo são prints reais do app (versão 0.3.19), com um show de culto montado.</p>
   <div id="feats"></div>
 </div></section>
 
@@ -259,6 +259,7 @@ const feats=[
  ["banda_auto","#2fc6a8","BANDA AUTO","Volume e timbre no lugar, a noite toda","Clique em APRENDER com a banda soando bem. Com o AUTO ligado, ele corrige devagar o volume (de -9 a +3 dB) e o timbre em 6 faixas (até 4 dB) de cada rack, sem adicionar latência.",["Trave os racks que você não quer que ele mexa","Corrige devagar, sem efeito de bomba","Roda fora do caminho do áudio"]],
  ["ducker","#f2c94c","DUCKER","O playback abaixa quando alguém fala","Escolha quem é a voz e quem abaixa. Quando o pastor ou o apresentador fala, o playback e a ambiência descem sozinhos e voltam quando ele para.",["Profundidade, limiar e retorno ajustáveis","Funciona com qualquer rack","Ideal para avisos, ofertas e vinhetas"]],
  ["show_snapshots","#2ea8e6","SNAPSHOTS","Uma cena por música, troca com um clique","Salve o som de cada momento do culto ou de cada música. Escolha exatamente o que cada cena muda (SCOPE) e proteja o que não pode mexer (RECALL SAFE).",["Troca por clique, atalho de teclado ou MIDI","Notas por cena","Copiar, inserir e reordenar cenas"]],
+ ["rack","#3fd28a","RACK","Seus plugins, abertos dentro do app","Monte a cadeia de cada canal com até 8 plugins VST3 ou AU. O plugin abre no meio da tela, sem janelas soltas por cima, e cada slot mostra a miniatura do plugin.",["Liga e desliga cada plugin com um toque","Comparação A/B do rack","Entrada, saída e latência sempre à vista"]],
  ["solo_pfl","#7fd0ff","SOLO / PFL","Escute qualquer canal no fone","Ouça um rack no fone, sem mexer no que sai para a igreja ou para a plateia.",["CLEAR SOLO com um clique","Sai numa saída separada, como o fone do próprio computador","Não muda o som da casa"]]
 ];
 $('feats').innerHTML=feats.map(([img,cor,tag,h,p,li])=>`<div class="feat"><div class="ft"><span class="tag" style="background:${cor}">${tag}</span><h3>${h}</h3><p>${p}</p><ul>${li.map(x=>`<li>${x}</li>`).join('')}</ul></div><div class="shot"><img src="img/${img}.webp" width="1920" height="1050" loading="lazy" alt="Tela ${tag} do Mix Ao Vivo"></div></div>`).join('');
@@ -271,7 +272,7 @@ const grupos=[
 ];
 $('grupos').innerHTML=grupos.map(([t,f])=>`<div class="grp"><h3>${t}</h3><div class="feats">${f.map(([h,p])=>`<div class="fi"><h4>${h}</h4><p>${p}</p></div>`).join('')}</div></div>`).join('');
 
-const gal=[["overview2_todos","OVERVIEW 2: os 64 racks numa tela só"],["patch_links","PATCH: link groups, aqui com os 3 backings juntos"],["show","SHOW: sessões e notas do show"],["setup_settings","SETUP: interface de áudio, pastas e preferências"],["rack","RACK: a cadeia de plugins com o plugin aberto no meio"]];
+const gal=[["overview2_todos","OVERVIEW 2: os 64 racks numa tela só"],["patch_links","PATCH: link groups, aqui com os 3 backings juntos"],["show","SHOW: sessões e notas do show"],["show_recallsafe","RECALL SAFE: o que nenhuma troca de cena pode mexer"],["setup_settings","SETUP: interface de áudio, pastas e preferências"]];
 $('gal').innerHTML=gal.map(([f,c])=>`<figure><div class="shot"><img src="img/${f}.webp" width="1920" height="1050" loading="lazy" alt="${c}"></div><figcaption class="cap">${c}</figcaption></figure>`).join('');
 const passo=d=>{const g=$('gal');g.scrollBy({left:d*g.querySelector('figure').offsetWidth,behavior:'smooth'})};
 $('gp').addEventListener('click',()=>passo(-1));$('gn').addEventListener('click',()=>passo(1));
