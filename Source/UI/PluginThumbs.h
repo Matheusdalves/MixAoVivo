@@ -35,10 +35,12 @@ public:
 
     bool has (const juce::PluginDescription& d) { return find (d).isValid(); }
 
-    /** Tira a foto do editor do plugin que está na tela. Devolve true se salvou. */
-    bool capture (juce::Component& editor, const juce::PluginDescription& d)
+    /** Tira a foto do editor do plugin que está na tela. Devolve true se salvou.
+        visible (opcional, em coordenadas de tela): só a parte do plugin que aparece, para plugins
+        maiores que a área (com rolagem), como o Q10/Q3 da Waves. */
+    bool capture (juce::Component& editor, const juce::PluginDescription& d, juce::Rectangle<int> visible = {})
     {
-        auto img = grab (editor);
+        auto img = grab (editor, visible);
         if (! img.isValid() || looksBlank (img)) return false;
         // reduz para no máximo 320x200: arquivo de poucos KB e desenho leve
         const float f = juce::jmin (1.0f, 320.0f / (float) img.getWidth(), 200.0f / (float) img.getHeight());
@@ -78,18 +80,21 @@ private:
         return img;
     }
 
-    static juce::Image grab (juce::Component& editor)
+    static juce::Image grab (juce::Component& editor, juce::Rectangle<int> visible)
     {
         if (! editor.isShowing() || editor.getWidth() < 40 || editor.getHeight() < 30) return {};
+        auto screen = editor.getScreenBounds();
+        if (! visible.isEmpty()) screen = screen.getIntersection (visible);
+        if (screen.getWidth() < 40 || screen.getHeight() < 30) return {};
         std::vector<uint32_t> px;
        #if JUCE_WINDOWS
-        const auto r = juce::Desktop::getInstance().getDisplays().logicalToPhysical (editor.getScreenBounds());
+        const auto r = juce::Desktop::getInstance().getDisplays().logicalToPhysical (screen);
         if (! mavGrabScreenARGB (r.getX(), r.getY(), r.getWidth(), r.getHeight(), px)) return {};
         return fromARGB (px, r.getWidth(), r.getHeight());
        #elif JUCE_MAC
         auto* peer = editor.getPeer();
         if (peer == nullptr) return {};
-        const auto r = peer->getComponent().getLocalArea (&editor, editor.getLocalBounds());
+        const auto r = peer->getComponent().getLocalArea (nullptr, screen);
         int w = 0, h = 0;
         if (! mavGrabViewARGB (peer->getNativeHandle(), r.getX(), r.getY(), r.getWidth(), r.getHeight(), px, w, h)) return {};
         return fromARGB (px, w, h);

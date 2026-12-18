@@ -385,10 +385,19 @@ void MainComponent::captureThumb (juce::AudioProcessor* proc, int rack, int slot
     auto* ed = embedded.getEditor();
     if (s == nullptr || ed == nullptr || embedded.processor != proc || embeddedRack != rack || embeddedSlot != slot) return;
     if (PluginThumbs::get().has (s->description)) return;
-    const char* why = ! embedded.isShowing() ? "fora da tela" : ! embedded.fitsWithoutScroll() ? "plugin maior que a area"
+    const char* why = ! embedded.isShowing() ? "fora da tela"
                     : ! juce::Process::isForegroundProcess() ? "app em segundo plano"
                     : juce::Component::getCurrentlyModalComponent() != nullptr ? "janela por cima" : nullptr;
-    if (why == nullptr && PluginThumbs::get().capture (*ed, s->description))
+    // plugin maior que a área (com rolagem): fotografa só a parte que aparece, sem as barras de rolagem
+    juce::Rectangle<int> visible;
+    if (! embedded.fitsWithoutScroll())
+    {
+        visible = embedded.getScreenBounds();
+        const int bar = juce::LookAndFeel::getDefaultLookAndFeel().getDefaultScrollbarWidth() + 2;
+        if (ed->getWidth() > embedded.getWidth())   visible.removeFromBottom (bar);
+        if (ed->getHeight() > embedded.getHeight()) visible.removeFromRight (bar);
+    }
+    if (why == nullptr && PluginThumbs::get().capture (*ed, s->description, visible))
         rackPage.repaint();
     else
         juce::Logger::writeToLog ("Miniatura de " + s->description.name + " ficou para depois: " + juce::String (why != nullptr ? why : "imagem vazia"));
