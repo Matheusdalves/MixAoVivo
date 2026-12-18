@@ -3,6 +3,9 @@
   "private": true,
   "type": "module",
   "dependencies": {
-    "@netlify/blobs": "^11.1.14"
+    "@netlify/blobs": "11.1.12"
+  },
+  "overrides": {
+    "@netlify/otel": "7.0.10"
   }
 }
