@@ -1,392 +1,4 @@
 ﻿
-Plugin InTrigger Live Mono: pronto, entrando no áudio
-Plugin SSLChannel Mono: criando...
-Plugin SSLChannel Mono: restaurando estado
-Plugin SSLChannel Mono: layout (rack com 1 canais)
-Plugin SSLChannel Mono: entradas 1, saídas 1, buffer 1
-Plugin SSLChannel Mono: pronto, entrando no áudio
-Plugin PSE Mono: criando...
-Plugin PSE Mono: restaurando estado
-Plugin PSE Mono: layout (rack com 1 canais)
-Plugin PSE Mono: entradas 1, saídas 1, buffer 1
-Plugin PSE Mono: pronto, entrando no áudio
-Plugin SSLChannel Mono: criando...
-Plugin SSLChannel Mono: restaurando estado
-Plugin SSLChannel Mono: layout (rack com 1 canais)
-Plugin SSLChannel Mono: entradas 1, saídas 1, buffer 1
-Plugin SSLChannel Mono: pronto, entrando no áudio
-Plugin F6-RTA Mono: criando...
-Plugin F6-RTA Mono: restaurando estado
-Plugin F6-RTA Mono: layout (rack com 1 canais)
-Plugin F6-RTA Mono: entradas 1, saídas 1, buffer 1
-Plugin F6-RTA Mono: pronto, entrando no áudio
-Plugin PSE Mono: criando...
-Plugin PSE Mono: restaurando estado
-Plugin PSE Mono: layout (rack com 1 canais)
-Plugin PSE Mono: entradas 1, saídas 1, buffer 1
-Plugin PSE Mono: pronto, entrando no áudio
-Plugin SSLChannel Mono: criando...
-Plugin SSLChannel Mono: restaurando estado
-Plugin SSLChannel Mono: layout (rack com 1 canais)
-Plugin SSLChannel Mono: entradas 1, saídas 1, buffer 1
-Plugin SSLChannel Mono: pronto, entrando no áudio
-Plugin F6-RTA Mono: criando...
-Plugin F6-RTA Mono: restaurando estado
-Plugin F6-RTA Mono: layout (rack com 1 canais)
-Plugin F6-RTA Mono: entradas 1, saídas 1, buffer 1
-Plugin F6-RTA Mono: pronto, entrando no áudio
-Plugin SSLChannel Stereo: criando...
-Plugin SSLChannel Stereo: restaurando estado
-Plugin SSLChannel Stereo: layout (rack com 2 canais)
-Plugin SSLChannel Stereo: entradas 2, saídas 2, buffer 2
-Plugin SSLChannel Stereo: pronto, entrando no áudio
-Plugin CLA-2A Stereo: criando...
-Plugin CLA-2A Stereo: restaurando estado
-Plugin CLA-2A Stereo: layout (rack com 2 canais)
-Plugin CLA-2A Stereo: entradas 2, saídas 2, buffer 2
-Plugin CLA-2A Stereo: pronto, entrando no áudio
-Plugin F6-RTA Stereo: criando...
-Plugin F6-RTA Stereo: restaurando estado
-Plugin F6-RTA Stereo: layout (rack com 2 canais)
-Plugin F6-RTA Stereo: entradas 2, saídas 2, buffer 2
-Plugin F6-RTA Stereo: pronto, entrando no áudio
-Plugin SSLChannel Mono: criando...
-Plugin SSLChannel Mono: restaurando estado
-Plugin SSLChannel Mono: layout (rack com 1 canais)
-Plugin SSLChannel Mono: entradas 1, saídas 1, buffer 1
-Plugin SSLChannel Mono: pronto, entrando no áudio
-Plugin CLA-2A Mono: criando...
-Plugin CLA-2A Mono: restaurando estado
-Plugin CLA-2A Mono: layout (rack com 1 canais)
-Plugin CLA-2A Mono: entradas 1, saídas 1, buffer 1
-Plugin CLA-2A Mono: pronto, entrando no áudio
-Plugin F6-RTA Mono: criando...
-Plugin F6-RTA Mono: restaurando estado
-Plugin F6-RTA Mono: layout (rack com 1 canais)
-Plugin F6-RTA Mono: entradas 1, saídas 1, buffer 1
-Plugin F6-RTA Mono: pronto, entrando no áudio
-Plugin RBass Mono: criando...
-Plugin RBass Mono: restaurando estado
-Plugin RBass Mono: layout (rack com 1 canais)
-Plugin RBass Mono: entradas 1, saídas 1, buffer 1
-Plugin RBass Mono: pronto, entrando no áudio
-Plugin C6-SideChain Mono: criando...
-Plugin C6-SideChain Mono: restaurando estado
-Plugin C6-SideChain Mono: layout (rack com 1 canais)
-Plugin C6-SideChain Mono: entradas 1, saídas 1, buffer 1
-Plugin C6-SideChain Mono: pronto, entrando no áudio
-Plugin SSLChannel Mono: criando...
-Plugin SSLChannel Mono: restaurando estado
-Plugin SSLChannel Mono: layout (rack com 1 canais)
-Plugin SSLChannel Mono: entradas 1, saídas 1, buffer 1
-Plugin SSLChannel Mono: pronto, entrando no áudio
-Plugin CLA-2A Mono: criando...
-Plugin CLA-2A Mono: restaurando estado
-Plugin CLA-2A Mono: layout (rack com 1 canais)
-Plugin CLA-2A Mono: entradas 1, saídas 1, buffer 1
-Plugin CLA-2A Mono: pronto, entrando no áudio
-Plugin F6-RTA Mono: criando...
-Plugin F6-RTA Mono: restaurando estado
-Plugin F6-RTA Mono: layout (rack com 1 canais)
-Plugin F6-RTA Mono: entradas 1, saídas 1, buffer 1
-Plugin F6-RTA Mono: pronto, entrando no áudio
-Plugin SSLChannel Stereo: criando...
-Plugin SSLChannel Stereo: restaurando estado
-Plugin SSLChannel Stereo: layout (rack com 2 canais)
-Plugin SSLChannel Stereo: entradas 2, saídas 2, buffer 2
-Plugin SSLChannel Stereo: pronto, entrando no áudio
-Plugin CLA-76 Stereo: criando...
-Plugin CLA-76 Stereo: restaurando estado
-Plugin CLA-76 Stereo: layout (rack com 2 canais)
-Plugin CLA-76 Stereo: entradas 2, saídas 2, buffer 2
-Plugin CLA-76 Stereo: pronto, entrando no áudio
-Plugin F6-RTA Stereo: criando...
-Plugin F6-RTA Stereo: restaurando estado
-Plugin F6-RTA Stereo: layout (rack com 2 canais)
-Plugin F6-RTA Stereo: entradas 2, saídas 2, buffer 2
-Plugin F6-RTA Stereo: pronto, entrando no áudio
-Plugin PuigChild 670 Stereo: criando...
-Plugin PuigChild 670 Stereo: restaurando estado
-Plugin PuigChild 670 Stereo: layout (rack com 2 canais)
-Plugin PuigChild 670 Stereo: entradas 2, saídas 2, buffer 2
-Plugin PuigChild 670 Stereo: pronto, entrando no áudio
-Plugin SSLChannel Mono: criando...
-Plugin SSLChannel Mono: restaurando estado
-Plugin SSLChannel Mono: layout (rack com 1 canais)
-Plugin SSLChannel Mono: entradas 1, saídas 1, buffer 1
-Plugin SSLChannel Mono: pronto, entrando no áudio
-Plugin CLA-3A Mono: criando...
-Plugin CLA-3A Mono: restaurando estado
-Plugin CLA-3A Mono: layout (rack com 1 canais)
-Plugin CLA-3A Mono: entradas 1, saídas 1, buffer 1
-Plugin CLA-3A Mono: pronto, entrando no áudio
-Plugin F6-RTA Mono: criando...
-Plugin F6-RTA Mono: restaurando estado
-Plugin F6-RTA Mono: layout (rack com 1 canais)
-Plugin F6-RTA Mono: entradas 1, saídas 1, buffer 1
-Plugin F6-RTA Mono: pronto, entrando no áudio
-Plugin Pro-Q 4: criando...
-Plugin Pro-Q 4: restaurando estado
-Plugin Pro-Q 4: layout (rack com 1 canais)
-Plugin Pro-Q 4: entradas 2, saídas 2, buffer 2
-Plugin Pro-Q 4: pronto, entrando no áudio
-Plugin MannyM EQ Mono: criando...
-Plugin MannyM EQ Mono: restaurando estado
-Plugin MannyM EQ Mono: layout (rack com 1 canais)
-Plugin MannyM EQ Mono: entradas 1, saídas 1, buffer 1
-Plugin MannyM EQ Mono: pronto, entrando no áudio
-Plugin SSLChannel Mono: criando...
-Plugin SSLChannel Mono: restaurando estado
-Plugin SSLChannel Mono: layout (rack com 1 canais)
-Plugin SSLChannel Mono: entradas 1, saídas 1, buffer 1
-Plugin SSLChannel Mono: pronto, entrando no áudio
-Plugin CLA-3A Mono: criando...
-Plugin CLA-3A Mono: restaurando estado
-Plugin CLA-3A Mono: layout (rack com 1 canais)
-Plugin CLA-3A Mono: entradas 1, saídas 1, buffer 1
-Plugin CLA-3A Mono: pronto, entrando no áudio
-Plugin F6-RTA Mono: criando...
-Plugin F6-RTA Mono: restaurando estado
-Plugin F6-RTA Mono: layout (rack com 1 canais)
-Plugin F6-RTA Mono: entradas 1, saídas 1, buffer 1
-Plugin F6-RTA Mono: pronto, entrando no áudio
-Plugin Pro-Q 4: criando...
-Plugin Pro-Q 4: restaurando estado
-Plugin Pro-Q 4: layout (rack com 1 canais)
-Plugin Pro-Q 4: entradas 2, saídas 2, buffer 2
-Plugin Pro-Q 4: pronto, entrando no áudio
-Plugin MannyM EQ Mono: criando...
-Plugin MannyM EQ Mono: restaurando estado
-Plugin MannyM EQ Mono: layout (rack com 1 canais)
-Plugin MannyM EQ Mono: entradas 1, saídas 1, buffer 1
-Plugin MannyM EQ Mono: pronto, entrando no áudio
-Plugin CLA-2A Stereo: criando...
-Plugin CLA-2A Stereo: restaurando estado
-Plugin CLA-2A Stereo: layout (rack com 2 canais)
-Plugin CLA-2A Stereo: entradas 2, saídas 2, buffer 2
-Plugin CLA-2A Stereo: pronto, entrando no áudio
-Plugin Center Stereo: criando...
-Plugin Center Stereo: restaurando estado
-Plugin Center Stereo: layout (rack com 2 canais)
-Plugin Center Stereo: entradas 2, saídas 2, buffer 2
-Plugin Center Stereo: pronto, entrando no áudio
-Plugin F6-RTA Stereo: criando...
-Plugin F6-RTA Stereo: restaurando estado
-Plugin F6-RTA Stereo: layout (rack com 2 canais)
-Plugin F6-RTA Stereo: entradas 2, saídas 2, buffer 2
-Plugin F6-RTA Stereo: pronto, entrando no áudio
-Plugin RVox Mono: criando...
-Plugin RVox Mono: restaurando estado
-Plugin RVox Mono: layout (rack com 1 canais)
-Plugin RVox Mono: entradas 1, saídas 1, buffer 1
-Plugin RVox Mono: pronto, entrando no áudio
-Plugin RDeEsser Mono: criando...
-Plugin RDeEsser Mono: restaurando estado
-Plugin RDeEsser Mono: layout (rack com 1 canais)
-Plugin RDeEsser Mono: entradas 1, saídas 1, buffer 1
-Plugin RDeEsser Mono: pronto, entrando no áudio
-Plugin CLA-76 Mono: criando...
-Plugin CLA-76 Mono: restaurando estado
-Plugin CLA-76 Mono: layout (rack com 1 canais)
-Plugin CLA-76 Mono: entradas 1, saídas 1, buffer 1
-Plugin CLA-76 Mono: pronto, entrando no áudio
-Plugin F6-RTA Mono: criando...
-Plugin F6-RTA Mono: restaurando estado
-Plugin F6-RTA Mono: layout (rack com 1 canais)
-Plugin F6-RTA Mono: entradas 1, saídas 1, buffer 1
-Plugin F6-RTA Mono: pronto, entrando no áudio
-Plugin C4 Mono: criando...
-Plugin C4 Mono: restaurando estado
-Plugin C4 Mono: layout (rack com 1 canais)
-Plugin C4 Mono: entradas 1, saídas 1, buffer 1
-Plugin C4 Mono: pronto, entrando no áudio
-Plugin Waves Tune Real-Time Mono: criando...
-Plugin Waves Tune Real-Time Mono: restaurando estado
-Plugin Waves Tune Real-Time Mono: layout (rack com 1 canais)
-Plugin Waves Tune Real-Time Mono: entradas 1, saídas 1, buffer 1
-Plugin Waves Tune Real-Time Mono: pronto, entrando no áudio
-Plugin RVox Mono: criando...
-Plugin RVox Mono: restaurando estado
-Plugin RVox Mono: layout (rack com 1 canais)
-Plugin RVox Mono: entradas 1, saídas 1, buffer 1
-Plugin RVox Mono: pronto, entrando no áudio
-Plugin RDeEsser Mono: criando...
-Plugin RDeEsser Mono: restaurando estado
-Plugin RDeEsser Mono: layout (rack com 1 canais)
-Plugin RDeEsser Mono: entradas 1, saídas 1, buffer 1
-Plugin RDeEsser Mono: pronto, entrando no áudio
-Plugin CLA-76 Mono: criando...
-Plugin CLA-76 Mono: restaurando estado
-Plugin CLA-76 Mono: layout (rack com 1 canais)
-Plugin CLA-76 Mono: entradas 1, saídas 1, buffer 1
-Plugin CLA-76 Mono: pronto, entrando no áudio
-Plugin F6-RTA Mono: criando...
-Plugin F6-RTA Mono: restaurando estado
-Plugin F6-RTA Mono: layout (rack com 1 canais)
-Plugin F6-RTA Mono: entradas 1, saídas 1, buffer 1
-Plugin F6-RTA Mono: pronto, entrando no áudio
-Plugin C4 Mono: criando...
-Plugin C4 Mono: restaurando estado
-Plugin C4 Mono: layout (rack com 1 canais)
-Plugin C4 Mono: entradas 1, saídas 1, buffer 1
-Plugin C4 Mono: pronto, entrando no áudio
-Plugin Waves Tune Real-Time Mono: criando...
-Plugin Waves Tune Real-Time Mono: restaurando estado
-Plugin Waves Tune Real-Time Mono: layout (rack com 1 canais)
-Plugin Waves Tune Real-Time Mono: entradas 1, saídas 1, buffer 1
-Plugin Waves Tune Real-Time Mono: pronto, entrando no áudio
-Plugin SSLComp Stereo: criando...
-Plugin SSLComp Stereo: restaurando estado
-Plugin SSLComp Stereo: layout (rack com 2 canais)
-Plugin SSLComp Stereo: entradas 2, saídas 2, buffer 2
-Plugin SSLComp Stereo: pronto, entrando no áudio
-Plugin CLA MixDown Stereo: criando...
-Plugin CLA MixDown Stereo: restaurando estado
-Plugin CLA MixDown Stereo: layout (rack com 2 canais)
-Plugin CLA MixDown Stereo: entradas 2, saídas 2, buffer 2
-Plugin CLA MixDown Stereo: pronto, entrando no áudio
-Plugin C6 Stereo: criando...
-Plugin C6 Stereo: restaurando estado
-Plugin C6 Stereo: layout (rack com 2 canais)
-Plugin C6 Stereo: entradas 2, saídas 2, buffer 2
-Plugin C6 Stereo: pronto, entrando no áudio
-Plugin F6 Stereo: criando...
-Plugin F6 Stereo: restaurando estado
-Plugin F6 Stereo: layout (rack com 2 canais)
-Plugin F6 Stereo: entradas 2, saídas 2, buffer 2
-Plugin F6 Stereo: pronto, entrando no áudio
-Plugin L4 Ultramaximizer Stereo: criando...
-Plugin L4 Ultramaximizer Stereo: restaurando estado
-Plugin L4 Ultramaximizer Stereo: layout (rack com 2 canais)
-Plugin L4 Ultramaximizer Stereo: entradas 2, saídas 2, buffer 2
-Plugin L4 Ultramaximizer Stereo: pronto, entrando no áudio
-Plugin NLS Channel Stereo: criando...
-Plugin NLS Channel Stereo: restaurando estado
-Plugin NLS Channel Stereo: layout (rack com 2 canais)
-Plugin NLS Channel Stereo: entradas 2, saídas 2, buffer 2
-Plugin NLS Channel Stereo: pronto, entrando no áudio
-Plugin RVox Mono: criando...
-Plugin RVox Mono: restaurando estado
-Plugin RVox Mono: layout (rack com 1 canais)
-Plugin RVox Mono: entradas 1, saídas 1, buffer 1
-Plugin RVox Mono: pronto, entrando no áudio
-Plugin RDeEsser Mono: criando...
-Plugin RDeEsser Mono: restaurando estado
-Plugin RDeEsser Mono: layout (rack com 1 canais)
-Plugin RDeEsser Mono: entradas 1, saídas 1, buffer 1
-Plugin RDeEsser Mono: pronto, entrando no áudio
-Plugin CLA-76 Mono: criando...
-Plugin CLA-76 Mono: restaurando estado
-Plugin CLA-76 Mono: layout (rack com 1 canais)
-Plugin CLA-76 Mono: entradas 1, saídas 1, buffer 1
-Plugin CLA-76 Mono: pronto, entrando no áudio
-Plugin F6-RTA Mono: criando...
-Plugin F6-RTA Mono: restaurando estado
-Plugin F6-RTA Mono: layout (rack com 1 canais)
-Plugin F6-RTA Mono: entradas 1, saídas 1, buffer 1
-Plugin F6-RTA Mono: pronto, entrando no áudio
-Plugin C4 Mono: criando...
-Plugin C4 Mono: restaurando estado
-Plugin C4 Mono: layout (rack com 1 canais)
-Plugin C4 Mono: entradas 1, saídas 1, buffer 1
-Plugin C4 Mono: pronto, entrando no áudio
-Plugin Waves Tune Real-Time Mono: criando...
-Plugin Waves Tune Real-Time Mono: restaurando estado
-Plugin Waves Tune Real-Time Mono: layout (rack com 1 canais)
-Plugin Waves Tune Real-Time Mono: entradas 1, saídas 1, buffer 1
-Plugin Waves Tune Real-Time Mono: pronto, entrando no áudio
-Plugin SSLChannel Mono: criando...
-Plugin SSLChannel Mono: restaurando estado
-Plugin SSLChannel Mono: layout (rack com 1 canais)
-Plugin SSLChannel Mono: entradas 1, saídas 1, buffer 1
-Plugin SSLChannel Mono: pronto, entrando no áudio
-Plugin RDeEsser Mono: criando...
-Plugin RDeEsser Mono: restaurando estado
-Plugin RDeEsser Mono: layout (rack com 1 canais)
-Plugin RDeEsser Mono: entradas 1, saídas 1, buffer 1
-Plugin RDeEsser Mono: pronto, entrando no áudio
-Plugin CLA-2A Mono: criando...
-Plugin CLA-2A Mono: restaurando estado
-Plugin CLA-2A Mono: layout (rack com 1 canais)
-Plugin CLA-2A Mono: entradas 1, saídas 1, buffer 1
-Plugin CLA-2A Mono: pronto, entrando no áudio
-Plugin SSLChannel Mono: criando...
-Plugin SSLChannel Mono: restaurando estado
-Plugin SSLChannel Mono: layout (rack com 1 canais)
-Plugin SSLChannel Mono: entradas 1, saídas 1, buffer 1
-Plugin SSLChannel Mono: pronto, entrando no áudio
-Plugin RDeEsser Mono: criando...
-Plugin RDeEsser Mono: restaurando estado
-Plugin RDeEsser Mono: layout (rack com 1 canais)
-Plugin RDeEsser Mono: entradas 1, saídas 1, buffer 1
-Plugin RDeEsser Mono: pronto, entrando no áudio
-Plugin CLA-2A Mono: criando...
-Plugin CLA-2A Mono: restaurando estado
-Plugin CLA-2A Mono: layout (rack com 1 canais)
-Plugin CLA-2A Mono: entradas 1, saídas 1, buffer 1
-Plugin CLA-2A Mono: pronto, entrando no áudio
-Plugin RVox Mono: criando...
-Plugin RVox Mono: restaurando estado
-Plugin RVox Mono: layout (rack com 1 canais)
-Plugin RVox Mono: entradas 1, saídas 1, buffer 1
-Plugin RVox Mono: pronto, entrando no áudio
-Plugin RDeEsser Mono: criando...
-Plugin RDeEsser Mono: restaurando estado
-Plugin RDeEsser Mono: layout (rack com 1 canais)
-Plugin RDeEsser Mono: entradas 1, saídas 1, buffer 1
-Plugin RDeEsser Mono: pronto, entrando no áudio
-Plugin CLA-76 Mono: criando...
-Plugin CLA-76 Mono: restaurando estado
-Plugin CLA-76 Mono: layout (rack com 1 canais)
-Plugin CLA-76 Mono: entradas 1, saídas 1, buffer 1
-Plugin CLA-76 Mono: pronto, entrando no áudio
-Plugin F6-RTA Mono: criando...
-Plugin F6-RTA Mono: restaurando estado
-Plugin F6-RTA Mono: layout (rack com 1 canais)
-Plugin F6-RTA Mono: entradas 1, saídas 1, buffer 1
-Plugin F6-RTA Mono: pronto, entrando no áudio
-Plugin C4 Mono: criando...
-Plugin C4 Mono: restaurando estado
-Plugin C4 Mono: layout (rack com 1 canais)
-Plugin C4 Mono: entradas 1, saídas 1, buffer 1
-Plugin C4 Mono: pronto, entrando no áudio
-Plugin Waves Tune Real-Time Mono: criando...
-Plugin Waves Tune Real-Time Mono: restaurando estado
-Plugin Waves Tune Real-Time Mono: layout (rack com 1 canais)
-Plugin Waves Tune Real-Time Mono: entradas 1, saídas 1, buffer 1
-Plugin Waves Tune Real-Time Mono: pronto, entrando no áudio
-Importar SuperRack: Cena "SuperRack 3 vox_01" importada. |  | Racks: 32 | Plugins: 28 de 28 encontrados neste computador | Snapshots: 0 (a cena só tinha o estado atual) |  | Patch de entradas e saídas importado em 21 racks: confira na página PATCH se a interface é a mesma.
-  plugin FabFilter|Pro-Q 4|VS1M -> Pro-Q 4 (VST3, FabFilter Pro-Q 4.vst3)
-  plugin Waves|C MixDn|CMBS -> CLA MixDown Stereo (VST3, WaveShell1-VST3 16.7_x64.vst3)
-  plugin Waves|C4|DEQM -> C4 Mono (VST3, WaveShell1-VST3 16.7_x64.vst3)
-  plugin Waves|C6 SC|C6SM -> C6-SideChain Mono (VST3, WaveShell1-VST3 16.7_x64.vst3)
-  plugin Waves|C6|C6QS -> C6 Stereo (VST3, WaveShell1-VST3 16.7_x64.vst3)
-  plugin Waves|CLA-2A|LA2M -> CLA-2A Mono (VST3, WaveShell1-VST3 16.7_x64.vst3)
-  plugin Waves|CLA-2A|LA2S -> CLA-2A Stereo (VST3, WaveShell1-VST3 16.7_x64.vst3)
-  plugin Waves|CLA-3A|LA3M -> CLA-3A Mono (VST3, WaveShell1-VST3 16.7_x64.vst3)
-  plugin Waves|CLA-76|76CM -> CLA-76 Mono (VST3, WaveShell1-VST3 16.7_x64.vst3)
-  plugin Waves|CLA-76|76CS -> CLA-76 Stereo (VST3, WaveShell1-VST3 16.7_x64.vst3)
-  plugin Waves|Center|CNTS -> Center Stereo (VST3, WaveShell1-VST3 16.7_x64.vst3)
-  plugin Waves|F6-RTA|QDZM -> F6-RTA Mono (VST3, WaveShell1-VST3 16.7_x64.vst3)
-  plugin Waves|F6-RTA|QDZS -> F6-RTA Stereo (VST3, WaveShell1-VST3 16.7_x64.vst3)
-  plugin Waves|F6|QD5S -> F6 Stereo (VST3, WaveShell1-VST3 16.7_x64.vst3)
-  plugin Waves|InTrigger Live|DRSM -> InTrigger Live Mono (VST3, WaveShell1-VST3 16.7_x64.vst3)
-  plugin Waves|L4 Ultramaximizer|L4PD -> L4 Ultramaximizer Stereo (VST3, WaveShell1-VST3 16.7_x64.vst3)
-  plugin Waves|MM EQ|MMEM -> MannyM EQ Mono (VST3, WaveShell1-VST3 16.7_x64.vst3)
-  plugin Waves|NLS CH|SSCS -> NLS Channel Stereo (VST3, WaveShell1-VST3 16.7_x64.vst3)
-  plugin Waves|PChld670|FCHS -> PuigChild 670 Stereo (VST3, WaveShell1-VST3 16.7_x64.vst3)
-  plugin Waves|PSE|VXPM -> PSE Mono (VST3, WaveShell1-VST3 16.7_x64.vst3)
-  plugin Waves|RBass|RNBM -> RBass Mono (VST3, WaveShell1-VST3 16.7_x64.vst3)
-  plugin Waves|RDeEsser|RDSM -> RDeEsser Mono (VST3, WaveShell1-VST3 16.7_x64.vst3)
-  plugin Waves|RVox|MXVM -> RVox Mono (VST3, WaveShell1-VST3 16.7_x64.vst3)
-  plugin Waves|SSL CH|SCHM -> SSLChannel Mono (VST3, WaveShell1-VST3 16.7_x64.vst3)
-  plugin Waves|SSL CH|SCHS -> SSLChannel Stereo (VST3, WaveShell1-VST3 16.7_x64.vst3)
-  plugin Waves|SSL Cmp|SLCS -> SSLComp Stereo (VST3, WaveShell1-VST3 16.7_x64.vst3)
-  plugin Waves|SmckAtk|TSPM -> Smack Attack Mono (VST3, WaveShell1-VST3 16.7_x64.vst3)
-  plugin Waves|Tune RT|LVLM -> Waves Tune Real-Time Mono (VST3, WaveShell1-VST3 16.7_x64.vst3)
-  OK   SuperRack importado em 8.2 s
-  Racks importados: [KICK | 0:InTrigger Live Mono (bypass) | 1:SSLChannel Mono | 2:F6-RTA Mono] [SNR TOP | 0:PSE Mono | 2:SSLChannel Mono | 3:F6-RTA Mono | 4:Smack Attack Mono | 5:RBass Mono] [SNR BOT | 0:PSE Mono (bypass) | 1:SSLChannel Mono | 2:F6-RTA Mono] [SNR TRG | 0:InTrigger Live Mono | 1:SSLChannel Mono] 
-  OK   SuperRack: rack 1 = KICK
   OK   SuperRack: todos os plugins da cena encontrados
   Patch e cores: 1 KICK in 1 out 1 cor A30D0D; 2 SNR TOP in 2 out 2 cor A30D0D; 3 SNR BOT in 4 out 3 cor A30D0D; 4 SNR TRG in 2 out 4 cor A30D0D; 5 TON 1 in 5 out 5 cor A30D0D; 6 FLOOR in 6 out 6 cor A30D0D; 7 OH in 7-8 out 7-8 cor A30D0D; 8 BASS in 11 out 11 cor 5C2C9C; 9 SYNTH in 12 out 12 cor 5C2C9C; 10 EG 1 in 13-14 out 13-14 cor 1A6C3C; 11 AC 1 in 15 out 15 cor 9E5C30; 12 AC 2 in 16 out 16 cor 9E5C30; 13 KEYS in 17-18 out 17-18 cor 136068; 14 VOX 2 in 19 out 19 cor 8C3CAC; 15 VOX 1 in 20 out 20 cor 1F4AC8; 16 MASTER in 31-32 out 31-32 cor 136068; 17 SPD in 9-10 out 9-10 cor 3A3F47; 18 LISA in 21 out 21 cor 1A6C3C; 19 VOX S F in 22 out 22 cor 8C3CAC; 20 VOX S F in 23 out 23 cor 1F4AC8; 21 VS BAAS in 24 out 24 cor C93A3C; 22 VOX 2 in 22 out --- cor 8C3CAC; 23 Rack 25 in 23 out --- cor 3A3F47; 24 VS in 24 out --- cor 3A3F47; 25 Rack 25 in 25 out --- cor 3A3F47; 26 Rack 26 in 26 out --- cor 3A3F47; 27 Rack 27 in 27 out --- cor 3A3F47; 28 Rack 28 in 28 out --- cor 3A3F47; 29 Rack 29 in 29 out --- cor 3A3F47; 30 Rack 30 in 30 out --- cor 3A3F47; 31 Rack 31 in 31 out --- cor 3A3F47; 32 Rack 32 in 32 out --- cor 3A3F47; 
 === FIM DO IMPORT ===
@@ -2514,4 +2126,362 @@ Capturas em C:\Users\<usuario> Damasceno\AppData\Roaming\MixAoVivo\autotest
 === FIM DO AUTOTESTE ===
   OK   Janela pequena, plugin dentro: 385x200 (original 385x200) em 538x497
   OK   Janela grande de novo: 385x200 (original 385x200) em 728x563
+=== FIM DO ENCAIXE ===
+
+**********************************************************
+Mix Ao Vivo 0.3.14
+Log started: 15 Dec 2026 4:27:47pm
+
+Driver Windows Audio | entradas: Grupo de microfones (Realtek(R) Audio), CABLE Output (VB-Audio Virtual Cable) | saídas: Alto-falantes (Realtek(R) Audio), CABLE In 16ch (VB-Audio Virtual Cable), CABLE Input (VB-Audio Virtual Cable)
+Driver Windows Audio (Exclusive Mode) | entradas: Grupo de microfones (Realtek(R) Audio), CABLE Output (VB-Audio Virtual Cable) | saídas: Alto-falantes (Realtek(R) Audio), CABLE In 16ch (VB-Audio Virtual Cable), CABLE Input (VB-Audio Virtual Cable)
+Driver Windows Audio (Low Latency Mode) | entradas: Grupo de microfones (Realtek(R) Audio), CABLE Output (VB-Audio Virtual Cable) | saídas: Alto-falantes (Realtek(R) Audio), CABLE In 16ch (VB-Audio Virtual Cable), CABLE Input (VB-Audio Virtual Cable)
+Driver ASIO | entradas: ASIO4ALL v2, Focusrite Thunderbolt ASIO, Focusrite USB ASIO, Soundcraft USB Audio ASIO, Waves SoundGrid ASIO, X-AIR ASIO Driver, X-LIVE ASIO Driver, X-USB ASIO Driver | saídas: ASIO4ALL v2, Focusrite Thunderbolt ASIO, Focusrite USB ASIO, Soundcraft USB Audio ASIO, Waves SoundGrid ASIO, X-AIR ASIO Driver, X-LIVE ASIO Driver, X-USB ASIO Driver
+Aberto: ASIO / ASIO4ALL v2 | 44100 Hz, buffer 256
+SOLO no fone do computador: Alto-falantes (Realtek(R) Audio)
+=== AUTOTESTE (racks) ===
+Dispositivo: ASIO / ASIO4ALL v2 | 44100 Hz, buffer 256
+Auto-route: 32 racks (Genérico)
+  OK   Auto-route: 32 racks
+  OK   Latency group 2 ms = 88 amostras
+Plugins por fabricante: Antares 1; Bertom 1; Borealis Audio 1; Celemony 1; FabFilter 25; IK Multimedia 1; Neural DSP 1; Nuro Audio 6; Outros 27; Plugin Alliance 3; ValhallaDSP 11; Viator DSP 1; Waves 4; XLN Audio 2; iZotope 2; 
+Plugins por funcao: Afinação / Pitch 2; Channel strip 1; Compressor 14; De-esser 2; Delay 6; EQ 13; Gate / Expander 2; Instrumentos 9; Limiter 2; Medidores 1; Modulação 2; Outros 13; Pacotes (shell) 4; Reverb 11; Saturação 5; 
+Lista de plugins: 87 arquivos em 157.2 ms
+  OK   Lista rápida de plugins: 87 arquivos
+  OK   Abrir plugin da lista rápida: Bertom / Bertom_AirShelf
+  OK   Arquivo de plugin inválido não derruba o app
+Plugin Air Shelf: criando...
+Plugin Air Shelf: layout (rack com 1 canais)
+Plugin Air Shelf: entradas 1, saídas 1, buffer 1
+Plugin Air Shelf: pronto, entrando no áudio
+  OK   Carregar plugin Air Shelf em 8.9765 ms
+Plugin Air Shelf: criando...
+Plugin Air Shelf: layout (rack com 1 canais)
+Plugin Air Shelf: entradas 1, saídas 1, buffer 1
+Plugin Air Shelf: pronto, entrando no áudio
+Plugin Air Shelf: criando...
+Plugin Air Shelf: restaurando estado
+Plugin Air Shelf: layout (rack com 1 canais)
+Plugin Air Shelf: entradas 1, saídas 1, buffer 1
+Plugin Air Shelf: pronto, entrando no áudio
+Recall 1 "Teste A" em 5.0 ms
+  OK   Recall snapshot A
+  OK   Recall do estado do plugin (parâmetro 1 = 0.25)
+  OK   Recall recarregou o plugin removido do rack 2
+  OK   Latência rack 1: plugins 0 + atraso 88 amostras
+  OK   Janela do plugin aberta
+Recall 2 "Teste B" em 0.2 ms
+  OK   Recall snapshot B
+  OK   Recall removeu o plugin do rack 2
+Plugin Air Shelf: criando...
+Plugin Air Shelf: restaurando estado
+Plugin Air Shelf: layout (rack com 1 canais)
+Plugin Air Shelf: entradas 1, saídas 1, buffer 1
+Plugin Air Shelf: pronto, entrando no áudio
+Recall 1 "Teste A" em 5.3 ms
+  OK   Recall safe (Input Gain do rack 1 protegido)
+Recall 1 "Teste A" em 0.2 ms
+  OK   Undo do recall
+Plugin Air Shelf: criando...
+Plugin Air Shelf: restaurando estado
+Plugin Air Shelf: layout (rack com 1 canais)
+Plugin Air Shelf: entradas 1, saídas 1, buffer 1
+Plugin Air Shelf: pronto, entrando no áudio
+Plugin Air Shelf: criando...
+Plugin Air Shelf: restaurando estado
+Plugin Air Shelf: layout (rack com 1 canais)
+Plugin Air Shelf: entradas 1, saídas 1, buffer 1
+Plugin Air Shelf: pronto, entrando no áudio
+  OK   Salvar/abrir show (2 snapshots)
+  CPU 2.7% | latência 13.61 ms | xruns 0
+  OK   Automix ativo (ganho rack 1 = 1.000)
+  OK   ANTI-MIC detecta tom puro (2500 Hz -> 2500.2 Hz)
+  OK   ANTI-MIC ignora nota com harmônicos (voz/instrumento)
+  OK   Corte estreito: -12.0 dB em 1 kHz, -0.3 dB em 1,2 kHz
+Plugin Air Shelf: criando...
+Plugin Air Shelf: restaurando estado
+Plugin Air Shelf: layout (rack com 1 canais)
+Plugin Air Shelf: entradas 1, saídas 1, buffer 1
+Plugin Air Shelf: pronto, entrando no áudio
+Plugin Air Shelf: criando...
+Plugin Air Shelf: restaurando estado
+Plugin Air Shelf: layout (rack com 1 canais)
+Plugin Air Shelf: entradas 1, saídas 1, buffer 1
+Plugin Air Shelf: pronto, entrando no áudio
+  OK   Salvar/abrir DUCKER e ANTI-MIC (papel 2, modo 2, corte 1000 Hz, depth -15)
+  OK   BANDA AUTO mede volume: 2x mais alto = 6.02 dB (timbre igual, dif. 0.00 dB)
+  OK   BANDA AUTO mede timbre: grave a mais 14.8 dB -> EQ -4.0 dB
+  OK   BANDA AUTO volume: alto demais -3.75 dB, baixo demais 3.0 dB (limite), banda toda junto 0 dB
+  OK   BANDA AUTO EQ: grave +4 -> 3.9 dB, agudo -4 -> -3.9 dB, médio +3 -> 3.0 dB
+Plugin Air Shelf: criando...
+Plugin Air Shelf: restaurando estado
+Plugin Air Shelf: layout (rack com 1 canais)
+Plugin Air Shelf: entradas 1, saídas 1, buffer 1
+Plugin Air Shelf: pronto, entrando no áudio
+Plugin Air Shelf: criando...
+Plugin Air Shelf: restaurando estado
+Plugin Air Shelf: layout (rack com 1 canais)
+Plugin Air Shelf: entradas 1, saídas 1, buffer 1
+Plugin Air Shelf: pronto, entrando no áudio
+  OK   Salvar/abrir BANDA AUTO (ref -18.5 dB, travado, ligado)
+  OK   SOLO ligado
+  OK   CLEAR SOLO
+Controle remoto ligado na porta 8091: http://172.20.10.4:8091/?k=ehtghzc5 http://224.0.0.1:8091/?k=ehtghzc5 http://224.0.0.251:8091/?k=ehtghzc5 http://224.0.0.252:8091/?k=ehtghzc5 http://239.255.102.18:8091/?k=ehtghzc5 http://239.255.255.250:8091/?k=ehtghzc5
+  OK   Controle pelo celular: porta 8091, 32 racks no estado, http://172.20.10.4:8091/?k=ehtghzc5 http://224.0.0.1:8091/?k=ehtghzc5 http://224.0.0.251:8091/?k=ehtghzc5 http://224.0.0.252:8091/?k=ehtghzc5 http://239.255.102.18:8091/?k=ehtghzc5 http://239.255.255.250:8091/?k=ehtghzc5
+  OK   Controle pelo celular: fader e MUTE no rack 1
+Controle remoto desligado
+  OK   SOLO no fone do computador: Alto-falantes (Realtek(R) Audio) (falhas de buffer: 0)
+  OK   SuperRack: ajuste de plugin VST3 convertido sem perder nada
+  OK   SuperRack: ajuste de plugin Waves convertido
+Capturas em C:\Users\<usuario> Damasceno\AppData\Roaming\MixAoVivo\autotest
+  OK   Plugin embutido na página RACK
+  OK   Plugin dentro da área: 385x200 (original 385x200) em 728x563
+=== FIM DO AUTOTESTE ===
+  OK   Janela pequena, plugin dentro: 385x200 (original 385x200) em 538x497
+  OK   Janela grande de novo: 385x200 (original 385x200) em 728x563
+=== FIM DO ENCAIXE ===
+
+**********************************************************
+Mix Ao Vivo 0.3.14
+Log started: 15 Dec 2026 4:43:38pm
+
+Driver Windows Audio | entradas: Grupo de microfones (Realtek(R) Audio), CABLE Output (VB-Audio Virtual Cable) | saídas: Alto-falantes (Realtek(R) Audio), CABLE In 16ch (VB-Audio Virtual Cable), CABLE Input (VB-Audio Virtual Cable)
+Driver Windows Audio (Exclusive Mode) | entradas: Grupo de microfones (Realtek(R) Audio), CABLE Output (VB-Audio Virtual Cable) | saídas: Alto-falantes (Realtek(R) Audio), CABLE In 16ch (VB-Audio Virtual Cable), CABLE Input (VB-Audio Virtual Cable)
+Driver Windows Audio (Low Latency Mode) | entradas: Grupo de microfones (Realtek(R) Audio), CABLE Output (VB-Audio Virtual Cable) | saídas: Alto-falantes (Realtek(R) Audio), CABLE In 16ch (VB-Audio Virtual Cable), CABLE Input (VB-Audio Virtual Cable)
+Driver ASIO | entradas: ASIO4ALL v2, Focusrite Thunderbolt ASIO, Focusrite USB ASIO, Soundcraft USB Audio ASIO, Waves SoundGrid ASIO, X-AIR ASIO Driver, X-LIVE ASIO Driver, X-USB ASIO Driver | saídas: ASIO4ALL v2, Focusrite Thunderbolt ASIO, Focusrite USB ASIO, Soundcraft USB Audio ASIO, Waves SoundGrid ASIO, X-AIR ASIO Driver, X-LIVE ASIO Driver, X-USB ASIO Driver
+Aberto: ASIO / ASIO4ALL v2 | 44100 Hz, buffer 256
+SOLO no fone do computador: Alto-falantes (Realtek(R) Audio)
+=== AUTOTESTE (racks) ===
+Dispositivo: ASIO / ASIO4ALL v2 | 44100 Hz, buffer 256
+Auto-route: 32 racks (Genérico)
+  OK   Auto-route: 32 racks
+  OK   Latency group 2 ms = 88 amostras
+Plugins por fabricante: Antares 1; Bertom 1; Borealis Audio 1; Celemony 1; FabFilter 25; IK Multimedia 1; Neural DSP 1; Nuro Audio 6; Outros 27; Plugin Alliance 3; ValhallaDSP 11; Viator DSP 1; Waves 4; XLN Audio 2; iZotope 2; 
+Plugins por funcao: Afinação / Pitch 2; Channel strip 1; Compressor 14; De-esser 2; Delay 6; EQ 13; Gate / Expander 2; Instrumentos 9; Limiter 2; Medidores 1; Modulação 2; Outros 13; Pacotes (shell) 4; Reverb 11; Saturação 5; 
+Lista de plugins: 87 arquivos em 108.59 ms
+  OK   Lista rápida de plugins: 87 arquivos
+  OK   Abrir plugin da lista rápida: Bertom / Bertom_AirShelf
+  OK   Arquivo de plugin inválido não derruba o app
+Plugin Air Shelf: criando...
+Plugin Air Shelf: layout (rack com 1 canais)
+Plugin Air Shelf: entradas 1, saídas 1, buffer 1
+Plugin Air Shelf: pronto, entrando no áudio
+  OK   Carregar plugin Air Shelf em 9.1283 ms
+Plugin Air Shelf: criando...
+Plugin Air Shelf: layout (rack com 1 canais)
+Plugin Air Shelf: entradas 1, saídas 1, buffer 1
+Plugin Air Shelf: pronto, entrando no áudio
+Plugin Air Shelf: criando...
+Plugin Air Shelf: restaurando estado
+Plugin Air Shelf: layout (rack com 1 canais)
+Plugin Air Shelf: entradas 1, saídas 1, buffer 1
+Plugin Air Shelf: pronto, entrando no áudio
+Recall 1 "Teste A" em 5.2 ms
+  OK   Recall snapshot A
+  OK   Recall do estado do plugin (parâmetro 1 = 0.25)
+  OK   Recall recarregou o plugin removido do rack 2
+  OK   Latência rack 1: plugins 0 + atraso 88 amostras
+  OK   Janela do plugin aberta
+Recall 2 "Teste B" em 0.3 ms
+  OK   Recall snapshot B
+  OK   Recall removeu o plugin do rack 2
+Plugin Air Shelf: criando...
+Plugin Air Shelf: restaurando estado
+Plugin Air Shelf: layout (rack com 1 canais)
+Plugin Air Shelf: entradas 1, saídas 1, buffer 1
+Plugin Air Shelf: pronto, entrando no áudio
+Recall 1 "Teste A" em 5.1 ms
+  OK   Recall safe (Input Gain do rack 1 protegido)
+Recall 1 "Teste A" em 0.2 ms
+  OK   Undo do recall
+Plugin Air Shelf: criando...
+Plugin Air Shelf: restaurando estado
+Plugin Air Shelf: layout (rack com 1 canais)
+Plugin Air Shelf: entradas 1, saídas 1, buffer 1
+Plugin Air Shelf: pronto, entrando no áudio
+Plugin Air Shelf: criando...
+Plugin Air Shelf: restaurando estado
+Plugin Air Shelf: layout (rack com 1 canais)
+Plugin Air Shelf: entradas 1, saídas 1, buffer 1
+Plugin Air Shelf: pronto, entrando no áudio
+  OK   Salvar/abrir show (2 snapshots)
+  CPU 3.8% | latência 13.61 ms | xruns 0
+  OK   Automix ativo (ganho rack 1 = 1.000)
+  OK   ANTI-MIC detecta tom puro (2500 Hz -> 2500.2 Hz)
+  OK   ANTI-MIC ignora nota com harmônicos (voz/instrumento)
+  OK   Corte estreito: -12.0 dB em 1 kHz, -0.3 dB em 1,2 kHz
+Plugin Air Shelf: criando...
+Plugin Air Shelf: restaurando estado
+Plugin Air Shelf: layout (rack com 1 canais)
+Plugin Air Shelf: entradas 1, saídas 1, buffer 1
+Plugin Air Shelf: pronto, entrando no áudio
+Plugin Air Shelf: criando...
+Plugin Air Shelf: restaurando estado
+Plugin Air Shelf: layout (rack com 1 canais)
+Plugin Air Shelf: entradas 1, saídas 1, buffer 1
+Plugin Air Shelf: pronto, entrando no áudio
+  OK   Salvar/abrir DUCKER e ANTI-MIC (papel 2, modo 2, corte 1000 Hz, depth -15)
+  OK   BANDA AUTO mede volume: 2x mais alto = 6.02 dB (timbre igual, dif. 0.00 dB)
+  OK   BANDA AUTO mede timbre: grave a mais 14.8 dB -> EQ -4.0 dB
+  OK   BANDA AUTO volume: alto demais -3.75 dB, baixo demais 3.0 dB (limite), banda toda junto 0 dB
+  OK   BANDA AUTO EQ: grave +4 -> 3.9 dB, agudo -4 -> -3.9 dB, médio +3 -> 3.0 dB
+Plugin Air Shelf: criando...
+Plugin Air Shelf: restaurando estado
+Plugin Air Shelf: layout (rack com 1 canais)
+Plugin Air Shelf: entradas 1, saídas 1, buffer 1
+Plugin Air Shelf: pronto, entrando no áudio
+Plugin Air Shelf: criando...
+Plugin Air Shelf: restaurando estado
+Plugin Air Shelf: layout (rack com 1 canais)
+Plugin Air Shelf: entradas 1, saídas 1, buffer 1
+Plugin Air Shelf: pronto, entrando no áudio
+  OK   Salvar/abrir BANDA AUTO (ref -18.5 dB, travado, ligado)
+  OK   SOLO ligado
+  OK   CLEAR SOLO
+Controle remoto ligado na porta 8091: http://172.20.10.4:8091/?k=hun3mh74
+  OK   Controle pelo celular: porta 8091, 32 racks no estado, http://172.20.10.4:8091/?k=hun3mh74
+  OK   Controle pelo celular: fader e MUTE no rack 1
+Controle remoto desligado
+  OK   SOLO no fone do computador: Alto-falantes (Realtek(R) Audio) (falhas de buffer: 0)
+  OK   SuperRack: ajuste de plugin VST3 convertido sem perder nada
+  OK   SuperRack: ajuste de plugin Waves convertido
+Capturas em C:\Users\<usuario> Damasceno\AppData\Roaming\MixAoVivo\autotest
+  OK   Plugin embutido na página RACK
+  OK   Plugin dentro da área: 385x200 (original 385x200) em 728x563
+=== FIM DO AUTOTESTE ===
+  OK   Janela pequena, plugin dentro: 385x200 (original 385x200) em 538x497
+  OK   Janela grande de novo: 385x200 (original 385x200) em 728x563
+=== FIM DO ENCAIXE ===
+
+**********************************************************
+Mix Ao Vivo 0.3.18
+Log started: 17 Dec 2026 10:30:22pm
+
+Driver Windows Audio | entradas: Grupo de microfones (Realtek(R) Audio), CABLE Output (VB-Audio Virtual Cable) | saídas: Alto-falantes (Realtek(R) Audio), CABLE In 16ch (VB-Audio Virtual Cable), CABLE Input (VB-Audio Virtual Cable)
+Driver Windows Audio (Exclusive Mode) | entradas: Grupo de microfones (Realtek(R) Audio), CABLE Output (VB-Audio Virtual Cable) | saídas: Alto-falantes (Realtek(R) Audio), CABLE In 16ch (VB-Audio Virtual Cable), CABLE Input (VB-Audio Virtual Cable)
+Driver Windows Audio (Low Latency Mode) | entradas: Grupo de microfones (Realtek(R) Audio), CABLE Output (VB-Audio Virtual Cable) | saídas: Alto-falantes (Realtek(R) Audio), CABLE In 16ch (VB-Audio Virtual Cable), CABLE Input (VB-Audio Virtual Cable)
+Driver ASIO | entradas: ASIO4ALL v2, Focusrite Thunderbolt ASIO, Focusrite USB ASIO, Soundcraft USB Audio ASIO, Waves SoundGrid ASIO, X-AIR ASIO Driver, X-LIVE ASIO Driver, X-USB ASIO Driver | saídas: ASIO4ALL v2, Focusrite Thunderbolt ASIO, Focusrite USB ASIO, Soundcraft USB Audio ASIO, Waves SoundGrid ASIO, X-AIR ASIO Driver, X-LIVE ASIO Driver, X-USB ASIO Driver
+Aberto: ASIO / ASIO4ALL v2 | 44100 Hz, buffer 256
+SOLO no fone do computador: Alto-falantes (Realtek(R) Audio)
+=== AUTOTESTE (racks) ===
+Dispositivo: ASIO / ASIO4ALL v2 | 44100 Hz, buffer 256
+Auto-route: 32 racks (Genérico)
+  OK   Auto-route: 32 racks
+  OK   Latency group 2 ms = 88 amostras
+Plugins por fabricante: Antares 1; Bertom 1; Borealis Audio 1; Celemony 1; FabFilter 25; IK Multimedia 1; Neural DSP 1; Nuro Audio 6; Outros 27; Plugin Alliance 3; ValhallaDSP 11; Viator DSP 1; Waves 4; XLN Audio 2; iZotope 2; 
+Plugins por funcao: Afinação / Pitch 2; Channel strip 1; Compressor 14; De-esser 2; Delay 6; EQ 13; Gate / Expander 2; Instrumentos 9; Limiter 2; Medidores 1; Modulação 2; Outros 13; Pacotes (shell) 4; Reverb 11; Saturação 5; 
+Lista de plugins: 87 arquivos em 177.385 ms
+  OK   Lista rápida de plugins: 87 arquivos
+  OK   Abrir plugin da lista rápida: Bertom / Bertom_AirShelf
+  OK   Arquivo de plugin inválido não derruba o app
+Plugin Air Shelf: criando...
+Plugin Air Shelf: layout (rack com 1 canais)
+Plugin Air Shelf: entradas 1, saídas 1, buffer 1
+Plugin Air Shelf: pronto, entrando no áudio
+  OK   Carregar plugin Air Shelf em 9.2342 ms
+Plugin Air Shelf: criando...
+Plugin Air Shelf: layout (rack com 1 canais)
+Plugin Air Shelf: entradas 1, saídas 1, buffer 1
+Plugin Air Shelf: pronto, entrando no áudio
+Plugin Air Shelf: criando...
+Plugin Air Shelf: restaurando estado
+Plugin Air Shelf: layout (rack com 1 canais)
+Plugin Air Shelf: entradas 1, saídas 1, buffer 1
+Plugin Air Shelf: pronto, entrando no áudio
+Recall 1 "Teste A" em 3.8 ms
+  OK   Recall snapshot A
+  OK   Recall do estado do plugin (parâmetro 1 = 0.25)
+  OK   Recall recarregou o plugin removido do rack 2
+  OK   Latência rack 1: plugins 0 + atraso 88 amostras
+  OK   Janela do plugin aberta
+Recall 2 "Teste B" em 0.2 ms
+  OK   Recall snapshot B
+  OK   Recall removeu o plugin do rack 2
+Plugin Air Shelf: criando...
+Plugin Air Shelf: restaurando estado
+Plugin Air Shelf: layout (rack com 1 canais)
+Plugin Air Shelf: entradas 1, saídas 1, buffer 1
+Plugin Air Shelf: pronto, entrando no áudio
+Recall 1 "Teste A" em 4.3 ms
+  OK   Recall safe (Input Gain do rack 1 protegido)
+Recall 1 "Teste A" em 0.3 ms
+  OK   Undo do recall
+Plugin Air Shelf: criando...
+Plugin Air Shelf: restaurando estado
+Plugin Air Shelf: layout (rack com 1 canais)
+Plugin Air Shelf: entradas 1, saídas 1, buffer 1
+Plugin Air Shelf: pronto, entrando no áudio
+Plugin Air Shelf: criando...
+Plugin Air Shelf: restaurando estado
+Plugin Air Shelf: layout (rack com 1 canais)
+Plugin Air Shelf: entradas 1, saídas 1, buffer 1
+Plugin Air Shelf: pronto, entrando no áudio
+  OK   Salvar/abrir show (2 snapshots)
+Colar rack 1 -> 7 (itens 100)
+  OK   Colar só o ganho de entrada (rack 1 -> 7)
+Plugin Air Shelf: criando...
+Plugin Air Shelf: restaurando estado
+Plugin Air Shelf: layout (rack com 1 canais)
+Plugin Air Shelf: entradas 1, saídas 1, buffer 1
+Plugin Air Shelf: pronto, entrando no áudio
+Colar rack 1 -> 7 (itens 21fff)
+  OK   Colar tudo (rack 1 -> 7): 1 plugins
+  OK   Colar tudo leva os ajustes do plugin
+Plugin Air Shelf: criando...
+Plugin Air Shelf: restaurando estado
+Plugin Air Shelf: layout (rack com 1 canais)
+Plugin Air Shelf: entradas 1, saídas 1, buffer 1
+Plugin Air Shelf: pronto, entrando no áudio
+  OK   Copiar/colar um plugin (slot 1 -> slot 4)
+  OK   Undo do colar
+  (nomear: caixa 1 ok, nome "TESTE TAB", caixa 2 ok)
+  OK   Nomear rack com TAB (salva e abre o próximo)
+  CPU 7.4% | latência 13.61 ms | xruns 0
+  OK   Automix ativo (ganho rack 1 = 1.000)
+  OK   ANTI-MIC detecta tom puro (2500 Hz -> 2500.2 Hz)
+  OK   ANTI-MIC ignora nota com harmônicos (voz/instrumento)
+  OK   Corte estreito: -12.0 dB em 1 kHz, -0.3 dB em 1,2 kHz
+Plugin Air Shelf: criando...
+Plugin Air Shelf: restaurando estado
+Plugin Air Shelf: layout (rack com 1 canais)
+Plugin Air Shelf: entradas 1, saídas 1, buffer 1
+Plugin Air Shelf: pronto, entrando no áudio
+Plugin Air Shelf: criando...
+Plugin Air Shelf: restaurando estado
+Plugin Air Shelf: layout (rack com 1 canais)
+Plugin Air Shelf: entradas 1, saídas 1, buffer 1
+Plugin Air Shelf: pronto, entrando no áudio
+  OK   Salvar/abrir DUCKER e ANTI-MIC (papel 2, modo 2, corte 1000 Hz, depth -15)
+  OK   BANDA AUTO mede volume: 2x mais alto = 6.02 dB (timbre igual, dif. 0.00 dB)
+  OK   BANDA AUTO mede timbre: grave a mais 14.8 dB -> EQ -4.0 dB
+  OK   BANDA AUTO volume: alto demais -3.75 dB, baixo demais 3.0 dB (limite), banda toda junto 0 dB
+  OK   BANDA AUTO EQ: grave +4 -> 3.9 dB, agudo -4 -> -3.9 dB, médio +3 -> 3.0 dB
+Plugin Air Shelf: criando...
+Plugin Air Shelf: restaurando estado
+Plugin Air Shelf: layout (rack com 1 canais)
+Plugin Air Shelf: entradas 1, saídas 1, buffer 1
+Plugin Air Shelf: pronto, entrando no áudio
+Plugin Air Shelf: criando...
+Plugin Air Shelf: restaurando estado
+Plugin Air Shelf: layout (rack com 1 canais)
+Plugin Air Shelf: entradas 1, saídas 1, buffer 1
+Plugin Air Shelf: pronto, entrando no áudio
+  OK   Salvar/abrir BANDA AUTO (ref -18.5 dB, travado, ligado)
+  OK   SOLO ligado
+  OK   CLEAR SOLO
+Controle remoto ligado na porta 8091: http://192.168.15.34:8091/?k=p58pgnrn
+  OK   Controle pelo celular: porta 8091, 31 racks no estado, http://192.168.15.34:8091/?k=p58pgnrn
+  OK   Controle pelo celular: fader e MUTE no rack 1
+  OK   Controle remoto: tela completa (plugins, nome, bypass e ajuste de parâmetro pelo aparelho)
+Controle remoto: abriu o plugin Air Shelf (rack 1, slot 1)
+  OK   Controle remoto: plugin no aparelho (janela Air Shelf, foto 385x200, 0 KB)
+Controle remoto desligado
+  OK   SOLO no fone do computador: Alto-falantes (Realtek(R) Audio) (falhas de buffer: 0)
+  OK   SuperRack: ajuste de plugin VST3 convertido sem perder nada
+  OK   SuperRack: ajuste de plugin Waves convertido
+Capturas em C:\Users\<usuario> Damasceno\AppData\Roaming\MixAoVivo\autotest
+  OK   Plugin embutido na página RACK
+  OK   Plugin dentro da área: 385x200 (original 385x200) em 862x426
+=== FIM DO AUTOTESTE ===
+  OK   Janela pequena, plugin dentro: 385x200 (original 385x200) em 638x384
+  OK   Janela grande de novo: 385x200 (original 385x200) em 862x426
 === FIM DO ENCAIXE ===
