@@ -131,6 +131,8 @@ RackStrip::RackStrip (UIHost& h, Style s) : host (h), style (s), bandView (h.eng
     muteBtn.border = juce::Colour (0xff4a2028);
     muteBtn.textColour = juce::Colour (0xffff6b7a);
     muteBtn.onBorder = Colours::mute;
+    muteBtn.onColour = juce::Colour (0xffd92b3a); // mute ligado: vermelho forte com texto branco (legível)
+    muteBtn.onText = juce::Colours::white;
     muteBtn.bold = false;
     muteBtn.corner = 7.0f;
     onBtn.fontSize = muteBtn.fontSize = style == Style::Compact ? 11.0f : 14.0f;
@@ -465,12 +467,11 @@ void RackStrip::refresh()
             const bool open = host.isPluginOpen (rack, i);
             bt.setButtonText (s->getName());
             bt.just = juce::Justification::centredLeft;
-            // visual novo: caixinha escura com contorno e faixa na cor do tipo de plugin (EQ, dinâmica, reverb...)
-            const auto kc = PluginLook::colourOf (s->description);
-            bt.offColour = juce::Colour (0xff121215);
+            // caixinha escura neutra: contorno verde com o plugin ligado; em bypass o contorno apaga
+            bt.offColour = open ? juce::Colour (0xff1a1a1f) : juce::Colour (0xff121215);
             bt.textColour = byp ? juce::Colour (0xff6f6f7a) : juce::Colours::white;
-            bt.border = open ? juce::Colours::white : (byp ? kc.withMultipliedSaturation (0.2f).withMultipliedAlpha (0.5f) : kc);
-            bt.stripe = style == Style::Compact ? juce::Colours::transparentBlack : (byp ? kc.withMultipliedAlpha (0.3f) : kc);
+            bt.border = byp ? juce::Colour (0xff1f1f25) : Colours::on;
+            bt.stripe = juce::Colours::transparentBlack;
             bt.corner = 7.0f;
             bt.setTooltip (s->getName() + (byp ? " (bypass)" : "") + "  |  clique: abre na página RACK, Alt+clique: bypass, clique direito: menu"_t);
         }
